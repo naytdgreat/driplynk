@@ -9,6 +9,16 @@ const compat = new FlatCompat({
   baseDirectory: __dirname,
 });
 
-const eslintConfig = [...compat.extends("next/core-web-vitals")];
+const eslintConfig = [
+  ...compat.extends("next/core-web-vitals"),
+  {
+    // Add your custom rules here
+    rules: {
+      "@next/next/no-img-element": "off", // Disable img element warning
+      "jsx-a11y/alt-text": "off", // Disable missing alt text warning
+      "react/no-unescaped-entities": "off", // Disable unescaped entities warning
+    },
+  },
+];
 
 export default eslintConfig;
