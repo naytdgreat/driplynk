@@ -1,15 +1,30 @@
-const CheckboxWithLabel = (props) => {
+const CheckboxWithLabel = ({
+  type,
+  name,
+  label,
+  checked,
+  errors,
+  onChange,
+  ...rest
+}) => {
   return (
     <div className="form-group checkbox-with-label">
       <label>
         <input
-          name={props}
+          name={name}
           type="checkbox"
-          checked={props.checked}
-          onChange={props.onChange}
+          checked={checked}
+          onChange={onChange}
+          {...rest}
         />
-        {props.label}
+        {label}
       </label>
+      {errors && (
+        <div className="errors">
+          <img src="/images/icons/information-fill.svg" />
+          <span className="error-message">{errors.message}</span>
+        </div>
+      )}
     </div>
   );
 };

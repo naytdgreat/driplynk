@@ -1,17 +1,53 @@
-import CheckboxWithLabel from "../../../components/ui/forms/checkboxWithLabel";
-import DividerWithText from "../../../components/ui/forms/dividerWithText";
+"use client";
+import { useForm } from "react-hook-form";
 import Input from "../../../components/ui/forms/input";
 import SubmitButton from "../../../components/ui/forms/submitButton";
 import "../../../public/styles/styles.css";
 import "../../../public/styles/login.css";
 import FormsHeader from "../../../components/ui/forms/formsHeader";
+import PasswordStrength from "../../../components/ui/forms/passwordStrength";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 
-//import logo from "../../public/assets/images/icons/facebook-logo.png";
+const SignupPage = () => {
+  const router = useRouter();
 
-const resetPassword = () => {
+  const {
+    register,
+    watch,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    mode: "onChange", // Add this line
+  });
+
+  const passwordValue = watch("password");
+  useEffect(() => {}, [passwordValue]);
+
+  const onSubmit = async (data) => {
+    try {
+      const response = await fetch(
+        "https://driplynkapi.coderigi.co/v1//auth/password-reset",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(data),
+        }
+      );
+
+      if (!response.ok) throw new Error("Submission failed");
+
+      const result = await response.json();
+      console.log("Success:", result);
+    } catch (error) {
+      console.error("Error:", error);
+    }
+  };
+
   return (
     <div className="log-sign-page">
-      ,
       <div className="content">
         <div className="header">
           <img
@@ -21,7 +57,8 @@ const resetPassword = () => {
             height={45}
           />
           <div className="header-text">
-            Changed your mind? <button>Go back</button>
+            Changed your mind?
+            <button onClick={() => router.push("/login")}>Go back</button>
           </div>
         </div>
 
@@ -32,31 +69,46 @@ const resetPassword = () => {
               heading="Create New Password"
               subheading="Your password has been reset, create a new password to log in to your account."
             />
-            <form className="signup-form">
+            <form className="signup-form" onSubmit={handleSubmit(onSubmit)}>
               <Input
                 type="password"
                 id="password"
                 name="password"
                 label="Password"
-                placeholder="enter password"
+                placeholder="enter new password"
                 inputThumbnail="/images/icons/lock.svg"
                 hasShow={true}
-                response=""
+                errors={errors.password}
                 width="full"
+                {...register("password", { required: "Password is required" })}
               />
+              <PasswordStrength value={passwordValue} />
               <Input
                 type="password"
-                id="password"
-                name="password"
+                id="confirmPassword"
+                name="confirmPassword"
                 label="Confirm Password"
-                placeholder="re-enter password"
+                placeholder="re-enter new password"
                 inputThumbnail="/images/icons/lock.svg"
                 hasShow={true}
-                response=""
+                errors={errors.confirmPassword}
                 width="full"
+                {...register("confirmPassword", {
+                  required: "Please confirm your password",
+                  validate: (value) =>
+                    value === passwordValue || "Passwords do not match",
+                })}
               />
 
-              <SubmitButton type="submit" text="Log in" disabled={true} />
+              <SubmitButton
+                type="submit"
+                text="Create Account"
+                disabled={
+                  Object.keys(errors).length > 0 ||
+                  !watch("password") ||
+                  !watch("confirmPassword")
+                }
+              />
             </form>
           </div>
         </div>
@@ -98,4 +150,4 @@ const resetPassword = () => {
   );
 };
 
-export default resetPassword;
+export default SignupPage;

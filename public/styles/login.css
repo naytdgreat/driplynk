@@ -137,3 +137,57 @@
   background-color: #007bff;
   border-radius: 3px;
 }
+
+.pass-strength {
+  margin-bottom: 12px;
+}
+.pass-strength > .progress-bars {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.pass-strength > .progress-bars > span {
+  width: 32%;
+  height: 4px;
+  background-color: rgba(225, 228, 234, 1);
+  border-radius: 2px;
+}
+
+.pass-strength > .progress-bars > span.red {
+  background-color: rgba(251, 55, 72, 1);
+}
+
+.pass-strength > .progress-bars > span.orange {
+  background-color: rgba(255, 132, 71, 1);
+}
+
+.pass-strength > .progress-bars > span.green {
+  background-color: rgba(31, 193, 107, 1);
+}
+
+.pass-strength > span {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: rgba(82, 88, 102, 1);
+}
+
+.pass-strength > .criterias > div {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: rgba(82, 88, 102, 1);
+}
+
+.loggedin-forget {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.loggedin-forget > span {
+  font-size: 14px;
+  cursor: pointer;
+}

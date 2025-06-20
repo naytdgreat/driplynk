@@ -1,3 +1,5 @@
+"use client";
+import { useForm } from "react-hook-form";
 import CheckboxWithLabel from "../../../components/ui/forms/checkboxWithLabel";
 import DividerWithText from "../../../components/ui/forms/dividerWithText";
 import Input from "../../../components/ui/forms/input";
@@ -5,8 +7,45 @@ import SubmitButton from "../../../components/ui/forms/submitButton";
 import "../../../public/styles/styles.css";
 import "../../../public/styles/login.css";
 import FormsHeader from "../../../components/ui/forms/formsHeader";
+import PasswordStrength from "../../../components/ui/forms/passwordStrength";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import RadioWithLabel from "../../../components/ui/forms/radioWithLabel";
 
-const LoginPage = () => {
+const SignupPage = () => {
+  const router = useRouter();
+
+  const {
+    register,
+    watch,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    mode: "onChange", // Add this line
+  });
+
+  const onSubmit = async (data) => {
+    try {
+      const response = await fetch(
+        "https://driplynkapi.coderigi.co/v1//auth/login",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(data),
+        }
+      );
+
+      if (!response.ok) throw new Error("Submission failed");
+
+      const result = await response.json();
+      console.log("Success:", result);
+    } catch (error) {
+      console.error("Error:", error);
+    }
+  };
+
   return (
     <div className="log-sign-page">
       <div className="content">
@@ -18,18 +57,19 @@ const LoginPage = () => {
             height={45}
           />
           <div className="header-text">
-            Don't have an account? <button>Sign Up</button>
+            Don't Have an account?{" "}
+            <button onClick={() => router.push("/signup")}>Sign Up</button>
           </div>
         </div>
 
         <div className="forms-container">
           <div>
             <FormsHeader
-              iconUrl="/images/icons/user-add.svg"
+              iconUrl="/images/icons/user-log.svg"
               heading="Login to your account"
               subheading="Enter your details to login."
             />
-            <form className="signup-form">
+            <form className="signup-form" onSubmit={handleSubmit(onSubmit)}>
               <Input
                 type="email"
                 id="email"
@@ -38,8 +78,15 @@ const LoginPage = () => {
                 placeholder="enter email address"
                 inputThumbnail="/images/icons/mail.svg"
                 hasShow={false}
-                response=""
+                errors={errors.email}
                 width="full"
+                {...register("email", {
+                  required: "Email is required",
+                  pattern: {
+                    value: /^\S+@\S+$/i,
+                    message: "Invalid email address",
+                  },
+                })}
               />
               <Input
                 type="password"
@@ -49,13 +96,47 @@ const LoginPage = () => {
                 placeholder="enter password"
                 inputThumbnail="/images/icons/lock.svg"
                 hasShow={true}
-                response=""
+                errors={errors.password}
                 width="full"
+                {...register("password", { required: "Password is required" })}
               />
 
-              <CheckboxWithLabel name="agree" label="Keep me logged in" />
+              <div className="loggedin-forget">
+                <CheckboxWithLabel
+                  name="loggedIn"
+                  label="Keep me logged in"
+                  {...register("loggedIn", {})}
+                  errors={errors.agree}
+                />
+                <span onClick={() => router.push("/forget-password")}>
+                  Forget Password?
+                </span>
+              </div>
+              <div className="radios">
+                <RadioWithLabel
+                  name="profile"
+                  checked={true}
+                  label="Customer profile"
+                  {...register("profile", {})}
+                  errors={errors.agree}
+                />
+                <RadioWithLabel
+                  name="profile"
+                  label="Seller Profile"
+                  {...register("profile", {})}
+                  errors={errors.agree}
+                />
+              </div>
 
-              <SubmitButton type="submit" text="Log in" disabled={true} />
+              <SubmitButton
+                type="submit"
+                text="Log in"
+                disabled={
+                  Object.keys(errors).length > 0 ||
+                  !watch("email") ||
+                  !watch("password")
+                }
+              />
 
               <DividerWithText text="OR" />
 
@@ -67,7 +148,7 @@ const LoginPage = () => {
                   <img src="/images/icons/google-logo.svg" />
                 </button>
                 <button type="button">
-                  <img src="/images/icons/facebook-logo.png" />
+                  <img src="/images/icons/facebook-logo.svg" />
                 </button>
               </div>
             </form>
@@ -111,4 +192,4 @@ const LoginPage = () => {
   );
 };
 
-export default LoginPage;
+export default SignupPage;

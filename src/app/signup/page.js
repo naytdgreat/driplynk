@@ -1,3 +1,5 @@
+"use client";
+import { useForm } from "react-hook-form";
 import CheckboxWithLabel from "../../../components/ui/forms/checkboxWithLabel";
 import DividerWithText from "../../../components/ui/forms/dividerWithText";
 import Input from "../../../components/ui/forms/input";
@@ -5,10 +7,47 @@ import SubmitButton from "../../../components/ui/forms/submitButton";
 import "../../../public/styles/styles.css";
 import "../../../public/styles/login.css";
 import FormsHeader from "../../../components/ui/forms/formsHeader";
-
-//import logo from "../../public/images/icons/facebook-logo.png";
+import PasswordStrength from "../../../components/ui/forms/passwordStrength";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 
 const SignupPage = () => {
+  const router = useRouter();
+
+  const {
+    register,
+    watch,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    mode: "onChange", // Add this line
+  });
+
+  const passwordValue = watch("password");
+  useEffect(() => {}, [passwordValue]);
+
+  const onSubmit = async (data) => {
+    try {
+      const response = await fetch(
+        "https://driplynkapi.coderigi.co/v1//auth/register",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(data),
+        }
+      );
+
+      if (!response.ok) throw new Error("Submission failed");
+
+      const result = await response.json();
+      console.log("Success:", result);
+    } catch (error) {
+      console.error("Error:", error);
+    }
+  };
+
   return (
     <div className="log-sign-page">
       <div className="content">
@@ -20,7 +59,8 @@ const SignupPage = () => {
             height={45}
           />
           <div className="header-text">
-            Have an account? <button>Log In</button>
+            Have an account?
+            <button onClick={() => router.push("/login")}>Log In</button>
           </div>
         </div>
 
@@ -31,7 +71,7 @@ const SignupPage = () => {
               heading="Create Account"
               subheading="Enter your details to Sign Up"
             />
-            <form className="signup-form">
+            <form className="signup-form" onSubmit={handleSubmit(onSubmit)}>
               <Input
                 type="text"
                 id="name"
@@ -40,8 +80,9 @@ const SignupPage = () => {
                 placeholder="enter full name"
                 inputThumbnail="/images/icons/user.svg"
                 hasShow={false}
-                response=""
+                errors={errors.name}
                 width="full"
+                {...register("name", { required: "Name is required" })}
               />
               <Input
                 type="email"
@@ -51,8 +92,15 @@ const SignupPage = () => {
                 placeholder="enter email address"
                 inputThumbnail="/images/icons/mail.svg"
                 hasShow={false}
-                response=""
+                errors={errors.email}
                 width="full"
+                {...register("email", {
+                  required: "Email is required",
+                  pattern: {
+                    value: /^\S+@\S+$/i,
+                    message: "Invalid email address",
+                  },
+                })}
               />
               <Input
                 type="password"
@@ -62,29 +110,48 @@ const SignupPage = () => {
                 placeholder="enter password"
                 inputThumbnail="/images/icons/lock.svg"
                 hasShow={true}
-                response=""
+                errors={errors.password}
                 width="full"
+                {...register("password", { required: "Password is required" })}
               />
+              <PasswordStrength value={passwordValue} />
               <Input
                 type="password"
-                id="password"
-                name="password"
+                id="confirmPassword"
+                name="confirmPassword"
                 label="Confirm Password"
                 placeholder="re-enter password"
                 inputThumbnail="/images/icons/lock.svg"
                 hasShow={true}
-                response=""
+                errors={errors.confirmPassword}
                 width="full"
+                {...register("confirmPassword", {
+                  required: "Please confirm your password",
+                  validate: (value) =>
+                    value === passwordValue || "Passwords do not match",
+                })}
               />
+
               <CheckboxWithLabel
                 name="agree"
                 label="I agree to the Terms and Conditions"
                 link={{ link: "", linkText: "Terms and Conditions" }}
+                {...register("agree", {
+                  required: "You must accept the terms",
+                })}
+                errors={errors.agree}
               />
               <SubmitButton
                 type="submit"
                 text="Create Account"
-                disabled={false}
+                disabled={
+                  Object.keys(errors).length > 0 ||
+                  !watch("name") ||
+                  !watch("email") ||
+                  !watch("password") ||
+                  !watch("confirmPassword") ||
+                  !watch("agree")
+                }
               />
 
               <DividerWithText text="OR" />
