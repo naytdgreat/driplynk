@@ -14,4 +14,5 @@ const nextConfig = {
   // distDir: 'dist',
 };
 
-module.exports = nextConfig;
+// ESM export
+export default nextConfig;
