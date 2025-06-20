@@ -1,0 +1,195 @@
+"use client";
+import { useForm } from "react-hook-form";
+import CheckboxWithLabel from "../../../components/ui/forms/checkboxWithLabel";
+import DividerWithText from "../../../components/ui/forms/dividerWithText";
+import Input from "../../../components/ui/forms/input";
+import SubmitButton from "../../../components/ui/forms/submitButton";
+import "../../../public/styles/styles.css";
+import "../../../public/styles/login.css";
+import FormsHeader from "../../../components/ui/forms/formsHeader";
+import PasswordStrength from "../../../components/ui/forms/passwordStrength";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import RadioWithLabel from "../../../components/ui/forms/radioWithLabel";
+
+const SignupPage = () => {
+  const router = useRouter();
+
+  const {
+    register,
+    watch,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    mode: "onChange", // Add this line
+  });
+
+  const onSubmit = async (data) => {
+    try {
+      const response = await fetch(
+        "https://driplynkapi.coderigi.co/v1//auth/login",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(data),
+        }
+      );
+
+      if (!response.ok) throw new Error("Submission failed");
+
+      const result = await response.json();
+      console.log("Success:", result);
+    } catch (error) {
+      console.error("Error:", error);
+    }
+  };
+
+  return (
+    <div className="log-sign-page">
+      <div className="content">
+        <div className="header">
+          <img
+            src="/images/icons/driplynk-logo.svg"
+            alt="Logo"
+            className="logo"
+            height={45}
+          />
+          <div className="header-text">
+            Don't Have an account?{" "}
+            <button onClick={() => router.push("/signup")}>Sign Up</button>
+          </div>
+        </div>
+
+        <div className="forms-container">
+          <div>
+            <FormsHeader
+              iconUrl="/images/icons/user-log.svg"
+              heading="Login to your account"
+              subheading="Enter your details to login."
+            />
+            <form className="signup-form" onSubmit={handleSubmit(onSubmit)}>
+              <Input
+                type="email"
+                id="email"
+                name="email"
+                label="Email"
+                placeholder="enter email address"
+                inputThumbnail="/images/icons/mail.svg"
+                hasShow={false}
+                errors={errors.email}
+                width="full"
+                {...register("email", {
+                  required: "Email is required",
+                  pattern: {
+                    value: /^\S+@\S+$/i,
+                    message: "Invalid email address",
+                  },
+                })}
+              />
+              <Input
+                type="password"
+                id="password"
+                name="password"
+                label="Password"
+                placeholder="enter password"
+                inputThumbnail="/images/icons/lock.svg"
+                hasShow={true}
+                errors={errors.password}
+                width="full"
+                {...register("password", { required: "Password is required" })}
+              />
+
+              <div className="loggedin-forget">
+                <CheckboxWithLabel
+                  name="loggedIn"
+                  label="Keep me logged in"
+                  {...register("loggedIn", {})}
+                  errors={errors.agree}
+                />
+                <span onClick={() => router.push("/forget-password")}>
+                  Forget Password?
+                </span>
+              </div>
+              <div className="radios">
+                <RadioWithLabel
+                  name="profile"
+                  checked={true}
+                  label="Customer profile"
+                  {...register("profile", {})}
+                  errors={errors.agree}
+                />
+                <RadioWithLabel
+                  name="profile"
+                  label="Seller Profile"
+                  {...register("profile", {})}
+                  errors={errors.agree}
+                />
+              </div>
+
+              <SubmitButton
+                type="submit"
+                text="Log in"
+                disabled={
+                  Object.keys(errors).length > 0 ||
+                  !watch("email") ||
+                  !watch("password")
+                }
+              />
+
+              <DividerWithText text="OR" />
+
+              <div className="social-signups">
+                <button type="button">
+                  <img src="/images/icons/apple-logo.svg" />
+                </button>
+                <button type="button">
+                  <img src="/images/icons/google-logo.svg" />
+                </button>
+                <button type="button">
+                  <img src="/images/icons/facebook-logo.svg" />
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div className="footer">
+          <p>© 2025 DripLynk</p>
+          <div>
+            <img
+              src="/images/icons/globe.svg"
+              alt="globe"
+              className="social-icon"
+            />
+            <span>ENG</span>
+            <img
+              src="/images/icons/arrow-down.svg"
+              alt="arrow down"
+              className="social-icon"
+            />
+          </div>
+        </div>
+      </div>
+      <div className="illustration">
+        <div className="overlay"></div>
+        <div className="content">
+          <img
+            src="/images/icons/driplynk-logo-white.svg"
+            alt="Signup Illustration"
+          />
+
+          <p>Shop from your favourite brands all in one place</p>
+          <div className="progress">
+            <span className="active"></span>
+            <span></span>
+            <span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default SignupPage;
