@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import "../../../public/styles/styles.css";
+import "../../../src/styles/styles.css";
 
 // Accept all props, and use destructuring to easily access them,
 // including the ones from `register` via `...rest`

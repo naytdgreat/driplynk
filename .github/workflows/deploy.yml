@@ -14,11 +14,11 @@ jobs:
         with:
           node-version: "18"
       - name: Install dependencies
-        run: ${{ steps.detect-package-manager.outputs.manager }} ${{ steps.detect-package-manager.outputs.command }}
+        run: npm install
       - name: Build Next.js app
-        run: ${{ steps.detect-package-manager.outputs.runner }} run build
+        run: npm run build
       - name: Export static files
-        run: ${{ steps.detect-package-manager.outputs.runner }} run export
+        run: npm run export
       - name: Deploy to Staging via SSH
         uses: appleboy/scp-action@v0.1.7
         with:

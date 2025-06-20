@@ -1,9 +1,10 @@
 "use client";
+
 import { useForm } from "react-hook-form";
 import Input from "../../../components/ui/forms/input";
 import SubmitButton from "../../../components/ui/forms/submitButton";
-import "../../../public/styles/styles.css";
-import "../../../public/styles/login.css";
+import "../../../src/styles/styles.css";
+import "../../../src/styles/login.css";
 import FormsHeader from "../../../components/ui/forms/formsHeader";
 import PasswordStrength from "../../../components/ui/forms/passwordStrength";
 import { useEffect } from "react";

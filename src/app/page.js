@@ -1,4 +1,4 @@
-import "../../public/styles/styles.css";
+import "../../src/styles/styles.css";
 export default function Home() {
   return (
     <div>
