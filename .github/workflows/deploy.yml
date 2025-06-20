@@ -12,13 +12,13 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v3
         with:
-          node-version: '18'
+          node-version: "18"
       - name: Install dependencies
-        run: npm install
+        run: ${{ steps.detect-package-manager.outputs.manager }} ${{ steps.detect-package-manager.outputs.command }}
       - name: Build Next.js app
-        run: npm run build
+        run: ${{ steps.detect-package-manager.outputs.runner }} run build
       - name: Export static files
-        run: npm run export
+        run: ${{ steps.detect-package-manager.outputs.runner }} run export
       - name: Deploy to Staging via SSH
         uses: appleboy/scp-action@v0.1.7
         with:
