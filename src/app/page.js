@@ -1,39 +1,28 @@
+import Navigation from "../../components/ui/common/navigation/navigation";
 import "../../src/styles/styles.css";
 export default function Home() {
   return (
     <div>
-      <div className="navigation">
-        <div className="logo">
-          <img src="/images/icons/driplynk-logo.svg" />
-        </div>
-        <nav className="links">
-          <span className="active">Shop</span>
-          <span>Men</span>
-          <span>Women</span>
-          <span>Kids</span>
-        </nav>
-        <div className="search-info">
-          <div className="search-area">
-            <form>
-              <input type="text" placeholder="Search..." />
-              <img src="/images/icons/search.svg" alt="" />
-            </form>
+      <Navigation />
+      <div className="shop-header">
+        <h2>New Arrivals (1234)</h2>
+        <div>
+          <div className="toggle-filter">
+            <span>Show filter</span>
+            <img src="/images/icons/toggle-on.svg" />
           </div>
-          <div className="info-area">
+          <div className="sorting">
             <div>
-              <img src="/images/icons/heart-line.svg" alt="" />
+              <span>Sort By</span>
+              <img src="/images/icons/arrow-down.svg" />
             </div>
-            <div>
-              <img src="/images/icons/notification-square.svg" alt="" />
-              <div className=""></div>
-            </div>
-            <div>
-              <img src="/images/icons/shopping-cart.svg" alt="" />
-              <sup>4</sup>
-            </div>
-            <div>
-              <img src="/images/icons/user-nav.svg" alt="" />
-            </div>
+            <nav>
+              <span>New Arrivals</span>
+              <span>Price: High-Low</span>
+              <span>Price: Low-High</span>
+              <span>Top Sellers</span>
+              <span>Discounts</span>
+            </nav>
           </div>
         </div>
       </div>

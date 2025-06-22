@@ -1,6 +1,5 @@
 "use client";
 import { useForm } from "react-hook-form";
-
 import Input from "../../../components/ui/forms/input";
 import SubmitButton from "../../../components/ui/forms/submitButton";
 import "../../../src/styles/styles.css";
@@ -9,7 +8,7 @@ import FormsHeader from "../../../components/ui/forms/formsHeader";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
-const SignupPage = () => {
+const ForgetPasswordPage = () => {
   const router = useRouter();
 
   const {
@@ -136,4 +135,4 @@ password"
   );
 };
 
-export default SignupPage;
+export default ForgetPasswordPage;

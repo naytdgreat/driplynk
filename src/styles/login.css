@@ -191,3 +191,143 @@
   font-size: 14px;
   cursor: pointer;
 }
+
+.button-options {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px;
+  background-color: rgba(245, 247, 250, 1);
+  border-radius: 6px;
+  margin-bottom: 24px;
+}
+
+.button-options > button {
+  height: 30px;
+  width: 48%;
+  font-size: 14px;
+  font-weight: 500;
+  background-color: transparent;
+  border-radius: 6px;
+  border: none;
+  outline: none;
+  color: rgba(153, 160, 174, 1);
+}
+
+.button-options > button.active {
+  background-color: rgba(255, 255, 255, 1);
+  color: rgba(14, 18, 27, 1);
+  box-shadow: 0px 2px 4px 0px rgba(14, 18, 27, 0.03);
+  box-shadow: 0px 6px 10px 0px rgba(14, 18, 27, 0.06);
+}
+
+.sec-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+.sec-header > div > strong {
+  color: rgba(14, 18, 27, 1);
+}
+.sec-header > div > span {
+  color: rgba(82, 88, 102, 1);
+  text-decoration: underline;
+}
+.sec-header > div:first-child > span {
+  text-decoration: none;
+}
+.sec-header > div:last-child > span {
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.img-insert {
+  margin-bottom: 15px;
+  border: 1px dashed rgba(208, 213, 221, 1);
+  border-radius: 8px;
+  height: 165px;
+  padding: 26px;
+}
+.img-insert > input {
+  visibility: hidden;
+}
+.img-insert > label {
+  display: block;
+  text-align: center;
+}
+.img-insert > label > img {
+  width: 40px;
+}
+.img-insert > label > .guide {
+  font-size: 12px;
+}
+.img-insert > label > .guide > span {
+  color: rgba(0, 123, 255, 1);
+}
+.img-insert > label > span {
+  font-size: 10px;
+  color: rgba(113, 119, 132, 1);
+}
+.img-holder {
+  position: relative;
+  display: inline-block;
+  margin-bottom: 10px;
+  border: 1px dashed rgba(208, 213, 221, 1);
+  border-radius: 8px;
+  height: 165px;
+}
+.img-holder > img {
+  height: 165px;
+  width: auto;
+}
+.img-holder > span {
+  position: absolute;
+  display: inline-flex;
+  top: 10px;
+  right: 10px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: white;
+}
+.sample-frame {
+  position: relative;
+  padding: 20px;
+  background-color: white;
+  width: 500px;
+  border-radius: 20px;
+}
+.sample-frame > span {
+  position: absolute;
+  display: inline-flex;
+  top: 10px;
+  right: 10px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  cursor: pointer;
+  background-color: rgba(225, 228, 234, 1);
+}
+
+.sample-frame > .header {
+  margin-top: 15px;
+  margin-bottom: 15px;
+}
+.sample-frame > .header > h5 {
+  font-size: 18px;
+  font-weight: 500;
+  color: rgba(14, 18, 27, 1);
+  margin-bottom: 5px;
+}
+.sample-frame > .header > span {
+  font-size: 16px;
+  font-weight: 400;
+  color: rgba(82, 88, 102, 1);
+}
+.sample-frame > .photo-section {
+  text-align: center;
+}
+.sample-frame > .photo-section > img {
+  max-width: 100%;
+}

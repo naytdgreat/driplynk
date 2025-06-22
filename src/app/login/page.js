@@ -9,10 +9,19 @@ import "../../../src/styles/login.css";
 import FormsHeader from "../../../components/ui/forms/formsHeader";
 import { useRouter } from "next/navigation";
 import RadioWithLabel from "../../../components/ui/forms/radioWithLabel";
+import { useDispatch, useSelector } from "react-redux";
+import { loginUser } from "../../redux/actions/authActions";
+import {
+  selectCurrentUser,
+  selectIsAuthenticated,
+  selectAuthLoading,
+  selectAuthError,
+} from "../../redux/selectors/authSelectors";
+import { Toast, useToast } from "@/hooks/toast";
 
-const SignupPage = () => {
+const LoginPage = () => {
   const router = useRouter();
-
+  const { toasts, addToast, removeToast } = useToast();
   const {
     register,
     watch,
@@ -22,25 +31,26 @@ const SignupPage = () => {
     mode: "onChange", // Add this line
   });
 
+  const dispatch = useDispatch();
+
+  const user = useSelector(selectCurrentUser);
+  const isAuthenticated = useSelector(selectIsAuthenticated);
+  const loading = useSelector(selectAuthLoading);
+  const error = useSelector(selectAuthError);
+
   const onSubmit = async (data) => {
     try {
-      const response = await fetch(
-        "https://driplynkapi.coderigi.co/v1//auth/login",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(data),
-        }
-      );
-
-      if (!response.ok) throw new Error("Submission failed");
-
-      const result = await response.json();
-      console.log("Success:", result);
+      await dispatch(loginUser(data));
+      // Redirect or show success message
+      addToast("Login successful!", { type: "success" });
+      setTimeout(function () {
+        router.push("/");
+      }, 2000);
     } catch (error) {
-      console.error("Error:", error);
+      addToast(error, {
+        type: "error",
+        heading: "Error",
+      });
     }
   };
 
@@ -59,7 +69,6 @@ const SignupPage = () => {
             <button onClick={() => router.push("/signup")}>Sign Up</button>
           </div>
         </div>
-
         <div className="forms-container">
           <div>
             <FormsHeader
@@ -128,7 +137,7 @@ const SignupPage = () => {
 
               <SubmitButton
                 type="submit"
-                text="Log in"
+                text={loading ? "loading..." : "Log In"}
                 disabled={
                   Object.keys(errors).length > 0 ||
                   !watch("email") ||
@@ -152,7 +161,6 @@ const SignupPage = () => {
             </form>
           </div>
         </div>
-
         <div className="footer">
           <p>© 2025 DripLynk</p>
           <div>
@@ -186,8 +194,9 @@ const SignupPage = () => {
           </div>
         </div>
       </div>
+      <Toast toasts={toasts} removeToast={removeToast} />
     </div>
   );
 };
 
-export default SignupPage;
+export default LoginPage;

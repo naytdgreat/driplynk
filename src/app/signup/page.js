@@ -10,8 +10,10 @@ import FormsHeader from "../../../components/ui/forms/formsHeader";
 import PasswordStrength from "../../../components/ui/forms/passwordStrength";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { Toast, useToast } from "@/hooks/toast";
 
 const SignupPage = () => {
+  const { toasts, addToast, removeToast } = useToast();
   const router = useRouter();
 
   const {
@@ -28,8 +30,12 @@ const SignupPage = () => {
 
   const onSubmit = async (data) => {
     try {
+      delete data.agree;
+      delete data.confirmPassword;
+      data.timezone = "UTC";
+
       const response = await fetch(
-        "https://driplynkapi.coderigi.co/v1//auth/register",
+        "https://driplynkapi.coderigi.co/v1/auth/register",
         {
           method: "POST",
           headers: {
@@ -39,12 +45,17 @@ const SignupPage = () => {
         }
       );
 
-      if (!response.ok) throw new Error("Submission failed");
-
       const result = await response.json();
-      console.log("Success:", result);
+      console.log(result);
+      console.log(result.message);
+      if (result.statusCode === 200) {
+        addToast("Registration successful!", { type: "success" });
+      } else {
+        addToast(result.message, { type: "error" });
+      }
     } catch (error) {
       console.error("Error:", error);
+      addToast(error, { type: "error" });
     }
   };
 
@@ -204,6 +215,7 @@ const SignupPage = () => {
           </div>
         </div>
       </div>
+      <Toast toasts={toasts} removeToast={removeToast} />
     </div>
   );
 };

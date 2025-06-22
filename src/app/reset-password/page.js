@@ -10,7 +10,7 @@ import PasswordStrength from "../../../components/ui/forms/passwordStrength";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
-const SignupPage = () => {
+const ResetPasswordPage = () => {
   const router = useRouter();
 
   const {
@@ -151,4 +151,4 @@ const SignupPage = () => {
   );
 };
 
-export default SignupPage;
+export default ResetPasswordPage;
