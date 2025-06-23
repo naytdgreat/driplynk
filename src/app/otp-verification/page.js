@@ -9,8 +9,10 @@ import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Toast, useToast } from "@/hooks/toast";
 import OTPVerification from "../../../components/ui/forms/otpVerificationInput";
+import { useSearchParams } from "next/navigation";
 
-const ForgetPasswordPage = () => {
+const OtpVerificationPage = () => {
+  const searchParams = useSearchParams();
   const router = useRouter();
   const otpRef = useRef();
   const [value, setValue] = useState(null);
@@ -44,9 +46,16 @@ const ForgetPasswordPage = () => {
   useEffect(() => {}, [passwordValue]);
 
   const onSubmit = async (data) => {
-    data.user_id = null;
-    data.token = null;
-    data.type = "password_reset";
+    const otpValue = otpRef.current.getOtpValue();
+
+    // Prepare submission data
+    const submissionData = {
+      email: searchParams.get("email"),
+      user_id: searchParams.get("userId"),
+      token: otpValue, // Use the actual OTP value instead of the ref
+      type: "password_reset",
+    };
+
     try {
       const response = await fetch(
         "https://driplynkapi.coderigi.co/v1/auth/verify-otp",
@@ -55,7 +64,7 @@ const ForgetPasswordPage = () => {
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify(data),
+          body: JSON.stringify(submissionData),
         }
       );
       const result = await response.json();
@@ -146,4 +155,4 @@ const ForgetPasswordPage = () => {
   );
 };
 
-export default ForgetPasswordPage;
+export default OtpVerificationPage;

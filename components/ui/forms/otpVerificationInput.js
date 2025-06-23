@@ -81,4 +81,6 @@ const OTPVerification = forwardRef((props, ref) => {
   );
 });
 
+OTPVerification.displayName = "OTPVerification";
+
 export default OTPVerification;

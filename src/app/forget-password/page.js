@@ -41,7 +41,9 @@ const ForgetPasswordPage = () => {
       if (result.statusCode === 200) {
         addToast(result.message, { type: "success" });
         setTimeout(function () {
-          router.push("/otp-verification");
+          router.push(
+            `/otp-verification?userId=${result.data.user_id}&email=${data.email}`
+          );
         }, 2000);
       } else {
         addToast(result.message, { type: "error" });
