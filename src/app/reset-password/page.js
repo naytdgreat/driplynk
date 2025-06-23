@@ -26,6 +26,7 @@ const ResetPasswordPage = () => {
   useEffect(() => {}, [passwordValue]);
 
   const onSubmit = async (data) => {
+    data.type = "password_reset";
     try {
       const response = await fetch(
         "https://driplynkapi.coderigi.co/v1//auth/password-reset",
@@ -41,7 +42,14 @@ const ResetPasswordPage = () => {
       if (!response.ok) throw new Error("Submission failed");
 
       const result = await response.json();
-      console.log("Success:", result);
+      if (result.statusCode === 200) {
+        addToast(result.message, { type: "success" });
+        setTimeout(function () {
+          router.push("/login");
+        }, 2000);
+      } else {
+        addToast(result.message, { type: "error" });
+      }
     } catch (error) {
       console.error("Error:", error);
     }

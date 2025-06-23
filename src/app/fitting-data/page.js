@@ -320,7 +320,7 @@ const FittingDataPage = () => {
 
               <SubmitButton
                 type="submit"
-                text="Create Account"
+                text="Save"
                 disabled={
                   Object.keys(errors).length > 0 ||
                   !previewUrl ||
@@ -360,7 +360,6 @@ const FittingDataPage = () => {
           <div className="progress">
             <span></span>
             <span className="active"></span>
-            <span></span>
           </div>
         </div>
       </div>

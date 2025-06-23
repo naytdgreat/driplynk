@@ -6,6 +6,7 @@ const FormsHeader = (props) => {
       </span>
       <h2>{props.heading}</h2>
       <p>{props.subheading}</p>
+      {props.strong && <strong>{props.strong}</strong>}
     </div>
   );
 };

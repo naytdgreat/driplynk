@@ -48,8 +48,11 @@ const SignupPage = () => {
       const result = await response.json();
       console.log(result);
       console.log(result.message);
-      if (result.statusCode === 200) {
+      if (result.statusCode === 201) {
         addToast("Registration successful!", { type: "success" });
+        setTimeout(function () {
+          router.push("/fitting-data");
+        }, 2000);
       } else {
         addToast(result.message, { type: "error" });
       }
@@ -210,7 +213,6 @@ const SignupPage = () => {
           <p>Shop from your favourite brands all in one place</p>
           <div className="progress">
             <span className="active"></span>
-            <span></span>
             <span></span>
           </div>
         </div>

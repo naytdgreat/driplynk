@@ -41,6 +41,12 @@
     rgba(113, 119, 132, 0) 100%
   );
 }
+.forms-header > strong {
+  font-size: 16px;
+  font-weight: 400;
+  color: rgba(14, 18, 27, 1);
+  margin: 5px 0px;
+}
 
 .forms-header > span > img {
   width: 62px;

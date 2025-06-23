@@ -7,10 +7,11 @@ import "../../../src/styles/login.css";
 import FormsHeader from "../../../components/ui/forms/formsHeader";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { Toast, useToast } from "@/hooks/toast";
 
 const ForgetPasswordPage = () => {
   const router = useRouter();
-
+  const { toasts, addToast, removeToast } = useToast();
   const {
     register,
     watch,
@@ -24,9 +25,10 @@ const ForgetPasswordPage = () => {
   useEffect(() => {}, [passwordValue]);
 
   const onSubmit = async (data) => {
+    data.type = "password_reset";
     try {
       const response = await fetch(
-        "https://driplynkapi.coderigi.co/v1//auth/register",
+        "https://driplynkapi.coderigi.co/v1/auth/send-otp",
         {
           method: "POST",
           headers: {
@@ -35,11 +37,15 @@ const ForgetPasswordPage = () => {
           body: JSON.stringify(data),
         }
       );
-
-      if (!response.ok) throw new Error("Submission failed");
-
       const result = await response.json();
-      console.log("Success:", result);
+      if (result.statusCode === 200) {
+        addToast(result.message, { type: "success" });
+        setTimeout(function () {
+          router.push("/otp-verification");
+        }, 2000);
+      } else {
+        addToast(result.message, { type: "error" });
+      }
     } catch (error) {
       console.error("Error:", error);
     }
@@ -131,6 +137,7 @@ password"
           </div>
         </div>
       </div>
+      <Toast toasts={toasts} removeToast={removeToast} />
     </div>
   );
 };
