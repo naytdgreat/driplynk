@@ -1,11 +1,12 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import AccountDropdown from "./accountDropdown";
+import NavNotifications from "./navNotifications";
 
 const Navigation = () => {
-  const { acctDrpDisplay, setAcctDrpDisplay } = useState("show");
+  const { acctDrpDisplay, setAcctDrpDisplay } = useState(false);
   const toggleAcctDrpDisplay = () => {
-    setAcctDrpDisplay(acctDrpDisplay === "hide" ? "show" : "hide");
+    setAcctDrpDisplay(acctDrpDisplay ? false : true);
   };
 
   return (
@@ -30,24 +31,13 @@ const Navigation = () => {
           <div>
             <img src="/images/icons/heart-line.svg" alt="" />
           </div>
-          <div>
-            <img src="/images/icons/notification-square.svg" alt="" />
-            <div className=""></div>
-          </div>
+          <NavNotifications />
           <div>
             <img src="/images/icons/shopping-cart.svg" alt="" />
             <sup>4</sup>
           </div>
-          <div>
-            <img
-              onClick={() => {
-                toggleAcctDrpDisplay();
-              }}
-              src="/images/icons/user-nav.svg"
-              alt=""
-            />
-            <AccountDropdown display={acctDrpDisplay} />
-          </div>
+
+          <AccountDropdown />
         </div>
       </div>
     </div>

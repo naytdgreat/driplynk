@@ -215,6 +215,10 @@
   width: 50%;
 }
 
+.homepage {
+  height: 1000px;
+}
+
 .navigation {
   display: flex;
   justify-content: space-between;
@@ -288,6 +292,7 @@
 }
 .navigation > .search-info > .info-area > div > div {
   position: absolute;
+  z-index: 1000;
 }
 
 .navigation > .search-info > .info-area > div > sup {
@@ -320,7 +325,12 @@
   background-color: white;
   min-width: 245px;
   max-width: 245px;
-  z-index: 1;
+  z-index: 1000;
+  display: none;
+}
+
+.account-drpdwn.show {
+  display: block;
 }
 
 .account-drpdwn > .head {
@@ -369,17 +379,168 @@
   color: #0e121b;
 }
 
-.shop-header {
-  padding: 35px 16.66%;
+.notification-dropdown {
+  top: 40px;
+  right: 0px;
+  border: 1px solid rgba(225, 228, 234, 1);
+  border-radius: 16px;
+  background-color: white;
+  min-width: 440px;
+  max-width: 440px;
+  z-index: 1000;
+  padding: 10px 0px;
+  display: none;
+}
+.notification-dropdown.show {
+  display: block;
+}
+.notification-dropdown > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(225, 228, 234, 1);
+  padding: 15px;
 }
 
-.shop-header > h1 {
+.notification-dropdown > header > span {
+  font-size: 14px;
+  color: rgba(82, 88, 102, 1);
+}
+
+.notification-dropdown > header > h4 {
+  color: rgba(0, 0, 0, 1);
+  font-weight: 600;
+}
+
+.notification-dropdown > .body {
+  padding: 15px;
+}
+
+.notification-dropdown > .filters {
+  padding: 10px 0px 10px 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-flow: wrap;
+  overflow: hidden;
+}
+
+.notification-dropdown > .filters > div {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  white-space: nowrap;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.notification-dropdown > .filters > div > span {
+  text-decoration: none;
+  color: rgba(14, 18, 27, 1);
+  background-color: rgba(242, 245, 248, 1);
+  padding: 7px 12px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+}
+.notification-dropdown > .filters > div > span.active {
+  background-color: #0e121b;
+  color: white;
+}
+
+.notification-dropdown > .body > h4 {
+  margin-bottom: 10px;
+}
+
+.notification-dropdown > .body > .notifications > div {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0px;
+  border-bottom: 1px solid #eeeeee;
+}
+.notification-dropdown > .body > .notifications > div > img {
+  display: inline-flex;
+  border-radius: 50%;
+  border: 1px solid #eeeeee;
+  padding: 8px;
+}
+.notification-dropdown > .body > .notifications > div > div > .timing {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  color: rgba(82, 88, 102, 1);
+  margin-bottom: 8px;
+}
+
+.notification-dropdown > .body > .notifications > div > div > .heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.notification-dropdown > .body > .notifications > div > div > .heading > h3 {
+  color: rgba(14, 18, 27, 1);
+  font-size: 16px;
+}
+
+.notification-dropdown > .body > .notifications > div > div > p {
+  color: rgba(82, 88, 102, 1);
+  font-size: 16px;
+}
+.notification-dropdown
+  > .body
+  > .notifications
+  > div
+  > div
+  > .timing
+  > span:first-child {
+  font-weight: 600;
+}
+
+.notification-dropdown > footer {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 15px;
+}
+.notification-dropdown > footer > div {
+  display: flex;
+  flex-flow: column;
+}
+.notification-dropdown > footer > div > span {
+  font-size: 12px;
+  color: rgba(113, 119, 132, 1);
+}
+.notification-dropdown > footer > div > strong {
+  font-size: 14px;
+  color: rgba(14, 18, 27, 1);
+}
+
+.shop-header {
+  padding: 35px 8.33%;
+}
+
+@media (min-width: 1200px) {
+  .shop-header {
+    padding: 35px 16.66%;
+  }
+}
+
+.shop-header > h2 {
+  font-size: 24px;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 1);
+  margin-bottom: 16px;
 }
 
 .shop-header > div {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: baseline;
 }
 
 .shop-header > div > .toggle-filter {
@@ -390,7 +551,8 @@
 
 .shop-header > div > .toggle-filter > img {
   width: 41px;
-  height: 26px;
+  height: 100%;
+  display: inline-flex;
 }
 .shop-header > div > .toggle-filter > span {
   font-size: 16px;
@@ -400,7 +562,100 @@
   position: relative;
 }
 .shop-header > div > .sorting > div {
-  padding: absolute;
+  display: flex;
+  align-items: center;
+  font-size: 16px;
+  font-weight: 500;
+  color: rgba(14, 18, 27, 1);
+  cursor: pointer;
+}
+.shop-header > div > .sorting > nav {
+  position: absolute;
+  top: 30px;
+  right: 0px;
+  z-index: 1000;
+  display: none;
+  flex-flow: column;
+  min-width: 190px;
+  border: 1px solid rgba(225, 228, 234, 1);
+  border-radius: 16px;
+  padding: 5px 0px;
+  background-color: rgb(255, 255, 255, 0.85);
+  box-shadow: var(--sds-size-depth-0) var(--sds-size-depth-025)
+    var(--sds-size-depth-100) var(--sds-size-depth-0) var(--sds-color-black-100);
+}
+
+.shop-header > div > .sorting > nav.show {
+  display: flex;
+}
+
+.shop-header > div > .sorting > nav > span {
+  padding: 8px 20px;
+  color: rgba(43, 48, 59, 1);
+  font-size: 16px;
+}
+.shop-header > div > .sorting > nav > span:hover {
+  color: #0e121b;
+}
+
+.main {
+  padding: 0px 8.33%;
+  display: flex;
+  gap: 20px;
+}
+@media (min-width: 1200px) {
+  .main {
+    padding: 0px 16.66%;
+    display: flex;
+    gap: 20px;
+  }
+}
+.main > aside {
+  width: 275px;
+  padding: 32px;
+  border-radius: 16px;
+  border: 1px solid rgba(225, 228, 234, 1);
+}
+.main > aside.off {
+  display: none;
+}
+.main > aside > .filtering {
+  margin-bottom: 30px;
+}
+.main > aside > .filtering > .filter {
+  border-bottom: 1px solid rgba(225, 228, 234, 1);
+  padding: 12px 0px;
+}
+
+.main > aside > .filtering > .filter > .header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 0px;
+  cursor: pointer;
+}
+
+.main > aside > .filtering > .filter > .items > div {
+  padding: 6px 0px;
+  display: flex;
+  gap: 12px;
+  color: rgba(113, 119, 132, 1);
+  font-weight: 500;
+}
+
+.main > aside > .filter-submit {
+}
+.main > aside > .filter-submit > button {
+  width: 100%;
+  background-color: rgba(10, 43, 64, 1);
+  border-radius: 10px;
+  padding: 12px;
+  color: rgba(255, 255, 255, 1);
+  border: none;
+}
+
+.main > .content {
+  flex-grow: 1;
 }
 
 .toast-list {
@@ -482,4 +737,103 @@
   border-radius: 10px;
   border: 1px solid rgba(225, 228, 234, 1);
   padding: 8px;
+}
+
+.product-list {
+  display: flex;
+  flex-flow: wrap;
+  gap: 3.5%;
+}
+.product-list.setfour {
+  display: flex;
+  flex-flow: wrap;
+  gap: 1.33%;
+}
+.product-list > .product {
+  width: 31%;
+  margin-bottom: 25px;
+}
+
+.product-list.setfour > .product {
+  width: 24%;
+}
+
+@media ((min-width: 768px) AND (max-width: 991px)) {
+  .product-list > .product {
+    width: 48%;
+    margin-bottom: 25px;
+  }
+}
+
+@media (max-width: 767px) {
+  .product-list > .product {
+    width: 100%;
+  }
+}
+
+.product {
+  display: flex;
+  flex-flow: column;
+  gap: 5px;
+}
+
+.product > .illustration {
+  position: relative;
+  background-color: rgba(242, 245, 248, 1);
+  border-radius: 16px;
+}
+.product > .illustration > img {
+  object-fit: contain;
+  width: 100%;
+  height: clamp(160px, 200px, 295px);
+}
+.product > .illustration > .top-info {
+  position: absolute;
+  top: 0px;
+  padding: 16px;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.product > .illustration > .top-info > .like {
+  display: inline-flex;
+  border-radius: 50%;
+  background-color: white;
+  padding: 6px;
+}
+.product > .details > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.product > .details > span {
+  color: rgba(113, 119, 132, 1);
+  font-size: 14px;
+  text-decoration: underline;
+  display: block;
+  margin-bottom: 5px;
+}
+.product > .details > div > .to-cart {
+  display: inline-flex;
+  border-radius: 50%;
+  background-color: rgba(242, 245, 248, 1);
+  padding: 6px;
+  cursor: pointer;
+}
+.product > .details > div > .to-cart.liked {
+  background-color: rgba(10, 43, 64, 1);
+}
+.product > .details > div > div > h4 {
+  color: rgba(34, 37, 48, 1);
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.product > .details > div > div > .price {
+  color: rgba(0, 123, 255, 1);
+  margin-right: 8px;
+}
+.product > .details > div > div > .old-price {
+  color: rgba(153, 160, 174, 1);
+  text-decoration: line-through;
 }
