@@ -220,28 +220,6 @@
   box-shadow: 0px 6px 10px 0px rgba(14, 18, 27, 0.06);
 }
 
-.sec-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 14px;
-  margin-bottom: 10px;
-}
-.sec-header > div > strong {
-  color: rgba(14, 18, 27, 1);
-}
-.sec-header > div > span {
-  color: rgba(82, 88, 102, 1);
-  text-decoration: underline;
-}
-.sec-header > div:first-child > span {
-  text-decoration: none;
-}
-.sec-header > div:last-child > span {
-  font-size: 12px;
-  cursor: pointer;
-}
-
 .img-insert {
   margin-bottom: 15px;
   border: 1px dashed rgba(208, 213, 221, 1);
