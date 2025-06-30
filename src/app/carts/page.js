@@ -56,7 +56,7 @@ const Carts = () => {
         {myCart &&
           myCart.map((cart) => {
             return (
-              <div>
+              <div key={cart.id}>
                 <div className="top">
                   <div>
                     <h4>{cart.cartName}</h4> <h4>${cart.totalPrice}</h4>
