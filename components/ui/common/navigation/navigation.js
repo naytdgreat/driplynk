@@ -2,8 +2,10 @@
 import { useState, useEffect } from "react";
 import AccountDropdown from "./accountDropdown";
 import NavNotifications from "./navNotifications";
+import { useRouter } from "next/navigation";
 
 const Navigation = () => {
+  const router = useRouter();
   const { acctDrpDisplay, setAcctDrpDisplay } = useState(false);
   const toggleAcctDrpDisplay = () => {
     setAcctDrpDisplay(acctDrpDisplay ? false : true);
@@ -33,7 +35,11 @@ const Navigation = () => {
           </div>
           <NavNotifications />
           <div>
-            <img src="/images/icons/shopping-cart.svg" alt="" />
+            <img
+              onClick={() => router.push(`/carts`)}
+              src="/images/icons/shopping-cart.svg"
+              alt=""
+            />
             <sup>4</sup>
           </div>
 
