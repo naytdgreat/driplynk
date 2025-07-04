@@ -13,7 +13,7 @@ const Navigation = () => {
 
   return (
     <div className="navigation">
-      <div className="logo">
+      <div onClick={() => router.push(`/`)} className="logo">
         <img src="/images/icons/driplynk-logo.svg" />
       </div>
       <nav className="links">
@@ -30,16 +30,12 @@ const Navigation = () => {
           </form>
         </div>
         <div className="info-area">
-          <div>
+          <div onClick={() => router.push(`/wishlist`)}>
             <img src="/images/icons/heart-line.svg" alt="" />
           </div>
           <NavNotifications />
-          <div>
-            <img
-              onClick={() => router.push(`/carts`)}
-              src="/images/icons/shopping-cart.svg"
-              alt=""
-            />
+          <div onClick={() => router.push(`/carts`)}>
+            <img src="/images/icons/shopping-cart.svg" alt="" />
             <sup>4</sup>
           </div>
 

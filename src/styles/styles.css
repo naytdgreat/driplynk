@@ -985,9 +985,13 @@
   }
 }
 
+.bread-crumbs > div > div > span {
+  cursor: pointer;
+}
 .bread-crumbs > div > div:last-child > span {
   font-weight: 600;
   color: rgba(24, 27, 37, 1);
+  cursor: auto;
 }
 
 .product-detail {

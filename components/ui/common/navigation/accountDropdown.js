@@ -1,6 +1,8 @@
+import { useRouter } from "next/navigation";
 import { useState, useRef, useEffect } from "react";
 
 const AccountDropdown = (props) => {
+  const router = useRouter();
   const [display, setDisplay] = useState(false);
   const dropdownRef = useRef(null);
   const buttonRef = useRef(null);
@@ -50,7 +52,7 @@ const AccountDropdown = (props) => {
           </div>
         </div>
         <nav className="body">
-          <span>Profile</span>
+          <span onClick={() => router.push(`/profile`)}>Profile</span>
           <span>Settings</span>
           <span>Information</span>
           <span>Logout</span>

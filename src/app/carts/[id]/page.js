@@ -10,9 +10,11 @@ import CheckboxWithLabel from "../../../../components/ui/forms/checkboxWithLabel
 import SubmitButton from "../../../../components/ui/forms/submitButton";
 import InputTwo from "../../../../components/ui/forms/inputTwo";
 import useCountries from "@/hooks/useCountries";
+import { useRouter } from "next/navigation";
 
 // app/carts/[id]/page.js
 export default function CartPage({ params }) {
+  const router = useRouter();
   // The id is automatically extracted from the URL
   const { id } = use(params);
   const cartId = id;
@@ -216,7 +218,7 @@ export default function CartPage({ params }) {
       <div className="bread-crumbs">
         <div>
           <div>
-            <span>Carts</span>
+            <span onClick={() => router.push("/carts")}>Carts</span>
             <img src="/images/icons/arrow-right.svg" />
           </div>
           <div>
