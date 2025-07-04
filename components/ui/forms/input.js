@@ -31,11 +31,14 @@ const Input = ({
     <div className={`form-group ${width}`}>
       <label htmlFor={id}>{label}</label>
       <div>
-        <img
-          src={inputThumbnail}
-          alt="Input Thumbnail"
-          className="input-thumbnail"
-        />
+        {inputThumbnail && (
+          <img
+            src={inputThumbnail}
+            alt="Input Thumbnail"
+            className="input-thumbnail"
+          />
+        )}
+
         <input
           className={errors ? "input-error" : ""}
           type={currentType} // Use the state variable for type
