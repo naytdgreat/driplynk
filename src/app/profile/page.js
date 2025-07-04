@@ -39,8 +39,44 @@ const Profile = () => {
             </div>
             <div>
               <div>
-                <img src="/images/icons/profile-edit.svg" />
-                <span>Edit Profile</span>
+                <img src="/images/icons/location.svg" />
+                <span>Saved Address</span>
+              </div>
+              <img src="/images/icons/arrow-right.svg" />
+            </div>
+
+            <div>
+              <div>
+                <img src="/images/icons/3d-avatar.svg" />
+                <span>3D-Avatar</span>
+              </div>
+              <img src="/images/icons/arrow-right.svg" />
+            </div>
+            <div>
+              <div>
+                <img src="/images/icons/shopping-bag-favorite.svg" />
+                <span>Favourite Brands</span>
+              </div>
+              <img src="/images/icons/arrow-right.svg" />
+            </div>
+            <div>
+              <div>
+                <img src="/images/icons/location.svg" />
+                <span>Order History</span>
+              </div>
+              <img src="/images/icons/arrow-right.svg" />
+            </div>
+            <div>
+              <div>
+                <img src="/images/icons/star-line.svg" />
+                <span>Ratings and Reviews</span>
+              </div>
+              <img src="/images/icons/arrow-right.svg" />
+            </div>
+            <div>
+              <div>
+                <img src="/images/icons/user-switch.svg" />
+                <span>Switch to Seller Profile</span>
               </div>
               <img src="/images/icons/arrow-right.svg" />
             </div>

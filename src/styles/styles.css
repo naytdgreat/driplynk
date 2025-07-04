@@ -2127,11 +2127,13 @@
 .pro-content > .sidebar-stage > aside {
   padding: 20px;
   border: 1px solid #eeeeee;
+  border-radius: 16px;
 }
 .pro-content > .sidebar-stage > aside > div {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  padding: 12px 0px;
 }
 .pro-content > .sidebar-stage > aside > div > div {
   display: flex;
