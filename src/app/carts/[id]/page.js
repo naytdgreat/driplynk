@@ -491,10 +491,22 @@ export default function CartPage({ params }) {
           </header>
           <div className="body">
             <form className="signup-form">
+              <InputTwo
+                type="text"
+                name="designateName"
+                label="Designate Name"
+                placeholder="enter state/province/area"
+                errors={errors.state}
+                width="full"
+                {...register("designateName", {
+                  required: "designate name is required",
+                })}
+              />
               <div className="form-group full">
                 <label>Country</label>
                 <div>
                   <select
+                    className="two"
                     name="countries"
                     {...register("countries", { required: "Country required" })}
                   >
@@ -528,7 +540,6 @@ export default function CartPage({ params }) {
                 name="street"
                 label="Street"
                 placeholder="enter street"
-                hasShow={false}
                 errors={errors.street}
                 width="full"
                 {...register("street", { required: "Street is required" })}
@@ -539,7 +550,6 @@ export default function CartPage({ params }) {
                 name="zipCode"
                 label="Zip Code"
                 placeholder="enter Zip Code"
-                hasShow={false}
                 errors={errors.zipCode}
                 width="full"
                 {...register("zipCode")}

@@ -3,12 +3,21 @@ import { useState, useEffect } from "react";
 import AccountDropdown from "./accountDropdown";
 import NavNotifications from "./navNotifications";
 import { useRouter } from "next/navigation";
+import { selectActiveNav } from "@/redux/selectors/uiSelectors";
+import { useDispatch, useSelector } from "react-redux";
+import { setActiveNav } from "@/redux/actions/uiActions";
 
 const Navigation = () => {
   const router = useRouter();
   const { acctDrpDisplay, setAcctDrpDisplay } = useState(false);
   const toggleAcctDrpDisplay = () => {
     setAcctDrpDisplay(acctDrpDisplay ? false : true);
+  };
+  const dispatch = useDispatch();
+  const activeNav = useSelector(selectActiveNav);
+  const switchNav = (selected) => {
+    dispatch(setActiveNav(selected));
+    router.push(`/${selected}`);
   };
 
   return (
@@ -30,12 +39,20 @@ const Navigation = () => {
           </form>
         </div>
         <div className="info-area">
-          <div onClick={() => router.push(`/wishlist`)}>
-            <img src="/images/icons/heart-line.svg" alt="" />
+          <div onClick={() => switchNav("wishlist")}>
+            <img
+              className={activeNav === "wishlist" ? "active" : ""}
+              src="/images/icons/heart-line.svg"
+              alt=""
+            />
           </div>
           <NavNotifications />
-          <div onClick={() => router.push(`/carts`)}>
-            <img src="/images/icons/shopping-cart.svg" alt="" />
+          <div onClick={() => switchNav("carts")}>
+            <img
+              className={activeNav === "carts" ? "active" : ""}
+              src="/images/icons/shopping-cart.svg"
+              alt=""
+            />
             <sup>4</sup>
           </div>
 

@@ -1,5 +1,8 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
+import { selectActiveNav } from "@/redux/selectors/uiSelectors";
+import { useDispatch, useSelector } from "react-redux";
+import { setActiveNav } from "@/redux/actions/uiActions";
 
 const NavNotifications = () => {
   const [display, setDisplay] = useState(false);

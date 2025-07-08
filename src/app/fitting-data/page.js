@@ -384,7 +384,6 @@ const FittingDataPage = () => {
           </div>
         </div>
       )}
-
       <Toast toasts={toasts} removeToast={removeToast} />
     </div>
   );

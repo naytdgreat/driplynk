@@ -14,6 +14,7 @@
   scrollbar-width: thin;
   scrollbar-color: transparent transparent;
 }
+
 .log-sign-page .content > .header {
   display: flex;
   justify-content: space-between;
@@ -25,6 +26,7 @@
   gap: 10px;
   font-size: 14px;
   color: #525866;
+  text-align: right;
 }
 .log-sign-page .content > .header > div > button {
   background-color: transparent;
@@ -32,6 +34,7 @@
   padding: 10px;
   border-radius: 8px;
   color: #525866;
+  min-width: 85px;
 }
 
 .forms-container {
@@ -67,6 +70,23 @@
   background-position: center;
   border-radius: 10px;
   min-height: 100%;
+}
+
+@media (min-width: 768px) AND (max-width: 1100px) {
+  .log-sign-page .content {
+    width: 50%;
+  }
+  .log-sign-page .illustration {
+    width: 50%;
+  }
+}
+@media (max-width: 767px) {
+  .log-sign-page .content {
+    width: 100%;
+  }
+  .log-sign-page .illustration {
+    display: none;
+  }
 }
 
 .log-sign-page .illustration > .overlay {

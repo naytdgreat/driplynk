@@ -30,6 +30,7 @@ const InputTwo = ({
       <label htmlFor={id}>{label}</label>
       <div>
         <input
+          style={{ padding: "0px 15px" }}
           className={`input-two ${errors ? "input-error" : ""}`}
           type={currentType} // Use the state variable for type
           id={id} // Use the id prop

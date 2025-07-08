@@ -1,5 +1,8 @@
 import { useRouter } from "next/navigation";
 import { useState, useRef, useEffect } from "react";
+import { selectActiveNav } from "@/redux/selectors/uiSelectors";
+import { useDispatch, useSelector } from "react-redux";
+import { setActiveProfileTab } from "@/redux/actions/uiActions";
 
 const AccountDropdown = (props) => {
   const router = useRouter();
@@ -10,6 +13,13 @@ const AccountDropdown = (props) => {
   const toggleDisplay = (e) => {
     e.stopPropagation(); // Stop event bubbling
     setDisplay(!display);
+  };
+
+  const dispatch = useDispatch();
+  const activeNav = useSelector(selectActiveNav);
+  const switchTab = (selected) => {
+    dispatch(setActiveProfileTab(selected));
+    router.push(`/profile`);
   };
 
   useEffect(() => {
@@ -35,6 +45,7 @@ const AccountDropdown = (props) => {
   return (
     <div>
       <img
+        className={activeNav === "profile" ? "active" : ""}
         ref={buttonRef}
         onClick={toggleDisplay}
         src="/images/icons/user-nav.svg"
@@ -52,9 +63,9 @@ const AccountDropdown = (props) => {
           </div>
         </div>
         <nav className="body">
-          <span onClick={() => router.push(`/profile`)}>Profile</span>
-          <span>Settings</span>
-          <span>Information</span>
+          <span onClick={() => switchTab("profile")}>Profile</span>
+          <span onClick={() => switchTab("settings")}>Settings</span>
+          <span onClick={() => switchTab("information")}>Information</span>
           <span>Logout</span>
         </nav>
       </div>

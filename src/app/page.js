@@ -33,7 +33,7 @@ export default function Home() {
   const [filter, setFilter] = useState(false);
   const { width, height } = useScreenSize();
   console.log(width);
-  const [four, setFour] = useState(true);
+  const [four, setFour] = useState(false);
   const ref = useRef(null);
   const toggleFilter = () => {
     setFilter(filter ? false : true);

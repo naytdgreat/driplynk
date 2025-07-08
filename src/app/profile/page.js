@@ -1,7 +1,39 @@
+"use client";
+
 import Navigation from "../../../components/ui/common/navigation/navigation";
+import Input from "../../../components/ui/forms/input";
 import "../../../src/styles/styles.css";
+import { useState, useEffect, act } from "react";
+import Backdrop from "../../../components/ui/common/backdrop";
+import ProfileSidebar from "../../../components/ui/profile/sidebars/profileSidebar";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  setActiveProfileTab,
+  setActiveProfileContent,
+  setActiveNav,
+} from "@/redux/actions/uiActions";
+import {
+  selectActiveProfileTab,
+  selectActiveProfileContent,
+} from "@/redux/selectors/uiSelectors";
+import SettingsSidebar from "../../../components/ui/profile/sidebars/settingsSidebar";
+import InformationSidebar from "../../../components/ui/profile/sidebars/informationSidebar";
+import ProfileEdit from "../../../components/ui/profile/contents/profileEdit";
+import SavedAddresses from "../../../components/ui/profile/contents/savedAddresses";
+import ThreeDAvatar from "../../../components/ui/profile/contents/threeDAvatar";
+import FavBrands from "../../../components/ui/profile/contents/favBrands";
 
 const Profile = () => {
+  const dispatch = useDispatch();
+  dispatch(setActiveNav("profile"));
+  const activeProfileTab = useSelector(selectActiveProfileTab);
+  const activeProfileContent = useSelector(selectActiveProfileContent);
+  const switchTab = (selected) => {
+    dispatch(setActiveProfileTab(selected));
+  };
+
+  // Rest of your code...
+
   return (
     <div>
       <Navigation />
@@ -22,67 +54,42 @@ const Profile = () => {
       </div>
       <div className="profile-tabs">
         <div className="container">
-          <div className="active">Profile</div>
-          <div>Settings</div>
-          <div>Information</div>
+          <div
+            onClick={() => switchTab("profile")}
+            className={activeProfileTab === "profile" ? "active" : ""}
+          >
+            Profile
+          </div>
+          <div
+            onClick={() => switchTab("settings")}
+            className={activeProfileTab === "settings" ? "active" : ""}
+          >
+            Settings
+          </div>
+          <div
+            onClick={() => switchTab("information")}
+            className={activeProfileTab === "information" ? "active" : ""}
+          >
+            Information
+          </div>
         </div>
       </div>
       <div className="pro-content">
         <div className="sidebar-stage">
-          <aside>
-            <div>
-              <div>
-                <img src="/images/icons/profile-edit.svg" />
-                <span>Edit Profile</span>
-              </div>
-              <img src="/images/icons/arrow-right.svg" />
-            </div>
-            <div>
-              <div>
-                <img src="/images/icons/location.svg" />
-                <span>Saved Address</span>
-              </div>
-              <img src="/images/icons/arrow-right.svg" />
-            </div>
-
-            <div>
-              <div>
-                <img src="/images/icons/3d-avatar.svg" />
-                <span>3D-Avatar</span>
-              </div>
-              <img src="/images/icons/arrow-right.svg" />
-            </div>
-            <div>
-              <div>
-                <img src="/images/icons/shopping-bag-favorite.svg" />
-                <span>Favourite Brands</span>
-              </div>
-              <img src="/images/icons/arrow-right.svg" />
-            </div>
-            <div>
-              <div>
-                <img src="/images/icons/location.svg" />
-                <span>Order History</span>
-              </div>
-              <img src="/images/icons/arrow-right.svg" />
-            </div>
-            <div>
-              <div>
-                <img src="/images/icons/star-line.svg" />
-                <span>Ratings and Reviews</span>
-              </div>
-              <img src="/images/icons/arrow-right.svg" />
-            </div>
-            <div>
-              <div>
-                <img src="/images/icons/user-switch.svg" />
-                <span>Switch to Seller Profile</span>
-              </div>
-              <img src="/images/icons/arrow-right.svg" />
-            </div>
-          </aside>
+          {activeProfileTab === "profile" && <ProfileSidebar />}
+          {activeProfileTab === "settings" && <SettingsSidebar />}
+          {activeProfileTab === "information" && <InformationSidebar />}
         </div>
-        <div className="content-stage"></div>
+        <div className="content-stage">
+          {activeProfileTab === "profile" &&
+            activeProfileContent === "profile-edit" && <ProfileEdit />}
+          {activeProfileTab === "profile" &&
+            activeProfileContent === "addresses" && <SavedAddresses />}
+          {activeProfileTab === "profile" &&
+            activeProfileContent === "3d-avatar" && <ThreeDAvatar />}
+          {activeProfileTab === "profile" &&
+            activeProfileContent === "favourite-brands" && <FavBrands />}
+        </div>
       </div>
     </div>
   );
