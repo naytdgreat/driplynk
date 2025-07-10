@@ -70,7 +70,7 @@ const OrderItems = () => {
           onClick={() => handleBack()}
           src="/images/icons/arrow-left-two.svg"
         />
-        Order Information
+        Cart
       </h4>
 
       <div
