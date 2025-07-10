@@ -22,10 +22,11 @@ import ProfileEdit from "../../../components/ui/profile/contents/profileEdit";
 import SavedAddresses from "../../../components/ui/profile/contents/savedAddresses";
 import ThreeDAvatar from "../../../components/ui/profile/contents/threeDAvatar";
 import FavBrands from "../../../components/ui/profile/contents/favBrands";
+import OrderHistorySection from "../../../components/ui/profile/contents/orderHistorySection";
 
 const Profile = () => {
   const dispatch = useDispatch();
-  dispatch(setActiveNav("profile"));
+  //dispatch(setActiveNav("profile"));
   const activeProfileTab = useSelector(selectActiveProfileTab);
   const activeProfileContent = useSelector(selectActiveProfileContent);
   const switchTab = (selected) => {
@@ -89,6 +90,8 @@ const Profile = () => {
             activeProfileContent === "3d-avatar" && <ThreeDAvatar />}
           {activeProfileTab === "profile" &&
             activeProfileContent === "favourite-brands" && <FavBrands />}
+          {activeProfileTab === "profile" &&
+            activeProfileContent === "order-history" && <OrderHistorySection />}
         </div>
       </div>
     </div>

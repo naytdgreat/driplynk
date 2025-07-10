@@ -37,7 +37,7 @@ const ProfileSidebar = () => {
         </div>
         <img src="/images/icons/arrow-right.svg" />
       </div>
-      <div>
+      <div onClick={() => handleContentChange("order-history")}>
         <div>
           <img src="/images/icons/location.svg" />
           <span>Order History</span>

@@ -13,3 +13,13 @@ export const setActiveNav = (nav) => ({
   type: "SET_ACTIVE_NAV",
   payload: nav,
 });
+
+export const setActiveOrderHistoryPage = (page) => ({
+  type: "SET_ACTIVE_ORDER_HISTORY_PAGE",
+  payload: page,
+});
+
+export const setActiveOrder = (order) => ({
+  type: "SET_ACTIVE_ORDER",
+  payload: order,
+});

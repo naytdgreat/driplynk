@@ -2164,7 +2164,13 @@ hr {
 }
 
 .tab-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
   margin-bottom: 20px;
+}
+.tab-header > img {
+  cursor: pointer;
 }
 
 .profile-edit {
@@ -2271,4 +2277,118 @@ hr {
 .fav-brands > div > .content > div > p {
   color: rgba(82, 88, 102, 1);
   font-size: 14px;
+}
+
+.history > div {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  border-bottom: 1px solid rgba(225, 228, 234, 1);
+  padding-bottom: 15px;
+  margin-bottom: 15px;
+}
+.history > div:last-child {
+  border-bottom: none;
+}
+.history > div > span {
+  display: inline-flex;
+  border-radius: 50%;
+  background-color: white;
+  padding: 10px;
+  border: 1px solid rgba(225, 228, 234, 1);
+}
+.history > div > div {
+  flex-grow: 1;
+  display: flex;
+  flex-flow: column;
+  gap: 10px;
+}
+.history > div > div > .status {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 15px;
+  background-color: rgba(242, 245, 248, 1);
+  width: fit-content;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 10px;
+}
+.history > div > div > header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.history > div > div > header > h4 {
+  cursor: pointer;
+}
+.history > div > div > .details {
+  display: flex;
+  gap: 10px;
+  font-size: 15px;
+  color: rgba(113, 119, 132, 1);
+  align-items: center;
+  flex-wrap: wrap;
+}
+.history > div > div > .details > div {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.header-status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.header-status > button {
+  background-color: rgba(0, 123, 255, 1);
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 10px;
+}
+
+.header-status > span {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 15px;
+  background-color: rgba(242, 245, 248, 1);
+  width: -moz-fit-content;
+  width: fit-content;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 10px;
+}
+
+.order-card {
+  border: 1px solid rgba(225, 228, 234, 1);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 20px;
+}
+.order-card > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.order-card > header > span {
+  color: rgba(113, 119, 132, 1);
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.order-card > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  font-size: 14px;
+}
+.order-card > div > span {
+  color: rgba(113, 119, 132, 1);
 }
