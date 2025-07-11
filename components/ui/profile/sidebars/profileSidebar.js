@@ -44,7 +44,7 @@ const ProfileSidebar = () => {
         </div>
         <img src="/images/icons/arrow-right.svg" />
       </div>
-      <div>
+      <div onClick={() => handleContentChange("ratings-and-reviews")}>
         <div>
           <img src="/images/icons/star-line.svg" />
           <span>Ratings and Reviews</span>

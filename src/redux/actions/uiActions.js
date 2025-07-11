@@ -23,3 +23,13 @@ export const setActiveOrder = (order) => ({
   type: "SET_ACTIVE_ORDER",
   payload: order,
 });
+
+export const setActiveReviewPage = (page) => ({
+  type: "SET_ACTIVE_REVIEW_PAGE",
+  payload: page,
+});
+
+export const setActiveProduct = (product) => ({
+  type: "SET_ACTIVE_PRODUCT",
+  payload: product,
+});

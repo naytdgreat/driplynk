@@ -92,7 +92,7 @@ const ProfileEdit = () => {
           <button type="submit">Save</button>
         </div>
       </form>
-      <div className={`cart-remove ${showAlert ? "show" : ""}`}>
+      <div className={`modaly cart-remove ${showAlert ? "show" : ""}`}>
         <Backdrop />
         <div className="action-container">
           <div className="action-modal">

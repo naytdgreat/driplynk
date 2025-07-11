@@ -4,6 +4,7 @@ const initialState = {
   activeProfileContent: "profile-edit", // default content
   activeOrderHistoryPage: "orderHistory", // default order history page
   activeOrder: null, // default active order
+  activeReviewPage: "reviewHistory", // default review page
 };
 
 export default function uiReducer(state = initialState, action) {
@@ -18,6 +19,10 @@ export default function uiReducer(state = initialState, action) {
       return { ...state, activeOrderHistoryPage: action.payload };
     case "SET_ACTIVE_ORDER":
       return { ...state, activeOrder: action.payload };
+    case "SET_ACTIVE_REVIEW_PAGE":
+      return { ...state, activeReviewPage: action.payload };
+    case "SET_ACTIVE_PRODUCT":
+      return { ...state, activeProduct: action.payload };
     default:
       return state;
   }

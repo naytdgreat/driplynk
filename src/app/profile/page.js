@@ -23,6 +23,7 @@ import SavedAddresses from "../../../components/ui/profile/contents/savedAddress
 import ThreeDAvatar from "../../../components/ui/profile/contents/threeDAvatar";
 import FavBrands from "../../../components/ui/profile/contents/favBrands";
 import OrderHistorySection from "../../../components/ui/profile/contents/orderHistorySection";
+import ReviewSection from "../../../components/ui/profile/contents/reviewSection";
 
 const Profile = () => {
   const dispatch = useDispatch();
@@ -92,6 +93,8 @@ const Profile = () => {
             activeProfileContent === "favourite-brands" && <FavBrands />}
           {activeProfileTab === "profile" &&
             activeProfileContent === "order-history" && <OrderHistorySection />}
+          {activeProfileTab === "profile" &&
+            activeProfileContent === "ratings-and-reviews" && <ReviewSection />}
         </div>
       </div>
     </div>
