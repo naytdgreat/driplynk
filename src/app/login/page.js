@@ -7,7 +7,7 @@ import SubmitButton from "../../../components/ui/forms/submitButton";
 import "../../../src/styles/styles.css";
 import "../../../src/styles/login.css";
 import FormsHeader from "../../../components/ui/forms/formsHeader";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import RadioWithLabel from "../../../components/ui/forms/radioWithLabel";
 import { useDispatch, useSelector } from "react-redux";
 import { loginUser } from "../../redux/actions/authActions";
@@ -18,8 +18,11 @@ import {
   selectAuthError,
 } from "../../redux/selectors/authSelectors";
 import { Toast, useToast } from "@/hooks/toast";
+import { useAuth } from "@/hooks/useAuth";
 
 const LoginPage = () => {
+  const searchParams = useSearchParams();
+  //const hasPrevPage = searchParams.has("prev_page"); // Returns boolean
   const router = useRouter();
   const { toasts, addToast, removeToast } = useToast();
   const {
@@ -38,13 +41,22 @@ const LoginPage = () => {
   const loading = useSelector(selectAuthLoading);
   const error = useSelector(selectAuthError);
 
+  if (isAuthenticated) {
+    router.push("/"); //if loggedin redirect to home page
+  }
+
   const onSubmit = async (data) => {
     try {
       await dispatch(loginUser(data));
       // Redirect or show success message
       addToast("Login successful!", { type: "success" });
       setTimeout(function () {
-        router.push("/");
+        if (searchParams.has("prev_page")) {
+          const prev_page = searchParams.get("prev_page");
+          router.push(prev_page);
+        } else {
+          router.push("/");
+        }
       }, 2000);
     } catch (error) {
       addToast(error, {

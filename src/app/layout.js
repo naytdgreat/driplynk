@@ -1,6 +1,7 @@
 import { Inter } from "next/font/google";
 import "./globals.css";
 import ReduxProvider from "../../components/reduxProvider";
+import ThemeWrapper from "../../components/ui/themeWrapper"; // We'll create this next
 
 const inter = Inter({
   subsets: ["latin"],
@@ -14,9 +15,11 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body className={`${inter.variable} font-sans`}>
-        <ReduxProvider>{children}</ReduxProvider>
+        <ReduxProvider>
+          <ThemeWrapper>{children}</ThemeWrapper>
+        </ReduxProvider>
       </body>
     </html>
   );

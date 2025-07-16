@@ -2,32 +2,49 @@
 import "../../../src/styles/styles.css";
 import Navigation from "../../../components/ui/common/navigation/navigation";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Backdrop from "../../../components/ui/common/backdrop";
+import { Toast, useToast } from "@/hooks/toast";
+import api from "@/api/api";
 
 const Carts = () => {
+  const { toasts, addToast, removeToast } = useToast();
   const router = useRouter();
-  const retrievedCarts = [
-    {
-      id: 1,
-      cartName: "Cart 1",
-      totalPrice: 450.0,
-      dateCreated: "27/05/25",
-    },
-    {
-      id: 2,
-      cartName: "My Jordan Pairs",
-      totalPrice: 740.57,
-      dateCreated: "27/05/25",
-    },
-    {
-      id: 3,
-      cartName: "Nike Products",
-      totalPrice: 12000.0,
-      dateCreated: "27/05/25",
-    },
-  ];
-  const [myCart, setMyCart] = useState(retrievedCarts);
+  const [myCarts, setMyCarts] = useState([]);
+
+  const deleteCart = async (id) => {
+    try {
+      const response = await api.delete(`/user/cart/${id}`);
+      const retrievedCarts = response?.data?.data?.carts || [];
+      if (response.data.data.statusCode === 200) {
+        return true;
+      }
+    } catch (error) {
+      console.error("Failed to fetch protected data:", error);
+      return false;
+      //show login modal
+    }
+  };
+
+  const fetchCarts = async (more = false) => {
+    try {
+      const response = await api.get("/user/carts");
+      const retrievedCarts = response?.data?.data?.carts || [];
+      if (more) {
+        setMyCarts((prevCarts) => [...prevCarts, ...retrievedCarts]);
+      } else {
+        setMyCarts(retrievedCarts);
+      }
+    } catch (error) {
+      console.error("Failed to fetch protected data:", error);
+      //show login modal
+    }
+  };
+
+  useEffect(() => {
+    fetchCarts();
+  }, []);
+
   const [selectedId, setSelectedId] = useState(null);
   const [showAlert, setShowAlert] = useState(false);
 
@@ -36,10 +53,16 @@ const Carts = () => {
     setSelectedId(id); //set or reset selected Id
   };
 
-  const deleteCart = () => {
-    const newCart = myCart.filter((prev) => prev.id !== selectedId);
-    setMyCart(newCart);
-    setShowAlert(false);
+  const handleDeleteCart = () => {
+    if (deleteCart(selectedId)) {
+      addToast(`Cart has been deleted successfully`, {
+        type: "error",
+        heading: "Cart Deleted",
+      });
+      const newCart = myCarts.filter((prev) => prev.id !== selectedId);
+      setMyCarts(newCart);
+      setShowAlert(false);
+    }
   };
 
   return (
@@ -53,21 +76,31 @@ const Carts = () => {
         </div>
       </div>
       <div className="cart-list">
-        {myCart &&
-          myCart.map((cart) => {
+        {myCarts &&
+          myCarts.map((cart) => {
+            // Calculate total for this cart
+            const total = cart.items
+              ? cart.items.reduce(
+                  (sum, item) => sum + item.quantity * item.price,
+                  0
+                )
+              : 0;
+
             return (
               <div key={cart.id}>
                 <div className="top">
                   <div>
-                    <h4>{cart.cartName}</h4> <h4>${cart.totalPrice}</h4>
+                    <h4>{cart.name}</h4>
+                    <h4>${total}</h4>
                   </div>
                   <div>
-                    <span>Date</span> <span>{cart.dateCreated}</span>
+                    <span>Date</span>{" "}
+                    <span>{cart.created_at.substring(0, 10)}</span>
                   </div>
                 </div>
                 <div className="btn-group">
                   <button onClick={() => toggleRemovalDisplay(cart.id)}>
-                    Clear cart
+                    Delete cart
                   </button>
                   <button onClick={() => router.push(`/carts/${cart.id}`)}>
                     View cart
@@ -85,16 +118,17 @@ const Carts = () => {
               <div>
                 <img src="/images/icons/error-warning.svg" />
               </div>
-              <h4>Clear Cart</h4>
+              <h4>Delete Cart</h4>
               <span>Are you sure you to permanently delete this cart</span>
             </div>
             <div className="btn-group">
               <button onClick={() => toggleRemovalDisplay(null)}>Cancel</button>
-              <button onClick={deleteCart}>Continue</button>
+              <button onClick={handleDeleteCart}>Continue</button>
             </div>
           </div>
         </div>
       </div>
+      <Toast toasts={toasts} removeToast={removeToast} />
     </div>
   );
 };

@@ -1,9 +1,78 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Review from "./review";
 import Backdrop from "../common/backdrop";
 
-const ProductReviewOverview = ({ display }) => {
+async function getProductReviews(product_id, params) {
+  try {
+    const queryString = Object.keys(params)
+      .map(
+        (key) => `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`
+      )
+      .join("&");
+    const response = await fetch(
+      process.env.NEXT_PUBLIC_API_URL +
+        `/product/reviews/${product_id}${queryString ? `?${queryString}` : ""}`
+    );
+
+    // if (!response.ok) {
+    //   throw new Error("Failed to fetch products");
+    // }
+    return await response.json();
+  } catch (error) {
+    console.error("Error fetching product:", error);
+    throw error;
+    //return error;
+  }
+}
+
+const ProductReviewOverview = ({ product_id, display }) => {
   const [sideFilter, setSideFilter] = useState(false);
+  const [reviews, setReviews] = useState([]);
+  const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [pagination, setPagination] = useState(null);
+
+  const [params, setParams] = useState({
+    date_range: "all_time",
+    sort: "latest",
+    page: 1,
+    limit: 6,
+  });
+
+  const fetchReviews = async (more = false) => {
+    try {
+      setLoading(true);
+      const data = await getProductReviews(product_id, params);
+      const retrievedReviews = data?.data?.reviews || [];
+
+      if (more) {
+        setReviews((prevReviews) => [...prevReviews, ...retrievedReviews]);
+      } else {
+        setReviews(retrievedReviews);
+      }
+
+      setPagination(data?.data?.pagination || null);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchReviews();
+  }, [product_id, params]); // Add dependencies here
+
+  console.log(reviews);
+
+  const moreReviews = () => {
+    if (pagination?.has_next) {
+      setParams((prevParams) => ({
+        ...prevParams,
+        page: prevParams.page + 1,
+      }));
+    }
+  };
 
   const toggleSideFilter = () => {
     setSideFilter(!sideFilter);
@@ -22,15 +91,14 @@ const ProductReviewOverview = ({ display }) => {
           </button>
         </header>
         <div className={`reviews ${display}`}>
-          <Review />
-          <Review />
-          <Review />
-          <Review />
-          <Review />
-          <Review />
+          {reviews.length > 0
+            ? reviews.map((review) => <Review key={review.id} data={review} />)
+            : "No reviews yet"}
         </div>
         <div className="more">
-          <button>Load More Reviews</button>
+          {pagination && pagination.has_next && (
+            <button onClick={() => moreReviews()}>Load More Reviews</button>
+          )}
         </div>
       </div>
       <div className={`side-filter ${sideFilter ? "show" : ""}`}>

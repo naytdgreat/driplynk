@@ -7,7 +7,7 @@ export const loginUser = (credentials) => async (dispatch) => {
 
   try {
     const response = await axios.post(
-      "https://driplynkapi.coderigi.co/v1/auth/login",
+      process.env.NEXT_PUBLIC_API_URL + "/auth/login",
       credentials
     );
 
@@ -70,4 +70,33 @@ export const logoutUser = () => (dispatch) => {
     delete axios.defaults.headers.common["Authorization"];
   }
   dispatch({ type: AUTH_ACTION_TYPES.LOGOUT });
+};
+
+export const refreshAccessToken = (payload) => async (dispatch) => {
+  try {
+    const response = await axios.post(
+      process.env.API_BASE_URL + "/auth/refresh",
+      { refresh_token: payload.refreshToken }
+    );
+
+    if (!response.data.status) {
+      throw new Error("Refresh token failed");
+    }
+
+    const newAccessToken = response.data.data.authorization.access_token;
+
+    // Update Redux state and localStorage
+    dispatch({
+      type: AUTH_ACTION_TYPES.LOGIN_SUCCESS,
+      payload: response.data,
+    });
+
+    localStorage.setItem("accessToken", newAccessToken);
+    axios.defaults.headers.common["Authorization"] = `Bearer ${newAccessToken}`;
+
+    return { accessToken: newAccessToken };
+  } catch (error) {
+    dispatch({ type: AUTH_ACTION_TYPES.LOGOUT });
+    throw error;
+  }
 };

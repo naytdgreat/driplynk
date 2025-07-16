@@ -683,14 +683,22 @@
 }
 
 .main > aside > .filter-submit {
+  display: flex;
+  gap: 5px;
 }
 .main > aside > .filter-submit > button {
-  width: 100%;
+  /* width: 100%; */
+  flex-grow: 1;
   background-color: rgba(10, 43, 64, 1);
   border-radius: 10px;
   padding: 12px;
   color: rgba(255, 255, 255, 1);
   border: none;
+}
+.main > aside > .filter-submit > button:first-child {
+  border: 1px solid rgba(225, 228, 234, 1);
+  color: rgba(82, 88, 102, 1);
+  background-color: #e1e4ea;
 }
 
 @media (max-width: 767px) {
@@ -725,7 +733,7 @@
   display: flex;
   flex-flow: column;
   gap: 8px;
-  z-index: 1000;
+  z-index: 3000;
 }
 
 .toast-list > .toast {
@@ -820,6 +828,7 @@
 }
 
 .object-sizes > span {
+  cursor: pointer;
   display: inline-block;
   width: 18%;
   text-align: center;
@@ -885,13 +894,14 @@
 
 .product > .illustration {
   position: relative;
-  background-color: rgba(242, 245, 248, 1);
+  /* background-color: rgba(242, 245, 248, 1); */
   border-radius: 16px;
 }
 .product > .illustration > img {
-  object-fit: contain;
+  object-fit: cover;
   width: 100%;
   height: clamp(160px, 200px, 295px);
+  border-radius: 16px;
 }
 .product > .illustration > .top-info {
   position: absolute;
@@ -934,6 +944,7 @@
   color: rgba(34, 37, 48, 1);
   margin-bottom: 8px;
   font-weight: 600;
+  cursor: pointer;
 }
 .product > .details > div > div > .price {
   color: rgba(0, 123, 255, 1);
@@ -1079,7 +1090,7 @@
   }
 }
 .product-detail > .illustration > .list > div {
-  background-color: rgba(242, 245, 248, 1);
+  /* background-color: rgba(242, 245, 248, 1); */
   border-radius: 12px;
 }
 .product-detail > .illustration > .list > div.active {
@@ -1088,12 +1099,13 @@
 .product-detail > .illustration > .list > div > img {
   width: 100%;
   object-fit: contain;
+  border-radius: 12px;
 }
 .product-detail > .illustration > .selected-photo {
   position: relative;
   flex-grow: 1;
   border-radius: 12px;
-  background-color: rgba(242, 245, 248, 1);
+  /* background-color: rgba(242, 245, 248, 1); */
 }
 /* .product-detail > .illustration > .selected-photo > img {
   width: 100%;
@@ -1238,6 +1250,7 @@
   width: 60px;
   object-fit: contain;
   border-radius: 12px;
+  cursor: pointer;
 }
 
 .product-detail > .description > .sizes {
@@ -1395,6 +1408,7 @@
 }
 .review > .info {
   display: flex;
+  flex-flow: wrap;
   align-items: center;
   gap: 10px;
 }
@@ -1402,12 +1416,18 @@
   display: flex;
   align-items: center;
   gap: 5px;
+  font-size: 14px;
 }
 .review > .info > div > img {
   width: 21px;
   height: 21px;
 }
 
+.review > .info > div > img.separator {
+  width: 6px;
+  height: 6px;
+  margin-right: 5px;
+}
 .reviews-container > .more {
   text-align: center;
   margin-bottom: 20px;
@@ -1517,6 +1537,7 @@
 .product-detail > .description > .desc {
   display: flex;
   justify-content: space-between;
+  cursor: pointer;
 }
 .product-detail > .description > .desc > span {
   text-decoration: underline;
@@ -1761,9 +1782,24 @@
   text-align: center;
   border-bottom: 1px solid #eeeeee;
 }
+.action-modal > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px;
+  border-bottom: 1px solid lightgray;
+}
+.action-modal > header > span {
+  display: inline-flex;
+  border-radius: 50%;
+  background-color: rgb(238, 205, 205);
+  padding: 4px;
+  cursor: pointer;
+}
 .action-modal > .body > div {
   margin-bottom: 10px;
 }
+
 .action-modal > .body > div > img {
   width: 48px;
   height: 48px;

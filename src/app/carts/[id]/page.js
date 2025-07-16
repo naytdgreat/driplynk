@@ -1,6 +1,5 @@
 "use client";
-import { use, useEffect } from "react";
-import { useState } from "react";
+import { use, useState, useEffect } from "react";
 import Navigation from "../../../../components/ui/common/navigation/navigation";
 import "../../../../src/styles/styles.css";
 import Backdrop from "../../../../components/ui/common/backdrop";
@@ -11,64 +10,59 @@ import SubmitButton from "../../../../components/ui/forms/submitButton";
 import InputTwo from "../../../../components/ui/forms/inputTwo";
 import useCountries from "@/hooks/useCountries";
 import { useRouter } from "next/navigation";
+import api from "@/api/api";
 
 // app/carts/[id]/page.js
 export default function CartPage({ params }) {
   const router = useRouter();
-  // The id is automatically extracted from the URL
-  const { id } = use(params);
+  const { id } = use(params); // Unwrap params promise using use(params)
   const cartId = id;
 
-  const cartRetrieved = {
-    cartName: "Cart 1",
-    cartItems: [
-      {
-        productId: 1,
-        productName: "Nike Tech Hoodie",
-        copiesSold: "3.3K",
-        ratings: {
-          averageRating: 4.5,
-          ratingCount: "3.6K",
-        },
-        price: 300.0,
-        oldPrice: 440.0,
-        qty: 1,
-        size: "XL",
-        thumbnail: "/images/illustrations/hoodie-sample.png",
-      },
-      {
-        productId: 2,
-        productName: "Jordans Air 1",
-        copiesSold: "40M",
-        ratings: {
-          averageRating: 3.7,
-          ratingCount: "60K",
-        },
-        price: 1200.0,
-        oldPrice: 2500.0,
-        qty: 5,
-        size: "XXL",
-        thumbnail: "/images/illustrations/black-hoodie.png",
-      },
-      {
-        productId: 3,
-        productName: "Pink Friday",
-        copiesSold: "40",
-        ratings: {
-          averageRating: 4.0,
-          ratingCount: "150K",
-        },
-        price: 1350.0,
-        oldPrice: 1470.99,
-        qty: 9,
-        size: "SM",
-        thumbnail: "/images/illustrations/pink-hoodie.png",
-      },
-    ],
+  // Initialize cart state properly
+  const [cart, setCart] = useState({
+    name: "",
+    items: [],
+  });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  const fetchCart = async () => {
+    try {
+      setLoading(true);
+      const response = await api.get(`/user/cart/${cartId}`);
+
+      // Handle different response structures
+      const retrievedCart = response?.data?.data || response?.data || {};
+
+      setCart({
+        name: retrievedCart.name || "My Cart",
+        items: retrievedCart.items || [],
+      });
+    } catch (error) {
+      console.error("Failed to fetch cart:", error);
+      setError(error.message || "Failed to load cart");
+      // Optionally redirect or show error message
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const [cartName, setCartName] = useState(cartRetrieved.cartName);
-  const [cartItems, setCartItems] = useState(cartRetrieved.cartItems);
+  useEffect(() => {
+    if (cartId) {
+      fetchCart();
+    }
+  }, [cartId]); // Added cartId as dependency
+
+  // Initialize derived states with safe defaults
+  const [cartName, setCartName] = useState(cart.name);
+  const [cartItems, setCartItems] = useState(cart.items);
+
+  // Update local states when cart data loads
+  useEffect(() => {
+    setCartName(cart.name);
+    setCartItems(cart.items);
+  }, [cart]);
+
   const [discount, setDiscount] = useState(0);
   const [modalDisplay, setModalDisplay] = useState(false);
   const toggleEditDisplay = () => {

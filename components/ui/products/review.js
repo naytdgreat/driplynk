@@ -1,24 +1,40 @@
-const Review = () => {
+const Review = ({ data }) => {
+  // Create an array for 5 stars
+  const stars = [];
+  const fullStars = Math.floor(data.rating);
+  const hasHalfStar = data.rating % 1 >= 0.5;
+  const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
+
+  for (let i = 0; i < fullStars; i++) {
+    stars.push(
+      <img key={`full-${i}`} src="/images/icons/full-star.svg" alt="star" />
+    );
+  }
+  if (hasHalfStar) {
+    stars.push(<img key="half" src="/images/icons/half-star.svg" alt="star" />);
+  }
+  for (let i = 0; i < emptyStars; i++) {
+    stars.push(
+      <img key={`empty-${i}`} src="/images/icons/empty-star.svg" alt="star" />
+    );
+  }
+
   return (
     <div className="review">
-      <div className="stars">
-        <img src="/images/icons/full-star.svg" alt="stars" />
-        <img src="/images/icons/full-star.svg" alt="stars" />
-        <img src="/images/icons/full-star.svg" alt="stars" />
-        <img src="/images/icons/half-star.svg" alt="stars" />
-        <img src="/images/icons/empty-star.svg" alt="stars" />
-      </div>
-      <p>
-        "This t-shirt is a must-have for anyone who appreciates good design. The
-        minimalistic yet stylish pattern caught my eye, and the fit is perfect.
-        I can see the designer's touch in every aspect of this shirt."
-      </p>
+      <div className="stars">{stars}</div>
+      <p>"{data.review}"</p>
       <div className="info">
         <div>
-          Ethan R. <img src="/images/icons/checkmark-green.svg" />{" "}
+          {data.name}
+          <img src="/images/icons/checkmark-green.svg" alt="verified" />{" "}
         </div>
-        <img src="/images/icons/offline.svg" alt="separator" />
+
         <div>
+          <img
+            className="separator"
+            src="/images/icons/offline.svg"
+            alt="separator"
+          />
           <span>2 days ago</span>
         </div>
       </div>

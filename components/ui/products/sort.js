@@ -1,7 +1,7 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
 
-const Sort = () => {
+const Sort = (props) => {
   const [display, setDisplay] = useState(false);
   const dropdownRef = useRef(null);
   const buttonRef = useRef(null);
@@ -31,6 +31,10 @@ const Sort = () => {
     };
   }, []);
 
+  const handleSort = (data) => {
+    props.onSort(data);
+  };
+
   return (
     <div className="sorting">
       <div ref={buttonRef} onClick={toggleDisplay}>
@@ -39,11 +43,17 @@ const Sort = () => {
       </div>
 
       <nav ref={dropdownRef} className={`${display ? "show" : ""} `}>
-        <span>New Arrivals</span>
-        <span>Price: High-Low</span>
-        <span>Price: Low-High</span>
-        <span>Top Sellers</span>
-        <span>Discounts</span>
+        <span onClick={() => handleSort({ order: "DESC", sort: "created_at" })}>
+          New Arrivals
+        </span>
+        <span onClick={() => handleSort({ order: "DESC", sort: "price" })}>
+          Price: High-Low
+        </span>
+        <span onClick={() => handleSort({ order: "ASC", sort: "price" })}>
+          Price: Low-High
+        </span>
+        {/* <span onClick={() => handleSort("latest")}>Top Sellers</span>
+        <span onClick={() => handleSort("latest")}>Discounts</span> */}
       </nav>
     </div>
   );

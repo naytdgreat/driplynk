@@ -1,4 +1,14 @@
+import { setActiveTheme } from "@/redux/actions/uiActions";
+import { selectActiveTheme } from "@/redux/selectors/uiSelectors";
+import { useDispatch, useSelector } from "react-redux";
+
 const SettingsSidebar = () => {
+  const dispatch = useDispatch();
+  const activeTheme = useSelector(selectActiveTheme);
+  const toggleTheme = () => {
+    dispatch(setActiveTheme(activeTheme === "dark" ? "light" : "dark"));
+    console.log(activeTheme);
+  };
   return (
     <aside>
       <div>
@@ -28,7 +38,14 @@ const SettingsSidebar = () => {
           <img src="/images/icons/shopping-bag-favorite.svg" />
           <span>Dark Mode</span>
         </div>
-        <img src="/images/icons/toggle-off.svg" />
+        <img
+          onClick={toggleTheme}
+          src={
+            activeTheme === "light"
+              ? "/images/icons/toggle-off.png"
+              : "/images/icons/toggle-on.png"
+          }
+        />
       </div>
       <div>
         <div>

@@ -33,3 +33,13 @@ export const setActiveProduct = (product) => ({
   type: "SET_ACTIVE_PRODUCT",
   payload: product,
 });
+
+export const setActiveTheme = (theme) => ({
+  type: "SET_ACTIVE_THEME",
+  payload: theme,
+});
+
+export const setActiveCart = (cart) => ({
+  type: "SET_ACTIVE_CART",
+  payload: cart,
+});

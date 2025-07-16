@@ -5,42 +5,228 @@ import Filter from "../../components/ui/products/filter";
 import Product from "../../components/ui/products/product";
 import Sort from "../../components/ui/products/sort";
 import "../../src/styles/styles.css";
+import { useAuth } from "@/hooks/useAuth";
 
 function useScreenSize() {
+  // Initialize state with undefined to handle SSR
   const [screenSize, setScreenSize] = useState({
-    width: window.innerWidth,
-    height: window.innerHeight,
+    width: undefined,
+    height: undefined,
   });
 
   useEffect(() => {
-    const handleResize = () => {
-      setScreenSize({
-        width: window.innerWidth,
-        height: window.innerHeight,
-      });
-    };
+    // Only run on client side
+    if (typeof window !== "undefined") {
+      const handleResize = () => {
+        setScreenSize({
+          width: window.innerWidth,
+          height: window.innerHeight,
+        });
+      };
 
-    window.addEventListener("resize", handleResize);
+      // Set initial size
+      handleResize();
 
-    // Clean up the event listener on component unmount
-    return () => window.removeEventListener("resize", handleResize);
+      window.addEventListener("resize", handleResize);
+      return () => window.removeEventListener("resize", handleResize);
+    }
   }, []);
 
   return screenSize;
 }
 
+async function getProducts(params = {}) {
+  try {
+    const queryString = Object.keys(params)
+      .map(
+        (key) => `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`
+      )
+      .join("&");
+    const response = await fetch(
+      process.env.NEXT_PUBLIC_API_URL +
+        `/product${queryString ? `?${queryString}` : ""}`
+    );
+
+    if (!response.ok) {
+      throw new Error("Failed to fetch products");
+    }
+    return await response.json();
+  } catch (error) {
+    // console.error("Error fetching product:", error);
+    throw error;
+  }
+}
+
+async function getFilteredProducts(params = {}) {
+  try {
+    const queryString = Object.keys(params)
+      .map(
+        (key) => `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`
+      )
+      .join("&");
+    const response = await fetch(
+      process.env.NEXT_PUBLIC_API_URL +
+        `/product/filter${queryString ? `?${queryString}` : ""}`
+    );
+
+    if (!response.ok) {
+      throw new Error("Error filtering products");
+    }
+    return await response.json();
+  } catch (error) {
+    console.error("Error fetching product:", error);
+    throw error;
+  }
+}
+
 export default function Home() {
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [filter, setFilter] = useState(false);
-  const { width, height } = useScreenSize();
-  console.log(width);
+  const { width } = useScreenSize();
   const [four, setFour] = useState(false);
   const ref = useRef(null);
-  const toggleFilter = () => {
-    setFilter(filter ? false : true);
-    setFour(filter && width > 1300 ? true : false);
+  const [pagination, setPagination] = useState();
+  const [filterParams, setFilterParams] = useState({ page: 1, limit: 6 });
+  const [params, setParams] = useState({
+    page: 1,
+    per_page: 6,
+    limit: 6,
+    sort: "created_at",
+    order: "DESC",
+  });
+
+  const { isAuthenticated, user } = useAuth();
+
+  const fetchProducts = async (more = false) => {
+    try {
+      setLoading(true);
+      const data = await getProducts(params);
+      const retrievedProducts = data?.data?.products || [];
+
+      if (more) {
+        setProducts((prevProducts) => [...prevProducts, ...retrievedProducts]);
+      } else {
+        setProducts(retrievedProducts);
+      }
+
+      setPagination(data?.data?.pagination || null);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  //console.log(width);
+  useEffect(() => {
+    fetchProducts();
+  }, [params]);
+
+  const fetchFilteredProducts = async (more = false) => {
+    try {
+      setLoading(true);
+      const data = await getFilteredProducts(filterParams);
+      const retrievedProducts = data?.data?.products || [];
+
+      if (more) {
+        setProducts((prevProducts) => [...prevProducts, ...retrievedProducts]);
+      } else {
+        setProducts(retrievedProducts);
+      }
+      setPagination(data?.data?.pagination || null);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // useEffect(() => {
+  //   fetchFilteredProducts();
+  // }, [filterParams]);
+
+  const toggleFilter = () => {
+    setFilter((prev) => !prev);
+    setFour((prev) => prev && width > 1300);
+  };
+  const handleSort = (data) => {
+    setParams((prevParams) => ({
+      ...prevParams,
+      sort: data.sort,
+      order: data.order,
+    }));
+  };
+
+  const handleFilterSelection = (data) => {
+    if (data.type === "category") {
+      setFilterParams((prevParams) => ({
+        ...prevParams,
+        category_id: data.category_id,
+      }));
+    }
+    if (data.type === "price") {
+      setFilterParams((prevParams) => ({
+        ...prevParams,
+        min_price: data.min_price,
+        max_price: data.max_price,
+      }));
+    }
+    if (data.type === "gender") {
+      setFilterParams((prevParams) => ({
+        ...prevParams,
+        gender: data.gender,
+      }));
+    }
+    if (data.type === "date_range") {
+      setFilterParams((prevParams) => ({
+        ...prevParams,
+        date_range: data.date_range,
+      }));
+    }
+    if (data.type === "available") {
+      setFilterParams((prevParams) => ({
+        ...prevParams,
+        available: data.available,
+      }));
+    }
+  };
+
+  const handleFiltering = () => {
+    fetchFilteredProducts();
+  };
+
+  const resetFilter = () => {
+    setError(false);
+    setParams({
+      page: 1,
+      per_page: 6,
+      limit: 6,
+      sort: "created_at",
+      order: "DESC",
+    });
+  };
+
+  const [filterActive, setFilterActive] = useState(false);
+
+  const moreProducts = () => {
+    if (filterActive) {
+      if (pagination?.has_next) {
+        setFilterParams((prevParams) => ({
+          ...prevParams,
+          page: prevParams.page + 1,
+        }));
+      }
+      fetchFilteredProducts(true); //set more to true so that results is appended not set
+    } else {
+      if (pagination?.has_next) {
+        setParams((prevParams) => ({
+          ...prevParams,
+          page: prevParams.page + 1,
+        }));
+      }
+    }
+  };
 
   return (
     <div className="homepage">
@@ -57,33 +243,46 @@ export default function Home() {
                   ? "/images/icons/toggle-on.png"
                   : "/images/icons/toggle-off.png"
               }
+              alt={filter ? "Hide filters" : "Show filters"}
             />
           </div>
-          <Sort />
+          <Sort onSort={handleSort} />
         </div>
       </div>
       <div className="main">
         <aside className={`${filter ? "" : "off"}`}>
           <div className="filtering">
-            <Filter name="Category" />
-            <Filter name="Gender" />
-            <Filter name="Price" />
-            <Filter name="View" />
-            <Filter name="Date Range" />
-            <Filter name="Availability" />
+            <Filter name="Category" onSelect={handleFilterSelection} />
+            <Filter name="Gender" onSelect={handleFilterSelection} />
+            <Filter name="Price" onSelect={handleFilterSelection} />
+            <Filter name="Date Range" onSelect={handleFilterSelection} />
+            <Filter name="Availability" onSelect={handleFilterSelection} />
           </div>
           <div className="filter-submit">
-            <button>Apply Filter</button>
+            <button onClick={resetFilter}>Reset</button>
+            <button onClick={handleFiltering}>Apply Filter</button>
           </div>
         </aside>
         <div className="content">
-          <div className={`product-list ${four ? "setfour" : ""}`}>
-            <Product />
-            <Product />
-            <Product />
-            <Product />
+          {loading && <div>Loading </div>}
+          {error && <div>{error} </div>}
+          {!loading && !error && (
+            <div className={`product-list ${four ? "setfour" : ""}`}>
+              {products.length > 0 ? (
+                products.map((product) => (
+                  <Product key={product.id} product={product} />
+                ))
+              ) : (
+                <div>No products to display</div>
+              )}
+            </div>
+          )}
+
+          <div className="more">
+            {pagination && pagination.has_next && (
+              <button onClick={() => moreProducts()}>Load More Reviews</button>
+            )}
           </div>
-          <div className="load-more"></div>
         </div>
       </div>
     </div>

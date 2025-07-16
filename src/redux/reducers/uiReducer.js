@@ -1,10 +1,12 @@
 // redux/reducers/uiReducer.js
 const initialState = {
+  activeTheme: "light",
   activeProfileTab: "profile", // default tab
   activeProfileContent: "profile-edit", // default content
   activeOrderHistoryPage: "orderHistory", // default order history page
   activeOrder: null, // default active order
   activeReviewPage: "reviewHistory", // default review page
+  activeCart: null,
 };
 
 export default function uiReducer(state = initialState, action) {
@@ -23,6 +25,10 @@ export default function uiReducer(state = initialState, action) {
       return { ...state, activeReviewPage: action.payload };
     case "SET_ACTIVE_PRODUCT":
       return { ...state, activeProduct: action.payload };
+    case "SET_ACTIVE_THEME":
+      return { ...state, activeTheme: action.payload };
+    case "SET_ACTIVE_CART":
+      return { ...state, activeCart: action.payload };
     default:
       return state;
   }
