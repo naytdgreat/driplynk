@@ -2,7 +2,7 @@
 import axios from "axios";
 import { refreshAccessToken } from "../redux/actions/authActions";
 
-const api = axios.create({ baseURL: process.env.NEXT_PUBLIC_API_URL });
+const api = axios.create({ baseURL: "https://driplynkapi.coderigi.co/v1" });
 
 // Helper to get current state (lazy-load store to avoid SSR issues)
 const getAccessToken = () => {

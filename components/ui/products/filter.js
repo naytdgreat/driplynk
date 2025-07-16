@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 async function getCategories() {
   try {
     const response = await fetch(
-      process.env.NEXT_PUBLIC_API_URL + `/api/categories`
+      "https://driplynkapi.coderigi.co/v1" + `/api/categories`
     );
     if (!response.ok) {
       throw new Error("Failed to fetch products");

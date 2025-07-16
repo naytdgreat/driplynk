@@ -4,7 +4,8 @@ import Product from "./product";
 async function getProducts(product_id) {
   try {
     const response = await fetch(
-      process.env.NEXT_PUBLIC_API_URL + `/product/similar/${product_id}?limit=6`
+      "https://driplynkapi.coderigi.co/v1" +
+        `/product/similar/${product_id}?limit=6`
     );
     return await response.json();
   } catch (error) {

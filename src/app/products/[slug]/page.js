@@ -5,7 +5,7 @@ import ProductDetail from "../../../../components/ui/products/productDetails";
 async function getProduct(slug) {
   try {
     const response = await fetch(
-      process.env.NEXT_PUBLIC_API_URL + `/product/show/${slug}`
+      "https://driplynkapi.coderigi.co/v1" + `/product/show/${slug}`
     );
 
     if (!response.ok) {

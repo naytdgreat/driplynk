@@ -7,7 +7,7 @@ export const loginUser = (credentials) => async (dispatch) => {
 
   try {
     const response = await axios.post(
-      process.env.NEXT_PUBLIC_API_URL + "/auth/login",
+      "https://driplynkapi.coderigi.co/v1" + "/auth/login",
       credentials
     );
 

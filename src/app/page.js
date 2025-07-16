@@ -43,7 +43,7 @@ async function getProducts(params = {}) {
       )
       .join("&");
     const response = await fetch(
-      process.env.NEXT_PUBLIC_API_URL +
+      "https://driplynkapi.coderigi.co/v1" +
         `/product${queryString ? `?${queryString}` : ""}`
     );
 
@@ -65,7 +65,7 @@ async function getFilteredProducts(params = {}) {
       )
       .join("&");
     const response = await fetch(
-      process.env.NEXT_PUBLIC_API_URL +
+      "https://driplynkapi.coderigi.co/v1" +
         `/product/filter${queryString ? `?${queryString}` : ""}`
     );
 
