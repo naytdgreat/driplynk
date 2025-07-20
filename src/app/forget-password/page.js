@@ -8,8 +8,29 @@ import FormsHeader from "../../../components/ui/forms/formsHeader";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Toast, useToast } from "@/hooks/toast";
+import { useDispatch, useSelector } from "react-redux";
+import { setTempData } from "@/redux/actions/uiActions";
+
+async function sendOtp(data) {
+  try {
+    const response = await axios.post(
+      "https://driplynkapi.coderigi.co/v1" + "/auth/send-otp",
+      JSON.stringify(data),
+      {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error sending OTP:", error);
+    return error;
+  }
+}
 
 const ForgetPasswordPage = () => {
+  const dispatch = useDispatch();
   const router = useRouter();
   const { toasts, addToast, removeToast } = useToast();
   const {
@@ -39,11 +60,10 @@ const ForgetPasswordPage = () => {
       );
       const result = await response.json();
       if (result.statusCode === 200) {
+        dispatch(setTempData({ user_id: result.data.user_id }));
         addToast(result.message, { type: "success" });
         setTimeout(function () {
-          router.push(
-            `/otp-verification?userId=${result.data.user_id}&email=${data.email}`
-          );
+          router.push(`/otp-verification?email=${data.email}`);
         }, 2000);
       } else {
         addToast(result.message, { type: "error" });

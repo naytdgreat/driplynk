@@ -1912,8 +1912,8 @@
 .cart-items > .group > div > .thumbnail {
   width: 130px;
   height: 130px;
-  background-color: #cacfd8;
   border-radius: 8px;
+  border: 1px solid #eeeeee;
 }
 
 .cart-items > .group > div > .thumbnail > img {
@@ -2582,4 +2582,19 @@ hr {
 .rate-stars > textarea:focus {
   outline: none;
   border: none;
+}
+
+.resend-code {
+  margin: 10px 0px;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+.resend-code > .link {
+  text-decoration: underline;
+  color: #0e121b;
+  cursor: pointer;
+}
+.resend-code > span {
+  color: #99a0ae;
 }

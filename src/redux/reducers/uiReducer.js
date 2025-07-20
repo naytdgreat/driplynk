@@ -7,6 +7,7 @@ const initialState = {
   activeOrder: null, // default active order
   activeReviewPage: "reviewHistory", // default review page
   activeCart: null,
+  tempData: null,
 };
 
 export default function uiReducer(state = initialState, action) {
@@ -29,6 +30,8 @@ export default function uiReducer(state = initialState, action) {
       return { ...state, activeTheme: action.payload };
     case "SET_ACTIVE_CART":
       return { ...state, activeCart: action.payload };
+    case "SET_TEMP_DATA":
+      return { ...state, tempData: action.payload };
     default:
       return state;
   }

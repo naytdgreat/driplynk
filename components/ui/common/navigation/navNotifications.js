@@ -35,81 +35,83 @@ const NavNotifications = () => {
   }, []);
 
   return (
-    <div className="">
-      <img
-        ref={buttonRef}
-        onClick={toggleDisplay}
-        src="/images/icons/notification-square.svg"
-        alt=""
-      />
-      <div
-        ref={dropdownRef}
-        className={`notification-dropdown ${display ? "show" : ""} `}
-      >
-        <header>
-          <h4>Notification</h4> <span>See all</span>
-        </header>
-        <div className="filters">
-          <div>
-            <span className="active">All</span>
-            <span>Arrival</span>
-            <span>Orders</span>
-            <span>Discount</span>
-            <span>Price Drops</span>
-            <span>Latest</span>
-            <span>Oldest</span>
+    <>
+      <div className="">
+        <img
+          ref={buttonRef}
+          onClick={toggleDisplay}
+          src="/images/icons/notification-square.svg"
+          alt=""
+        />
+        <div
+          ref={dropdownRef}
+          className={`notification-dropdown ${display ? "show" : ""} `}
+        >
+          <header>
+            <h4>Notification</h4> <span>See all</span>
+          </header>
+          <div className="filters">
+            <div>
+              <span className="active">All</span>
+              <span>Arrival</span>
+              <span>Orders</span>
+              <span>Discount</span>
+              <span>Price Drops</span>
+              <span>Latest</span>
+              <span>Oldest</span>
+            </div>
           </div>
+          <div className="body">
+            <h4>Today</h4>
+            <div className="notifications">
+              <div>
+                <img src="/images/icons/user.svg" />
+                <div>
+                  <div className="timing">
+                    <span>New Arrivals</span> <span>12:45 pm</span>
+                  </div>
+                  <div className="heading">
+                    <h3>Nike Drops</h3> <img src="images/icons/online.svg" />
+                  </div>
+                  <p>Browse through fresh drops from your favourite brands</p>
+                </div>
+              </div>
+              <div>
+                <img src="/images/icons/user.svg" />
+                <div>
+                  <div className="timing">
+                    <span>New Arrivals</span> <span>12:45 pm</span>
+                  </div>
+                  <div className="heading">
+                    <h3>Nike Drops</h3> <img src="images/icons/online.svg" />
+                  </div>
+                  <p>Browse through fresh drops from your favourite brands</p>
+                </div>
+              </div>
+              <div>
+                <img src="/images/icons/user.svg" />
+                <div>
+                  <div className="timing">
+                    <span>New Arrivals</span> <span>12:45 pm</span>
+                  </div>
+                  <div className="heading">
+                    <h3>Nike Drops</h3> <img src="images/icons/offline.svg" />
+                  </div>
+                  <p>Browse through fresh drops from your favourite brands</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <footer>
+            <img src="/images/illustrations/avatar.png" alt="" />
+            <div>
+              <strong>Kevin Andrews</strong>
+              <span>Kevinandrews@gmail.com</span>
+            </div>
+          </footer>
         </div>
-        <div className="body">
-          <h4>Today</h4>
-          <div className="notifications">
-            <div>
-              <img src="/images/icons/user.svg" />
-              <div>
-                <div className="timing">
-                  <span>New Arrivals</span> <span>12:45 pm</span>
-                </div>
-                <div className="heading">
-                  <h3>Nike Drops</h3> <img src="images/icons/online.svg" />
-                </div>
-                <p>Browse through fresh drops from your favourite brands</p>
-              </div>
-            </div>
-            <div>
-              <img src="/images/icons/user.svg" />
-              <div>
-                <div className="timing">
-                  <span>New Arrivals</span> <span>12:45 pm</span>
-                </div>
-                <div className="heading">
-                  <h3>Nike Drops</h3> <img src="images/icons/online.svg" />
-                </div>
-                <p>Browse through fresh drops from your favourite brands</p>
-              </div>
-            </div>
-            <div>
-              <img src="/images/icons/user.svg" />
-              <div>
-                <div className="timing">
-                  <span>New Arrivals</span> <span>12:45 pm</span>
-                </div>
-                <div className="heading">
-                  <h3>Nike Drops</h3> <img src="images/icons/offline.svg" />
-                </div>
-                <p>Browse through fresh drops from your favourite brands</p>
-              </div>
-            </div>
-          </div>
-        </div>
-        <footer>
-          <img src="/images/illustrations/avatar.png" alt="" />
-          <div>
-            <strong>Kevin Andrews</strong>
-            <span>Kevinandrews@gmail.com</span>
-          </div>
-        </footer>
       </div>
-    </div>
+    </>
   );
 };
 

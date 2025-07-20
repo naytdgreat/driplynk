@@ -19,10 +19,34 @@ import {
 } from "../../redux/selectors/authSelectors";
 import { Toast, useToast } from "@/hooks/toast";
 import { useAuth } from "@/hooks/useAuth";
+import { setTempData } from "@/redux/actions/uiActions";
+import api from "@/api/api";
+import axios from "axios";
+import { useEffect } from "react";
+
+async function sendOtp(data) {
+  try {
+    const response = await axios.post(
+      "https://driplynkapi.coderigi.co/v1" + "/auth/send-otp",
+      JSON.stringify(data),
+      {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error sending OTP:", error);
+    return error;
+  }
+}
 
 const LoginPage = () => {
   const searchParams = useSearchParams();
-  //const hasPrevPage = searchParams.has("prev_page"); // Returns boolean
+  const prev_page = searchParams.has("prev_page")
+    ? searchParams.get("prev_page")
+    : null;
   const router = useRouter();
   const { toasts, addToast, removeToast } = useToast();
   const {
@@ -41,9 +65,12 @@ const LoginPage = () => {
   const loading = useSelector(selectAuthLoading);
   const error = useSelector(selectAuthError);
 
-  if (isAuthenticated) {
-    router.push("/"); //if loggedin redirect to home page
-  }
+  // Move the redirect logic to useEffect
+  useEffect(() => {
+    if (isAuthenticated) {
+      router.push("/"); //if loggedin redirect to home page
+    }
+  }, [isAuthenticated, router]);
 
   const onSubmit = async (data) => {
     try {
@@ -51,18 +78,30 @@ const LoginPage = () => {
       // Redirect or show success message
       addToast("Login successful!", { type: "success" });
       setTimeout(function () {
-        if (searchParams.has("prev_page")) {
-          const prev_page = searchParams.get("prev_page");
-          router.push(prev_page);
-        } else {
-          router.push("/");
-        }
+        prev_page ? router.push(prev_page) : router.push("/");
       }, 2000);
     } catch (error) {
-      addToast(error, {
+      //console.log(error);
+      addToast(error.message, {
         type: "error",
         heading: "Error",
       });
+
+      //if user is registered but not verified
+      //redirect to verify email page
+      const sendOtpResponse = await sendOtp({
+        email: data.email,
+        type: "email_verification",
+      });
+
+      if (sendOtpResponse.statusCode === 200) {
+        dispatch(setTempData({ user_id: sendOtpResponse.data.user_id }));
+        router.push(
+          `/verify-email/?email=${data.email}${
+            prev_page ? "&" + prev_page : ""
+          }`
+        );
+      }
     }
   };
 

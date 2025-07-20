@@ -24,10 +24,19 @@ import ThreeDAvatar from "../../../components/ui/profile/contents/threeDAvatar";
 import FavBrands from "../../../components/ui/profile/contents/favBrands";
 import OrderHistorySection from "../../../components/ui/profile/contents/orderHistorySection";
 import ReviewSection from "../../../components/ui/profile/contents/reviewSection";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/hooks/useAuth";
 
 const Profile = () => {
+  const router = useRouter();
+  const { isAuthenticated, user } = useAuth();
+  useEffect(() => {
+    if (!isAuthenticated) {
+      router.push("/login"); //if not logged in redirect to login page
+    }
+  }, [isAuthenticated, router]);
+
   const dispatch = useDispatch();
-  //dispatch(setActiveNav("profile"));
   const activeProfileTab = useSelector(selectActiveProfileTab);
   const activeProfileContent = useSelector(selectActiveProfileContent);
   const switchTab = (selected) => {

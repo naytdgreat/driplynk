@@ -6,10 +6,18 @@ import { useState, useEffect } from "react";
 import Backdrop from "../../../components/ui/common/backdrop";
 import { Toast, useToast } from "@/hooks/toast";
 import api from "@/api/api";
+import { useAuth } from "@/hooks/useAuth";
 
 const Carts = () => {
-  const { toasts, addToast, removeToast } = useToast();
   const router = useRouter();
+  const { isAuthenticated, user } = useAuth();
+  useEffect(() => {
+    if (!isAuthenticated) {
+      router.push("/login"); //if not logged in redirect to login page
+    }
+  }, [isAuthenticated, router]);
+
+  const { toasts, addToast, removeToast } = useToast();
   const [myCarts, setMyCarts] = useState([]);
 
   const deleteCart = async (id) => {

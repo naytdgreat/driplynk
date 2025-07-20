@@ -44,7 +44,7 @@ export const authReducer = (state = initialState, action) => {
       return {
         ...state,
         loading: false,
-        error: action.payload.message || "Login failed",
+        error: action.payload.error || "Login failed",
         isAuthenticated: false,
       };
 

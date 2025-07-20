@@ -11,9 +11,23 @@ import InputTwo from "../../../../components/ui/forms/inputTwo";
 import useCountries from "@/hooks/useCountries";
 import { useRouter } from "next/navigation";
 import api from "@/api/api";
+import { Toast, useToast } from "@/hooks/toast";
 
 // app/carts/[id]/page.js
+const removeProduct = async (itemId, cartId) => {
+  try {
+    const response = await api.delete(`/user/cart-product/${itemId}/${cartId}`);
+    if (response.data.data.statusCode === 200) {
+      return true;
+    }
+  } catch (error) {
+    console.error("Failed remove Item", error);
+    return false;
+  }
+};
+
 export default function CartPage({ params }) {
+  const { toasts, addToast, removeToast } = useToast();
   const router = useRouter();
   const { id } = use(params); // Unwrap params promise using use(params)
   const cartId = id;
@@ -69,21 +83,38 @@ export default function CartPage({ params }) {
     setModalDisplay(!modalDisplay);
   };
 
-  const removeCartItem = (id) => {
-    const newCartItems = cartItems.filter((prev) => prev.productId !== id);
-    setCartItems(newCartItems);
+  const removeCartItem = (itemId) => {
+    //remove
+    //removeProduct();
+    if (removeProduct(itemId, cartId)) {
+      const newCartItems = cartItems.filter(
+        (prev) => prev.product_id !== productId
+      );
+      setCartItems(newCartItems);
+      addToast(`Item removed from cart`, {
+        type: "error",
+        heading: "Product Removed",
+      });
+    } else {
+      addToast(`Unable to remove Item from cart. Try again.`, {
+        type: "error",
+        heading: "Product Removal failed",
+      });
+    }
   };
 
-  const decInc = (type, productId) => {
-    // Find the product by productId if needed in the future
-    const product = cartItems.find((item) => item.productId === productId);
-    const qty = product.qty;
+  const decInc = (type, product_id) => {
+    // Find the product by product_id if needed in the future
+    const product = cartItems.find((item) => item.product_id === product_id);
+    const quantity = product.quantity;
 
     if (type === "dec") {
-      if (qty > 1) {
+      if (quantity > 1) {
         setCartItems(
           cartItems.map((item) =>
-            item.productId === productId ? { ...item, qty: item.qty - 1 } : item
+            item.product_id === product_id
+              ? { ...item, quantity: item.quantity - 1 }
+              : item
           )
         );
       }
@@ -91,7 +122,9 @@ export default function CartPage({ params }) {
     if (type === "inc") {
       setCartItems(
         cartItems.map((item) =>
-          item.productId === productId ? { ...item, qty: item.qty + 1 } : item
+          item.product_id === product_id
+            ? { ...item, quantity: item.quantity + 1 }
+            : item
         )
       );
     }
@@ -116,7 +149,7 @@ export default function CartPage({ params }) {
 
   // Calculate subtotal, delivery fee, discount, and total dynamically
   const subtotal = cartItems.reduce(
-    (sum, item) => sum + item.price * item.qty,
+    (sum, item) => sum + item.price * item.quantity,
     0
   );
   const deliveryFee = cartItems.length > 0 ? 20 : 0; // Example: $20 flat fee if cart not empty
@@ -325,28 +358,28 @@ export default function CartPage({ params }) {
             <div className="group">
               {cartItems.length > 0
                 ? cartItems.map((product) => (
-                    <div key={product.productId + product.size}>
+                    <div key={product.product_id + product.size}>
                       <div className="thumbnail">
                         <img
-                          src={product.thumbnail}
-                          alt={product.productName}
+                          src={product.images.main_image}
+                          alt={product.product_name}
                         />
                       </div>
                       <div className="details">
                         <div className="top">
-                          <h4>{product.productName}</h4>
+                          <h4>{product.product_name}</h4>
                           <img
-                            onClick={() => removeCartItem(product.productId)}
+                            onClick={() => removeCartItem(product.cart_item_id)}
                             src="/images/icons/close-red.svg"
                             alt="Remove"
                           />
                         </div>
                         <span>SIZE {product.size}</span>
                         <div className="ratings">
-                          <span>{product.copiesSold} Sold</span>
+                          <span>{product.quantity_sold} Sold</span>
                           <div>
                             <img src="/images/icons/full-star.svg" alt="star" />
-                            <span>{product.ratings.averageRating}</span>
+                            <span>{product.star_rating}</span>
                           </div>
 
                           <div>
@@ -355,28 +388,28 @@ export default function CartPage({ params }) {
                               alt="divider"
                             />
                             <span className="link">
-                              {product.ratings.ratingCount} Ratings
+                              {product.number_of_ratings} Ratings
                             </span>
                           </div>
                         </div>
 
                         <div className="pricing">
                           <span className="price">
-                            ${product.price.toFixed(2)}
+                            ${parseInt(product.price).toFixed(2)}
                           </span>
                           <span className="old-price">
-                            ${product.oldPrice.toFixed(2)}
+                            {/* ${product.oldPrice.toFixed(2)} */}
                           </span>
                         </div>
                         <div className="incdec">
                           <img
-                            onClick={() => decInc("dec", product.productId)}
+                            onClick={() => decInc("dec", product.product_id)}
                             src="/images/icons/minus-gray.svg"
                             alt="decrease"
                           />
-                          <span>{product.qty}</span>
+                          <span>{product.quantity}</span>
                           <img
-                            onClick={() => decInc("inc", product.productId)}
+                            onClick={() => decInc("inc", product.product_id)}
                             src="/images/icons/plus-gray.svg"
                             alt="increase"
                           />
@@ -447,8 +480,9 @@ export default function CartPage({ params }) {
             <div className="body">
               <div className="rename">
                 <img src="/images/icons/edit-blue.svg" />
-                <h4>Rename Cart</h4>
-                <input
+                <h4 style={{ marginBottom: "10px" }}>Rename Cart</h4>
+
+                <InputTwo
                   required
                   {...register("cartName", {
                     required: "cart name is required",
@@ -573,6 +607,7 @@ export default function CartPage({ params }) {
           </div>
         </div>
       </div>
+      <Toast toasts={toasts} removeToast={removeToast} />
     </div>
   );
 }

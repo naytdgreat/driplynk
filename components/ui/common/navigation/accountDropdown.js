@@ -3,6 +3,7 @@ import { useState, useRef, useEffect } from "react";
 import { selectActiveNav } from "@/redux/selectors/uiSelectors";
 import { useDispatch, useSelector } from "react-redux";
 import { setActiveProfileTab } from "@/redux/actions/uiActions";
+import { logoutUser } from "@/redux/actions/authActions";
 
 const AccountDropdown = (props) => {
   const router = useRouter();
@@ -42,6 +43,19 @@ const AccountDropdown = (props) => {
     };
   }, []);
 
+  const [shouldRedirect, setShouldRedirect] = useState(false);
+
+  const handleLogout = () => {
+    dispatch(logoutUser());
+    setShouldRedirect(true);
+  };
+
+  useEffect(() => {
+    if (shouldRedirect) {
+      router.push("/login");
+    }
+  }, [shouldRedirect, router]);
+
   return (
     <div>
       <img
@@ -66,7 +80,7 @@ const AccountDropdown = (props) => {
           <span onClick={() => switchTab("profile")}>Profile</span>
           <span onClick={() => switchTab("settings")}>Settings</span>
           <span onClick={() => switchTab("information")}>Information</span>
-          <span>Logout</span>
+          <span onClick={handleLogout}>Logout</span>
         </nav>
       </div>
     </div>

@@ -45,11 +45,12 @@ export const loginUser = (credentials) => async (dispatch) => {
       accessToken: response.data.data.authorization.access_token,
     };
   } catch (error) {
-    const errorMessage = error.response?.data?.message || error.message;
-
+    //const errorMessage = error.response?.data?.message || error.message;
+    const errorResponse = error.response?.data;
     dispatch({
       type: AUTH_ACTION_TYPES.LOGIN_FAIL,
-      payload: { message: errorMessage },
+      // payload: { message: errorMessage },
+      payload: { error: errorResponse }, // Now passing the entire response
     });
 
     // Clear storage on error
@@ -59,7 +60,7 @@ export const loginUser = (credentials) => async (dispatch) => {
       delete axios.defaults.headers.common["Authorization"];
     }
 
-    throw errorMessage;
+    throw errorResponse;
   }
 };
 

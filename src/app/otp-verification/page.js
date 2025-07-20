@@ -1,6 +1,5 @@
 "use client";
 import { useForm } from "react-hook-form";
-import Input from "../../../components/ui/forms/input";
 import SubmitButton from "../../../components/ui/forms/submitButton";
 import "../../../src/styles/styles.css";
 import "../../../src/styles/login.css";
@@ -10,13 +9,46 @@ import { useRouter } from "next/navigation";
 import { Toast, useToast } from "@/hooks/toast";
 import OTPVerification from "../../../components/ui/forms/otpVerificationInput";
 import { useSearchParams } from "next/navigation";
+import axios from "axios";
+import { useSelector } from "react-redux";
+import { selectTempData } from "@/redux/selectors/uiSelectors";
+
+async function sendOtp(data) {
+  try {
+    const response = await axios.post(
+      "https://driplynkapi.coderigi.co/v1" + "/auth/send-otp",
+      JSON.stringify(data),
+      {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error sending OTP:", error);
+    return error;
+  }
+}
 
 const OtpVerificationPage = () => {
-  const searchParams = useSearchParams();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const tempData = useSelector(selectTempData);
+  const [userId, setUserId] = useState(tempData ? tempData.user_id : null);
+  console.log(userId);
+  const email = searchParams.has("email") ? searchParams.get("email") : null;
+
+  useEffect(() => {
+    if (!email || !userId) {
+      router.push("/login"); // if email is not set and userId is not null, return back to login page
+    }
+  }, [email, userId, router]);
+
   const otpRef = useRef();
   const [value, setValue] = useState(null);
   const { toasts, addToast, removeToast } = useToast();
+
   const {
     register,
     watch,
@@ -50,8 +82,8 @@ const OtpVerificationPage = () => {
 
     // Prepare submission data
     const submissionData = {
-      email: searchParams.get("email"),
-      user_id: searchParams.get("userId"),
+      email: email,
+      user_id: userId,
       token: otpValue, // Use the actual OTP value instead of the ref
       type: "password_reset",
     };
@@ -71,7 +103,7 @@ const OtpVerificationPage = () => {
       if (result.statusCode === 200) {
         addToast(result.message, { type: "success" });
         setTimeout(function () {
-          router.push("/");
+          router.push("/reset-password");
         }, 2000);
       } else {
         addToast(result.message, { type: "error" });
@@ -79,6 +111,38 @@ const OtpVerificationPage = () => {
     } catch (error) {
       console.error("Error:", error);
     }
+  };
+
+  // Countdown timer state
+  const [secondsLeft, setSecondsLeft] = useState(180); // 3 minutes = 180 seconds
+  const [countOver, setCountOver] = useState(false);
+
+  // Countdown effect
+  useEffect(() => {
+    if (secondsLeft <= 0) {
+      setCountOver(true);
+      return;
+    }
+    setCountOver(false);
+    const timer = setInterval(() => {
+      setSecondsLeft((prev) => prev - 1);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [secondsLeft]);
+
+  // Format seconds to MM:SS
+  const formatTime = (secs) => {
+    const m = String(Math.floor(secs / 60)).padStart(2, "0");
+    const s = String(secs % 60).padStart(2, "0");
+    return `${m}:${s}`;
+  };
+
+  // Handle resend OTP
+  const handleSendOtp = async () => {
+    if (!email || !userId) return;
+    await sendOtp({ email, user_id: userId, type: "email_verification" });
+    setSecondsLeft(180); // Reset timer
+    addToast("OTP sent again!", { type: "success" });
   };
 
   return (
@@ -103,10 +167,21 @@ const OtpVerificationPage = () => {
               iconUrl="/images/icons/mail-check.svg"
               heading="OTP Verification"
               subheading="We have sent the code to"
-              strong="nayt.dgreat@gmail.com"
+              strong={email}
             />
             <form className="signup-form" onSubmit={handleSubmit(onSubmit)}>
               <OTPVerification ref={otpRef} />
+              <div className="resend-code">
+                {countOver ? (
+                  <span className="link" onClick={handleSendOtp}>
+                    Resend Code
+                  </span>
+                ) : (
+                  <>
+                    Send code again in <span>{formatTime(secondsLeft)}</span>
+                  </>
+                )}
+              </div>
               <input type="hidden" {...register("otp")} />
               <SubmitButton
                 type="submit"

@@ -6,6 +6,8 @@ import Product from "../../../components/ui/products/product";
 import Sort from "../../../components/ui/products/sort";
 import "../../../src/styles/styles.css";
 import api from "@/api/api";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/hooks/useAuth";
 
 function useScreenSize() {
   const [screenSize, setScreenSize] = useState({
@@ -31,6 +33,14 @@ function useScreenSize() {
 }
 
 export default function Wishlist() {
+  const router = useRouter();
+  const { isAuthenticated, user } = useAuth();
+  useEffect(() => {
+    if (!isAuthenticated) {
+      router.push("/login"); //if not logged in redirect to login page
+    }
+  }, [isAuthenticated, router]);
+
   const [filter, setFilter] = useState(false);
   const { width, height } = useScreenSize();
   console.log(width);

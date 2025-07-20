@@ -51,7 +51,7 @@ const SignupPage = () => {
       if (result.statusCode === 201) {
         addToast("Registration successful!", { type: "success" });
         setTimeout(function () {
-          router.push("/fitting-data");
+          router.push("/verify-email");
         }, 2000);
       } else {
         addToast(result.message, { type: "error" });
@@ -81,9 +81,9 @@ const SignupPage = () => {
         <div className="forms-container">
           <div>
             <FormsHeader
-              iconUrl="/images/icons/user-add.svg"
-              heading="Create Account"
-              subheading="Enter your details to Sign Up"
+              iconUrl="/images/icons/security-lock.svg"
+              heading="Email Verification"
+              subheading="Enter the otp sent to your email"
             />
             <form className="signup-form" onSubmit={handleSubmit(onSubmit)}>
               <Input

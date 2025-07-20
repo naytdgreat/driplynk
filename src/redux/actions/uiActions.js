@@ -43,3 +43,8 @@ export const setActiveCart = (cart) => ({
   type: "SET_ACTIVE_CART",
   payload: cart,
 });
+
+export const setTempData = (data) => ({
+  type: "SET_TEMP_DATA",
+  payload: data,
+});
