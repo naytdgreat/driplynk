@@ -76,7 +76,7 @@ export const logoutUser = () => (dispatch) => {
 export const refreshAccessToken = (payload) => async (dispatch) => {
   try {
     const response = await axios.post(
-      process.env.API_BASE_URL + "/auth/refresh",
+      "https://driplynkapi.coderigi.co/v1" + "/auth/refresh",
       { refresh_token: payload.refreshToken }
     );
 

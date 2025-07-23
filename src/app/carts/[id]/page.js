@@ -12,40 +12,81 @@ import useCountries from "@/hooks/useCountries";
 import { useRouter } from "next/navigation";
 import api from "@/api/api";
 import { Toast, useToast } from "@/hooks/toast";
-
-// app/carts/[id]/page.js
-const removeProduct = async (itemId, cartId) => {
-  try {
-    const response = await api.delete(`/user/cart-product/${itemId}/${cartId}`);
-    if (response.data.data.statusCode === 200) {
-      return true;
-    }
-  } catch (error) {
-    console.error("Failed remove Item", error);
-    return false;
-  }
-};
+import AddAddress from "../../../../components/ui/profile/contents/addAddress";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function CartPage({ params }) {
   const { toasts, addToast, removeToast } = useToast();
   const router = useRouter();
-  const { id } = use(params); // Unwrap params promise using use(params)
+  const { isAuthenticated, user } = useAuth();
+  useEffect(() => {
+    if (!isAuthenticated) {
+      router.push("/login"); //if not logged in redirect to login page
+    }
+  }, [isAuthenticated, router]);
+
+  const { id } = use(params);
   const cartId = id;
 
-  // Initialize cart state properly
   const [cart, setCart] = useState({
     name: "",
     items: [],
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [isCheckingOut, setIsCheckingOut] = useState(false);
+
+  const removeProduct = async (itemId, cartId) => {
+    try {
+      const response = await api.delete(
+        `/user/cart-product/${itemId}/${cartId}`
+      );
+      if (response.data.statusCode === 200) {
+        return true;
+      }
+    } catch (error) {
+      console.error("Failed remove Item", error);
+      return false;
+    }
+  };
+
+  const changeCartName = async (cartId, name) => {
+    const data = { cart_id: parseInt(cartId), name: name };
+    try {
+      const response = await api.patch(`/user/rename-cart`, data);
+      if (response.data.statusCode === 200) {
+        return true;
+      }
+    } catch (error) {
+      console.error("Failed to rename cart", error);
+      return false;
+    }
+  };
+
+  const checkout = async () => {
+    const data = { cart_id: parseInt(cartId) };
+    try {
+      const response = await api.post(`/user/checkout`, data);
+      return response.data;
+    } catch (error) {
+      console.error("Checkout failed:", error);
+      throw error;
+    }
+  };
+
+  const updateCartItemInfo = async (data) => {
+    try {
+      const response = await api.patch("/user/cart", data);
+      return response.data;
+    } catch (error) {
+      return error;
+    }
+  };
 
   const fetchCart = async () => {
     try {
       setLoading(true);
       const response = await api.get(`/user/cart/${cartId}`);
-
-      // Handle different response structures
       const retrievedCart = response?.data?.data || response?.data || {};
 
       setCart({
@@ -55,7 +96,6 @@ export default function CartPage({ params }) {
     } catch (error) {
       console.error("Failed to fetch cart:", error);
       setError(error.message || "Failed to load cart");
-      // Optionally redirect or show error message
     } finally {
       setLoading(false);
     }
@@ -65,13 +105,11 @@ export default function CartPage({ params }) {
     if (cartId) {
       fetchCart();
     }
-  }, [cartId]); // Added cartId as dependency
+  }, [cartId]);
 
-  // Initialize derived states with safe defaults
   const [cartName, setCartName] = useState(cart.name);
   const [cartItems, setCartItems] = useState(cart.items);
 
-  // Update local states when cart data loads
   useEffect(() => {
     setCartName(cart.name);
     setCartItems(cart.items);
@@ -84,11 +122,9 @@ export default function CartPage({ params }) {
   };
 
   const removeCartItem = (itemId) => {
-    //remove
-    //removeProduct();
     if (removeProduct(itemId, cartId)) {
       const newCartItems = cartItems.filter(
-        (prev) => prev.product_id !== productId
+        (prev) => prev.cart_item_id !== itemId
       );
       setCartItems(newCartItems);
       addToast(`Item removed from cart`, {
@@ -103,98 +139,116 @@ export default function CartPage({ params }) {
     }
   };
 
-  const decInc = (type, product_id) => {
-    // Find the product by product_id if needed in the future
-    const product = cartItems.find((item) => item.product_id === product_id);
-    const quantity = product.quantity;
+  const decInc = (type, cart_item_id) => {
+    const cartItem = cartItems.find(
+      (item) => item.cart_item_id === cart_item_id
+    );
+    const quantity = cartItem.quantity;
+
+    const data = {
+      cart_id: parseInt(cartId),
+      cart_item_id: cartItem.cart_item_id,
+      size: cartItem.size,
+      quantity: null,
+    };
 
     if (type === "dec") {
       if (quantity > 1) {
         setCartItems(
           cartItems.map((item) =>
-            item.product_id === product_id
+            item.cart_item_id === cart_item_id
               ? { ...item, quantity: item.quantity - 1 }
               : item
           )
         );
+        data.quantity = quantity - 1;
+        updateCartItemInfo(data);
       }
     }
     if (type === "inc") {
       setCartItems(
         cartItems.map((item) =>
-          item.product_id === product_id
+          item.cart_item_id === cart_item_id
             ? { ...item, quantity: item.quantity + 1 }
             : item
         )
       );
+      data.quantity = quantity + 1;
+      updateCartItemInfo(data);
     }
   };
 
   const {
     register,
     watch,
-    getValues,
     formState: { errors },
   } = useForm({
-    mode: "onChange", // Add this line
+    mode: "onChange",
   });
 
   const name = watch("cartName");
-  useEffect(() => {}, [name]);
 
-  const changeCartName = () => {
-    setCartName(name);
-    setModalDisplay(!modalDisplay); //close modal
+  const handleChangeCartName = async () => {
+    try {
+      const response = await changeCartName(cartId, name);
+      if (response) {
+        setCartName(name);
+        setModalDisplay(!modalDisplay);
+      }
+    } catch (error) {
+      console.error("Failed to change cart name:", error);
+      addToast(`Failed to rename cart. Please try again.`, {
+        type: "error",
+        heading: "Rename Failed",
+      });
+    }
   };
 
-  // Calculate subtotal, delivery fee, discount, and total dynamically
   const subtotal = cartItems.reduce(
     (sum, item) => sum + item.price * item.quantity,
     0
   );
-  const deliveryFee = cartItems.length > 0 ? 20 : 0; // Example: $20 flat fee if cart not empty
-  const discountAmount = discount; // You can set discount logic as needed
+  const deliveryFee = 0;
+  const discountAmount = discount;
   const total = subtotal + deliveryFee - discountAmount;
 
   const [step, setStep] = useState(1);
-  const retrievedAddresses = [
-    {
-      id: 1,
-      default: 1,
-      country: "Nigeria",
-      type: "Home",
-      state: "Plateau",
-      street: "Area F Block 71",
-      zipCode: "900103 AH",
-    },
-    {
-      id: 2,
-      default: 0,
-      country: "Nigeria",
-      type: "Office",
-      state: "Abuja",
-      street: "Tafawa Balewa street Area 8",
-      zipCode: "903784",
-    },
-    {
-      id: 3,
-      default: 0,
-      country: "Nigeria",
-      type: "Home",
-      state: "Plateau",
-      street: "Gelanton Avenue, Opposite British America",
-      zipCode: "564784",
-    },
-  ];
-  const [addresses, setAddresses] = useState(retrievedAddresses);
 
-  const handleStep = (type, num = null) => {
+  const handleStep = async (type, num = null) => {
     if (type === "next") {
       if (step < 3) {
         setStep(step + 1);
+      } else {
+        // if (!selectedAddress) {
+        //   addToast(`Please select a delivery address`, {
+        //     type: "error",
+        //     heading: "Address Required",
+        //   });
+        //   return;
+        // }
+
+        setIsCheckingOut(true);
+        try {
+          const checkoutResponse = await checkout();
+          if (checkoutResponse.statusCode === 200) {
+            addToast(`Redirecting to payment gateway...`, {
+              type: "success",
+            });
+            //console.log(checkoutResponse.data.session_url);
+            window.location.href = checkoutResponse.data.session_url;
+          }
+        } catch (error) {
+          console.error("Checkout error:", error);
+          addToast(`Checkout failed. Please try again.`, {
+            type: "error",
+            heading: "Checkout Error",
+          });
+        } finally {
+          setIsCheckingOut(false);
+        }
       }
     } else if (type === "prev") {
-      if (step > 0) {
+      if (step > 1) {
         setStep(step - 1);
       }
     } else if (type === "select") {
@@ -202,24 +256,7 @@ export default function CartPage({ params }) {
     }
   };
 
-  const [selectedAddressId, setSelectedAddressId] = useState(
-    addresses.find((address) => address.default === 1)?.id || null
-  );
-
-  const handleAddressChange = (addressId) => {
-    // Update the selectedAddressId state
-    setSelectedAddressId(addressId);
-    setAddresses(
-      addresses.map((a) =>
-        a.id === addressId
-          ? { ...a, selected: true }
-          : { ...a, selected: false }
-      )
-    );
-  };
-
   const [sideFilter, setSideFilter] = useState(false);
-
   const toggleSideFilter = () => {
     setSideFilter(!sideFilter);
   };
@@ -230,14 +267,45 @@ export default function CartPage({ params }) {
     handleSubmit: handleSubmit1,
     formState: { errors: errors1 },
   } = useForm({
-    mode: "onChange", // Add this line
+    mode: "onChange",
   });
 
-  const addAddress = () => {
-    console.log("addAddress");
+  const { countries, countriesLoading, countriesError } = useCountries();
+  const [selectedAddress, setSelectedAddress] = useState(null);
+  const [addresses, setAddresses] = useState([]);
+
+  const fetchAddresses = async () => {
+    try {
+      setLoading(true);
+      const response = await api.get(`/user/addresses`);
+      const retrievedAddresses = response?.data?.data || response?.data || [];
+
+      const addressesArray = Object.entries(retrievedAddresses).map(
+        ([address_name, address]) => ({
+          address_name,
+          ...address,
+        })
+      );
+      const defaultAddr = addressesArray.find(
+        (address) => address.default === true
+      );
+      setSelectedAddress(defaultAddr?.address_name);
+      setAddresses(addressesArray);
+    } catch (error) {
+      console.error("Failed to fetch addresses:", error);
+      setError(error.message || "Failed to load addresses");
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const { countries, countriesLoading, countriesError } = useCountries();
+  useEffect(() => {
+    fetchAddresses();
+  }, []);
+
+  const handleAddressChange = (address_name) => {
+    setSelectedAddress(address_name);
+  };
 
   return (
     <div>
@@ -318,21 +386,23 @@ export default function CartPage({ params }) {
             <div className="address-group">
               {addresses.length > 0
                 ? addresses.map((address) => (
-                    <div key={address.id}>
+                    <div key={address.address_name}>
                       <img src="/images/icons/location.svg" />
                       <div>
                         <h4>
                           {address.type}
                           {address.default === 1 ? <span>Default</span> : ""}
                         </h4>
-                        <p>{`${address.street}, ${address.state}, ${address.zipCode}`}</p>
+                        <p>{`${address.street}, ${address.state}, ${address.zip_code}`}</p>
                       </div>
                       <input
                         type="radio"
                         name="address"
-                        value={address.id}
-                        checked={selectedAddressId === address.id} // Check based on selectedAddressId
-                        onChange={() => handleAddressChange(address.id)}
+                        value={address.address_name}
+                        checked={selectedAddress === address.address_name}
+                        onChange={() =>
+                          handleAddressChange(address.address_name)
+                        }
                       />
                     </div>
                   ))
@@ -403,13 +473,13 @@ export default function CartPage({ params }) {
                         </div>
                         <div className="incdec">
                           <img
-                            onClick={() => decInc("dec", product.product_id)}
+                            onClick={() => decInc("dec", product.cart_item_id)}
                             src="/images/icons/minus-gray.svg"
                             alt="decrease"
                           />
                           <span>{product.quantity}</span>
                           <img
-                            onClick={() => decInc("inc", product.product_id)}
+                            onClick={() => decInc("inc", product.cart_item_id)}
                             src="/images/icons/plus-gray.svg"
                             alt="increase"
                           />
@@ -449,27 +519,23 @@ export default function CartPage({ params }) {
                 type="text"
                 placeholder="Add promo code (optional)"
                 onChange={(e) => {
-                  // Example: set a fixed discount if promo code is "SAVE10"
                   if (e.target.value === "SAVE10") setDiscount(10);
                   else setDiscount(0);
                 }}
               />
               <img src="/images/icons/tag.svg" />
             </div>
-            <button
-              onClick={() => {
-                // Example: set a fixed discount if promo code is "SAVE10"
-                // Already handled in onChange above
-              }}
-            >
-              Apply
-            </button>
+            <button>Apply</button>
           </div>
           <button
-            disabled={cartItems.length < 1}
+            disabled={cartItems.length < 1 || isCheckingOut}
             onClick={() => handleStep("next")}
           >
-            Continue
+            {step === 3
+              ? isCheckingOut
+                ? "Processing..."
+                : "Checkout"
+              : "Continue"}
           </button>
         </div>
       </div>
@@ -496,7 +562,7 @@ export default function CartPage({ params }) {
               <button onClick={toggleEditDisplay}>Cancel</button>
               <button
                 disabled={name !== "" ? false : true}
-                onClick={changeCartName}
+                onClick={handleChangeCartName}
               >
                 Continue
               </button>
@@ -504,109 +570,8 @@ export default function CartPage({ params }) {
           </div>
         </div>
       </div>
-      <div className={`side-filter ${sideFilter ? "show" : ""}`}>
-        <Backdrop />
-        <div className="filter-container">
-          <header>
-            <div>
-              <h3>Add New Address</h3>
-            </div>
-            <img
-              onClick={toggleSideFilter}
-              src="/images/icons/close.svg"
-              alt="close"
-            />
-          </header>
-          <div className="body">
-            <form className="signup-form">
-              <InputTwo
-                type="text"
-                name="designateName"
-                label="Designate Name"
-                placeholder="enter state/province/area"
-                errors={errors.state}
-                width="full"
-                {...register("designateName", {
-                  required: "designate name is required",
-                })}
-              />
-              <div className="form-group full">
-                <label>Country</label>
-                <div>
-                  <select
-                    className="two"
-                    name="countries"
-                    {...register("countries", { required: "Country required" })}
-                  >
-                    <option value="">Select Country</option>
-                    {countries.map((country) => (
-                      <option key={country.countryCode}>{country.name}</option>
-                    ))}
-                  </select>
-                </div>
-                {countries.error && (
-                  <div className="errors">
-                    <img src="/images/icons/information-fill.svg" />
-                    <span className="error-message">{errors.message}</span>
-                  </div>
-                )}
-              </div>
+      {sideFilter && <AddAddress onClose={() => toggleSideFilter()} />}
 
-              <InputTwo
-                type="text"
-                name="state"
-                label="State/province/area"
-                placeholder="enter state/province/area"
-                errors={errors.state}
-                width="full"
-                {...register("state", {
-                  required: "state/province/area is required",
-                })}
-              />
-              <InputTwo
-                type="text"
-                name="street"
-                label="Street"
-                placeholder="enter street"
-                errors={errors.street}
-                width="full"
-                {...register("street", { required: "Street is required" })}
-              />
-
-              <InputTwo
-                type="text"
-                name="zipCode"
-                label="Zip Code"
-                placeholder="enter Zip Code"
-                errors={errors.zipCode}
-                width="full"
-                {...register("zipCode")}
-              />
-
-              <div className="loggedin-forget">
-                <CheckboxWithLabel
-                  name="defaultAddress"
-                  label="Make this my default address"
-                  {...register("defaultAddress", {})}
-                  errors={errors.defaultAddress}
-                />
-              </div>
-            </form>
-          </div>
-          <div className="buttons">
-            <button
-              disabled={
-                Object.keys(errors).length > 0 ||
-                !watch("countries") ||
-                !watch("state") ||
-                !watch("street")
-              }
-            >
-              Save
-            </button>
-          </div>
-        </div>
-      </div>
       <Toast toasts={toasts} removeToast={removeToast} />
     </div>
   );
