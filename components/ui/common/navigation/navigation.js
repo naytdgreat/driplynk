@@ -65,14 +65,15 @@ const Navigation = () => {
                 alt=""
               />
             </div>
-            <NavNotifications />
+            {isAuthenticated && <NavNotifications />}
+
             <div onClick={() => switchNav("carts")}>
               <img
                 className={activeNav === "carts" ? "active" : ""}
                 src="/images/icons/shopping-cart.svg"
                 alt=""
               />
-              <sup>4</sup>
+              {/* <sup>4</sup> */}
             </div>
 
             <AccountDropdown />
