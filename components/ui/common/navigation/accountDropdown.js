@@ -4,8 +4,11 @@ import { selectActiveNav } from "@/redux/selectors/uiSelectors";
 import { useDispatch, useSelector } from "react-redux";
 import { setActiveProfileTab } from "@/redux/actions/uiActions";
 import { logoutUser } from "@/redux/actions/authActions";
+import { useAuth } from "@/hooks/useAuth";
 
 const AccountDropdown = (props) => {
+  const { isAuthenticated, user } = useAuth();
+  console.log(user);
   const router = useRouter();
   const [display, setDisplay] = useState(false);
   const dropdownRef = useRef(null);
@@ -65,24 +68,43 @@ const AccountDropdown = (props) => {
         src="/images/icons/user-nav.svg"
         alt=""
       />
-      <div
-        ref={dropdownRef}
-        className={`account-drpdwn ${display ? "show" : ""}`}
-      >
-        <div className="head">
-          <img src="/images/illustrations/avatar.png" alt="avatar" />
-          <div>
-            <h4>Kevin Andrews</h4>
-            <span>kevinandrews@gmail.com</span>
+      {isAuthenticated ? (
+        <div
+          ref={dropdownRef}
+          className={`account-drpdwn ${display ? "show" : ""}`}
+        >
+          <div className="head">
+            <img src="/images/illustrations/avatar.png" alt="avatar" />
+            <div>
+              <h4>{user.name}</h4>
+              <span>{user.email}</span>
+            </div>
+          </div>
+          <nav className="body">
+            <span onClick={() => switchTab("profile")}>Profile</span>
+            <span onClick={() => switchTab("settings")}>Settings</span>
+            <span onClick={() => switchTab("information")}>Information</span>
+            <span onClick={handleLogout}>Logout</span>
+          </nav>
+        </div>
+      ) : (
+        <div
+          ref={dropdownRef}
+          className={`account-drpdwn ${display ? "show" : ""}`}
+        >
+          <div className="head">
+            <img src="/images/illustrations/avatar.png" alt="avatar" />
+            <div>
+              <h4>Guest</h4>
+              <span>Login or create an account</span>
+            </div>
+          </div>
+          <div style={{ padding: "20px" }} className="btn-group">
+            <button onClick={() => router.push("/signup")}>Sigunp</button>
+            <button onClick={() => router.push("/login")}>Login</button>
           </div>
         </div>
-        <nav className="body">
-          <span onClick={() => switchTab("profile")}>Profile</span>
-          <span onClick={() => switchTab("settings")}>Settings</span>
-          <span onClick={() => switchTab("information")}>Information</span>
-          <span onClick={handleLogout}>Logout</span>
-        </nav>
-      </div>
+      )}
     </div>
   );
 };

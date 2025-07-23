@@ -632,6 +632,7 @@
   padding: 8px 20px;
   color: rgba(43, 48, 59, 1);
   font-size: 16px;
+  cursor: pointer;
 }
 .shop-header > div > .sorting > nav > span:hover {
   color: #0e121b;
@@ -1711,25 +1712,25 @@
   font-weight: 600;
 }
 
-.cart-list > div > .btn-group {
+.btn-group {
   display: flex;
   justify-content: space-between;
   gap: 4%;
 }
-.cart-list > div > .btn-group > button {
+.btn-group > button {
   width: 48%;
   height: 35px;
   border-radius: 8px;
   border: none;
 }
 
-.cart-list > div > .btn-group > button:first-child {
+.btn-group > button:first-child {
   border: 1px solid rgba(225, 228, 234, 1);
   color: rgba(82, 88, 102, 1);
   background-color: transparent;
 }
 
-.cart-list > div > .btn-group > button:last-child {
+.btn-group > button:last-child {
   background-color: rgba(10, 43, 64, 1);
   border: 1px solid rgba(10, 43, 64, 1);
   color: white;

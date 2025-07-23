@@ -84,7 +84,7 @@ const ProductReviewOverview = ({ product_id, display }) => {
         <header>
           <div>
             <strong>All Reviews</strong>
-            <span>(3.6K)</span>
+            <span>({pagination ? pagination.total : 0})</span>
           </div>
           <button onClick={toggleSideFilter}>
             <img src="/images/icons/filter.svg" /> Filter

@@ -11,11 +11,13 @@ import { useAuth } from "@/hooks/useAuth";
 
 function useScreenSize() {
   const [screenSize, setScreenSize] = useState({
-    width: window.innerWidth,
-    height: window.innerHeight,
+    width: typeof window !== "undefined" ? window.innerWidth : 0,
+    height: typeof window !== "undefined" ? window.innerHeight : 0,
   });
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
+
     const handleResize = () => {
       setScreenSize({
         width: window.innerWidth,
@@ -24,8 +26,6 @@ function useScreenSize() {
     };
 
     window.addEventListener("resize", handleResize);
-
-    // Clean up the event listener on component unmount
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
@@ -35,104 +35,121 @@ function useScreenSize() {
 export default function Wishlist() {
   const router = useRouter();
   const { isAuthenticated, user } = useAuth();
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [filter, setFilter] = useState(false);
+  const { width } = useScreenSize();
+  const [four, setFour] = useState(false);
+  const [wishlist, setWishlist] = useState([]);
+  const [pagination, setPagination] = useState(null);
+  const [filterParams, setFilterParams] = useState({ page: 1, limit: 6 });
+  const [params, setParams] = useState({
+    page: 1,
+    per_page: 6,
+    limit: 6,
+    sort: "created_at",
+    order: "DESC",
+  });
+
   useEffect(() => {
     if (!isAuthenticated) {
-      router.push("/login"); //if not logged in redirect to login page
+      router.push("/login");
     }
   }, [isAuthenticated, router]);
 
-  const [filter, setFilter] = useState(false);
-  const { width, height } = useScreenSize();
-  console.log(width);
-  const [four, setFour] = useState(false);
-  const ref = useRef(null);
-  const toggleFilter = () => {
-    setFilter(filter ? false : true);
-    setFour(filter && width > 1300 ? true : false);
-  };
-
-  const [filterParams, setFilterParams] = useState({ page: 1, limit: 6 });
-
-  const [wishlist, setWishlist] = useState([]);
-
   const fetchWishlist = async (more = false) => {
     try {
-      const response = await api.get("/user/wishlist");
-      const retrievedWishlist = response?.data?.data?.wishlist || [];
-      if (more) {
-        setWishlist((prevCarts) => [...prevCarts, ...retrievedWishlist]);
-      } else {
-        setWishlist(retrievedWishlist);
-      }
-    } catch (error) {
-      console.error("Failed to fetch protected data:", error);
-      //show login modal
-    }
-  };
-
-  useEffect(() => {
-    fetchWishlist();
-  }, []);
-
-  const fetchFilteredProducts = async (more = false) => {
-    try {
       setLoading(true);
-      const data = await getFilteredProducts(filterParams);
-      const retrievedProducts = data?.data?.products || [];
+      setError(null);
+
+      const queryString = new URLSearchParams(params).toString();
+      const response = await api.get(`/user/wishlist?${queryString}`);
+
+      const data = response?.data?.data || response?.data || response;
+      const items = data?.wishlist || data?.items || [];
+      const pagination = data?.pagination || null;
 
       if (more) {
-        setProducts((prevProducts) => [...prevProducts, ...retrievedProducts]);
+        setWishlist((prev) => [...prev, ...items]);
       } else {
-        setProducts(retrievedProducts);
+        setWishlist(items);
       }
-      setPagination(data?.data?.pagination || null);
-    } catch (err) {
-      setError(err.message);
+      setPagination(pagination);
+    } catch (error) {
+      console.error("Failed to fetch wishlist:", error);
+      setError(error.message || "Failed to load wishlist");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleFilterSelection = (data) => {
-    if (data.type === "category") {
-      setFilterParams((prevParams) => ({
-        ...prevParams,
-        category_id: data.category_id,
-      }));
+  const fetchFilteredWishlist = async (more = false) => {
+    try {
+      setLoading(true);
+      setError(null);
+
+      const queryString = new URLSearchParams(filterParams).toString();
+      const response = await api.get(`/user/filter-wishlist?${queryString}`);
+
+      const data = response?.data?.data || response?.data || response;
+      const items = data?.wishlist || data?.items || [];
+      const pagination = data?.pagination || null;
+
+      if (more) {
+        setWishlist((prev) => [...prev, ...items]);
+      } else {
+        setWishlist(items);
+      }
+      setPagination(pagination);
+    } catch (error) {
+      console.error("Failed to fetch filtered wishlist:", error);
+      setError(error.message || "Failed to filter wishlist");
+    } finally {
+      setLoading(false);
     }
-    if (data.type === "price") {
-      setFilterParams((prevParams) => ({
-        ...prevParams,
+  };
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      fetchWishlist();
+    }
+  }, [params, isAuthenticated]);
+
+  const toggleFilter = () => {
+    setFilter(!filter);
+    setFour(filter && width > 1300);
+  };
+
+  const handleSort = (data) => {
+    setParams((prev) => ({
+      ...prev,
+      sort: data.sort,
+      order: data.order,
+      page: 1, // Reset to first page when sorting
+    }));
+  };
+
+  const handleFilterSelection = (data) => {
+    setFilterParams((prev) => ({
+      ...prev,
+      ...(data.type === "category" && { category_id: data.category_id }),
+      ...(data.type === "price" && {
         min_price: data.min_price,
         max_price: data.max_price,
-      }));
-    }
-    if (data.type === "gender") {
-      setFilterParams((prevParams) => ({
-        ...prevParams,
-        gender: data.gender,
-      }));
-    }
-    if (data.type === "date_range") {
-      setFilterParams((prevParams) => ({
-        ...prevParams,
-        date_range: data.date_range,
-      }));
-    }
-    if (data.type === "available") {
-      setFilterParams((prevParams) => ({
-        ...prevParams,
-        available: data.available,
-      }));
-    }
+      }),
+      ...(data.type === "gender" && { gender: data.gender }),
+      ...(data.type === "date_range" && { date_range: data.date_range }),
+      ...(data.type === "available" && { available: data.available }),
+      page: 1, // Reset to first page when filtering
+    }));
   };
 
   const handleFiltering = () => {
-    fetchFilteredProducts();
+    fetchFilteredWishlist();
   };
 
   const resetFilter = () => {
-    setError(false);
+    setError(null);
     setParams({
       page: 1,
       per_page: 6,
@@ -140,8 +157,25 @@ export default function Wishlist() {
       sort: "created_at",
       order: "DESC",
     });
+    setFilterParams({
+      page: 1,
+      limit: 6,
+    });
+    fetchWishlist();
   };
-  //console.log(width);
+
+  const loadMore = () => {
+    if (filter) {
+      setFilterParams((prev) => ({ ...prev, page: prev.page + 1 }));
+      fetchFilteredWishlist(true);
+    } else {
+      setParams((prev) => ({ ...prev, page: prev.page + 1 }));
+    }
+  };
+
+  // Calculate total items and price
+  const totalItems = wishlist.length;
+  const totalPrice = wishlist.reduce((sum, item) => sum + (item.price || 0), 0);
 
   return (
     <div className="Wishlistpage">
@@ -151,12 +185,12 @@ export default function Wishlist() {
         <div className="count-total">
           <div>
             <h2>
-              10 <span>items</span>
+              {totalItems} <span>items</span>
             </h2>
           </div>
           <div>
             <h2>
-              $600 <span>total</span>
+              ${totalPrice.toFixed(2)} <span>total</span>
             </h2>
           </div>
         </div>
@@ -170,9 +204,10 @@ export default function Wishlist() {
                   ? "/images/icons/toggle-on.png"
                   : "/images/icons/toggle-off.png"
               }
+              alt="Filter toggle"
             />
           </div>
-          <Sort />
+          <Sort onSort={handleSort} />
         </div>
       </div>
       <div className="main">
@@ -190,16 +225,26 @@ export default function Wishlist() {
           </div>
         </aside>
         <div className="content">
-          <div className={`product-list ${four ? "setfour" : ""}`}>
-            {wishlist.length > 0 ? (
-              wishlist.map((product) => (
-                <Product key={product.id} product={product} />
-              ))
-            ) : (
-              <div>No products to display</div>
-            )}
-          </div>
-          <div className="load-more"></div>
+          {loading && <div className="loading">Loading...</div>}
+          {error && <div className="error">{error}</div>}
+          {!loading && !error && (
+            <>
+              <div className={`product-list ${four ? "setfour" : ""}`}>
+                {wishlist.length > 0 ? (
+                  wishlist.map((product) => (
+                    <Product key={product.id} product={product} />
+                  ))
+                ) : (
+                  <div className="empty-wishlist">Your wishlist is empty</div>
+                )}
+              </div>
+              {pagination?.has_next && (
+                <div className="load-more">
+                  <button onClick={loadMore}>Load More</button>
+                </div>
+              )}
+            </>
+          )}
         </div>
       </div>
     </div>

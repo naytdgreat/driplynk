@@ -219,13 +219,13 @@ export default function CartPage({ params }) {
       if (step < 3) {
         setStep(step + 1);
       } else {
-        // if (!selectedAddress) {
-        //   addToast(`Please select a delivery address`, {
-        //     type: "error",
-        //     heading: "Address Required",
-        //   });
-        //   return;
-        // }
+        if (!selectedAddress) {
+          addToast(`Please select a delivery address`, {
+            type: "error",
+            heading: "Address Required",
+          });
+          return;
+        }
 
         setIsCheckingOut(true);
         try {
@@ -302,6 +302,7 @@ export default function CartPage({ params }) {
   useEffect(() => {
     fetchAddresses();
   }, []);
+  console.log(addresses);
 
   const handleAddressChange = (address_name) => {
     setSelectedAddress(address_name);
@@ -364,7 +365,7 @@ export default function CartPage({ params }) {
         {step === 3 && (
           <div className="addresses">
             <header>
-              <h4>Payment Options</h4>
+              <h4>Payment gateway</h4>
             </header>
             <div className="address-group">
               <div>
@@ -372,7 +373,7 @@ export default function CartPage({ params }) {
                 <div>
                   <h4 style={{ marginBottom: "0px" }}>Stripe</h4>
                 </div>
-                <input type="radio" name="address" value="stripe" />
+                {/* <input type="radio" name="address" value="stripe" /> */}
               </div>
             </div>
           </div>
@@ -390,8 +391,8 @@ export default function CartPage({ params }) {
                       <img src="/images/icons/location.svg" />
                       <div>
                         <h4>
-                          {address.type}
-                          {address.default === 1 ? <span>Default</span> : ""}
+                          {address.address_name}
+                          {address.default === true ? <span>Default</span> : ""}
                         </h4>
                         <p>{`${address.street}, ${address.state}, ${address.zip_code}`}</p>
                       </div>
