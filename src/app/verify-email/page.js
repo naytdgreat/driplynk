@@ -38,10 +38,11 @@ const OtpVerificationPage = () => {
   const [userId, setUserId] = useState(tempData ? tempData.user_id : null);
   console.log(userId);
   const email = searchParams.has("email") ? searchParams.get("email") : null;
+  console.log(email);
 
   useEffect(() => {
     if (!email || !userId) {
-      router.push("/login"); // if email is not set and userId is not null, return back to login page
+      router.push("/login"); //if email is not set and userId is not null, return back to login page
     }
   }, [email, userId, router]);
 

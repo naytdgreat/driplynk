@@ -11,8 +11,11 @@ import PasswordStrength from "../../../components/ui/forms/passwordStrength";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Toast, useToast } from "@/hooks/toast";
+import { setTempData } from "@/redux/actions/uiActions";
+import { useDispatch } from "react-redux";
 
 const SignupPage = () => {
+  const dispatch = useDispatch();
   const { toasts, addToast, removeToast } = useToast();
   const router = useRouter();
 
@@ -46,12 +49,11 @@ const SignupPage = () => {
       );
 
       const result = await response.json();
-      console.log(result);
-      console.log(result.message);
       if (result.statusCode === 201) {
+        dispatch(setTempData({ user_id: result.data.user_id }));
         addToast("Registration successful!", { type: "success" });
         setTimeout(function () {
-          router.push("/verify-email");
+          router.push(`/verify-email?email=${data.email}`);
         }, 2000);
       } else {
         addToast(result.message, { type: "error" });

@@ -135,7 +135,7 @@ const NavNotifications = () => {
           >
             <header>
               <h4>Notifications</h4>
-              <Link href="/notifications">See all</Link>
+              <Link href="/profile/notifications">See all</Link>
             </header>
 
             {/* <div className="filters">
@@ -162,41 +162,37 @@ const NavNotifications = () => {
                   {Object.entries(notificationGroups).map(
                     ([groupName, groupNotifications]) =>
                       groupNotifications.length > 0 && (
-                        <div key={groupName}>
+                        <>
                           <h4>{groupName}</h4>
                           <div className="notifications">
                             {groupNotifications.map((notification) => (
-                              <div
-                                key={notification.id}
-                                className={notification.is_read ? "" : "unread"}
-                              >
-                                <img
-                                  src={getNotificationIcon(notification.type)}
-                                  alt={notification.type}
-                                />
+                              <div key={notification.id}>
+                                <img src="/images/icons/user.svg" />
                                 <div>
                                   <div className="timing">
                                     <span>
-                                      {notification.type.replace("_", " ")}
+                                      {notification.is_read ? "read" : "unread"}
                                     </span>
                                     <span>
                                       {formatTime(notification.created_at)}
                                     </span>
                                   </div>
                                   <div className="heading">
-                                    <h3>
-                                      {notification.message.split(":")[0]}
-                                    </h3>
-                                    {!notification.is_read && (
-                                      <span className="unread-dot"></span>
-                                    )}
+                                    <h3>{notification.type}</h3>
+                                    <img
+                                      src={
+                                        notification.is_read
+                                          ? "/images/icons/offline.svg"
+                                          : "/images/icons/online.svg"
+                                      }
+                                    />
                                   </div>
                                   <p>{notification.message}</p>
                                 </div>
                               </div>
                             ))}
                           </div>
-                        </div>
+                        </>
                       )
                   )}
                 </>

@@ -9,7 +9,7 @@ import CheckboxWithLabel from "../../../../components/ui/forms/checkboxWithLabel
 import SubmitButton from "../../../../components/ui/forms/submitButton";
 import InputTwo from "../../../../components/ui/forms/inputTwo";
 import useCountries from "@/hooks/useCountries";
-import { useRouter } from "next/navigation";
+import { redirect, useRouter } from "next/navigation";
 import api from "@/api/api";
 import { Toast, useToast } from "@/hooks/toast";
 import AddAddress from "../../../../components/ui/profile/contents/addAddress";
@@ -64,7 +64,10 @@ export default function CartPage({ params }) {
   };
 
   const checkout = async () => {
-    const data = { cart_id: parseInt(cartId) };
+    const data = {
+      cart_id: parseInt(cartId),
+      redirect_url: "https://:3000/payment-status",
+    };
     try {
       const response = await api.post(`/user/checkout`, data);
       return response.data;

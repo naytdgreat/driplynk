@@ -505,6 +505,9 @@
   border: 1px solid #eeeeee;
   padding: 8px;
 }
+.notification-dropdown > .body > .notifications > div > div {
+  flex-grow: 1;
+}
 .notification-dropdown > .body > .notifications > div > div > .timing {
   display: flex;
   justify-content: space-between;
