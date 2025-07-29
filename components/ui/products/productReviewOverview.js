@@ -78,6 +78,16 @@ const ProductReviewOverview = ({ product_id, display }) => {
     setSideFilter(!sideFilter);
   };
 
+  const [dateRange, setDateRange] = useState("all_time");
+  const [sort, setSort] = useState("latest");
+
+  const handleFilter = () => {
+    params.date_range = dateRange;
+    params.sort = sort;
+    fetchReviews();
+    setSideFilter(false);
+  };
+
   return (
     <>
       <div className="reviews-container">
@@ -116,7 +126,7 @@ const ProductReviewOverview = ({ product_id, display }) => {
             />
           </header>
           <div className="body">
-            <h4>
+            {/* <h4>
               Rating <span>(multi-select)</span>
             </h4>
             <div className="star-div">
@@ -155,28 +165,68 @@ const ProductReviewOverview = ({ product_id, display }) => {
                 <img src="/images/icons/full-star.svg" alt="star" />
                 <img src="/images/icons/full-star.svg" alt="star" />
               </div>
-            </div>
+            </div> */}
 
             <h4>
               Date Range <span>(single-select)</span>
             </h4>
             <div className="select-options">
-              <span>Last 7 days</span>
-              <span>Last 30 days</span>
-              <span>Last 3 months</span>
-              <span>Last 12 months</span>
-              <span>Last 2 years</span>
-              <span>All</span>
+              <span
+                onClick={() => setDateRange("last_7_days")}
+                className={dateRange === "last_7_days" ? "active" : ""}
+              >
+                Last 7 days
+              </span>
+              <span
+                onClick={() => setDateRange("last_30_days")}
+                className={dateRange === "last_30_days" ? "active" : ""}
+              >
+                Last 30 days
+              </span>
+              <span
+                onClick={() => setDateRange("last_3_months")}
+                className={dateRange === "last_3_months" ? "active" : ""}
+              >
+                Last 3 months
+              </span>
+              <span
+                onClick={() => setDateRange("last_12_months")}
+                className={dateRange === "last_12_months" ? "active" : ""}
+              >
+                Last 12 months
+              </span>
+              <span
+                onClick={() => setDateRange("last_2_years")}
+                className={dateRange === "last_2_years" ? "active" : ""}
+              >
+                Last 2 years
+              </span>
+              <span
+                onClick={() => setDateRange("all_time")}
+                className={dateRange === "all_time" ? "active" : ""}
+              >
+                All time
+              </span>
             </div>
 
             <h4>Order</h4>
             <div className="select-options">
-              <span>Lastest to Oldest</span>
-              <span>Oldest to Latest</span>
+              <span
+                onClick={() => setSort("latest")}
+                className={sort === "latest" ? "active" : ""}
+              >
+                Lastest to Oldest
+              </span>
+              <span
+                onClick={() => setSort("oldest")}
+                className={sort === "oldest" ? "active" : ""}
+              >
+                Oldest to Latest
+              </span>
             </div>
           </div>
           <div className="buttons">
-            <button disabled>Apply Filter</button>
+            <button onClick={() => handleFilter()}>Apply Filter</button>
           </div>
         </div>
       </div>
