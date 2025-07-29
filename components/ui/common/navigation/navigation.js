@@ -312,12 +312,12 @@ const Navigation = () => {
         </div>
       )}
 
-      {showLoginModal && (
+      {/* {showLoginModal && (
         <LoginModal
           currentPath={currentPath}
           onToggle={() => setShowLoginModal(!showLoginModal)}
         />
-      )}
+      )} */}
     </>
   );
 };
