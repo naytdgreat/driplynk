@@ -213,12 +213,12 @@ const NavNotifications = () => {
         )}
       </div>
 
-      {showLoginModal && (
+      {/* {showLoginModal && (
         <LoginModal
           onClose={() => setShowLoginModal(false)}
           redirectPath={currentPath}
         />
-      )}
+      )} */}
     </>
   );
 };
