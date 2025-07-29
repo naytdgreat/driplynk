@@ -16,6 +16,7 @@ import { setActiveCart } from "@/redux/actions/uiActions";
 import { Toast, useToast } from "@/hooks/toast";
 import InputTwo from "../forms/inputTwo";
 import { useForm } from "react-hook-form";
+import Link from "next/link";
 
 const ProductDetailPage = ({ data }) => {
   const {
@@ -319,7 +320,7 @@ const ProductDetailPage = ({ data }) => {
         </div>
         <div className="description">
           <div className="top">
-            <span>{product.brand}</span>
+            <Link href={`/brands/${product.brand_id}`}>{product.brand}</Link>
             <h3>{product.name}</h3>
             <div>
               <span className="price">

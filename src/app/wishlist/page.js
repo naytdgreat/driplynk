@@ -120,13 +120,49 @@ export default function Wishlist() {
     setFour(filter && width > 1300);
   };
 
-  const handleSort = (data) => {
-    setParams((prev) => ({
-      ...prev,
-      sort: data.sort,
-      order: data.order,
-      page: 1, // Reset to first page when sorting
-    }));
+  const handleSort = (data, arrayType = "products") => {
+    // Make a copy of the original array to avoid mutating the original
+    const sortedArray = arrayType === "brands" ? [...brands] : [...wishlist];
+
+    switch (data.sort) {
+      // Brand sorting cases
+      case "name":
+        sortedArray.sort((a, b) => {
+          const nameA = a.name.toLowerCase();
+          const nameB = b.name.toLowerCase();
+          return data.order === "ASC"
+            ? nameA.localeCompare(nameB)
+            : nameB.localeCompare(nameA);
+        });
+        break;
+
+      // Product sorting cases
+      case "created_at":
+        // Using id as proxy for creation date
+        sortedArray.sort((a, b) =>
+          data.order === "DESC" ? b.id - a.id : a.id - b.id
+        );
+        break;
+
+      case "price":
+        sortedArray.sort((a, b) => {
+          // Handle discounted prices if apply_discount is true
+          const priceA = a.apply_discount
+            ? a.price * (1 - a.discount / 100)
+            : a.price;
+          const priceB = b.apply_discount
+            ? b.price * (1 - b.discount / 100)
+            : b.price;
+          return data.order === "ASC" ? priceA - priceB : priceB - priceA;
+        });
+        break;
+
+      default:
+        // No sorting if invalid sort field
+        break;
+    }
+
+    setWishlist(sortedArray);
   };
 
   const handleFilterSelection = (data) => {
@@ -232,7 +268,12 @@ export default function Wishlist() {
               <div className={`product-list ${four ? "setfour" : ""}`}>
                 {wishlist.length > 0 ? (
                   wishlist.map((product) => (
-                    <Product key={product.id} product={product} />
+                    <Product
+                      key={product.id}
+                      product={product}
+                      onWishlist={true} // Explicitly set this to true for wishlist items
+                      onWishlistChange={fetchWishlist}
+                    />
                   ))
                 ) : (
                   <div className="empty-wishlist">Your wishlist is empty</div>

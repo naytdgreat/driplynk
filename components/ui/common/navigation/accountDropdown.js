@@ -8,7 +8,6 @@ import { useAuth } from "@/hooks/useAuth";
 
 const AccountDropdown = (props) => {
   const { isAuthenticated, user } = useAuth();
-  console.log(user);
   const router = useRouter();
   const [display, setDisplay] = useState(false);
   const dropdownRef = useRef(null);

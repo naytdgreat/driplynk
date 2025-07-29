@@ -1,14 +1,17 @@
 "use client";
 import api from "@/api/api";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Toast, useToast } from "@/hooks/toast";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import Backdrop from "../common/backdrop";
 import { useAuth } from "@/hooks/useAuth";
 import { useForm } from "react-hook-form";
 import InputTwo from "../forms/inputTwo";
+import Wishlist from "@/app/wishlist/page";
+import Link from "next/link";
+import { trimString } from "@/common/commonFunctions";
 
-const Product = ({ product }) => {
+const Product = ({ onWishlist, product, onWishlistChange }) => {
   const {
     register,
     watch,
@@ -25,6 +28,8 @@ const Product = ({ product }) => {
   const currentPath = `${pathname}${
     searchParams.toString() ? `?${searchParams.toString()}` : ""
   }`;
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(false);
 
   const variants =
     product.product_variants.filter((variant) => variant.status === "live") ||
@@ -53,8 +58,18 @@ const Product = ({ product }) => {
   };
 
   const router = useRouter();
-  const [liked, setLiked] = useState(false);
+
   const [added, setAdded] = useState(false);
+
+  const [liked, setLiked] = useState(onWishlist);
+
+  useEffect(() => {
+    // Only update if we're not in the middle of a user action
+    if (!loading) {
+      setLiked(onWishlist);
+    }
+  }, [onWishlist, loading]);
+  console.log(onWishlist);
 
   const getMainImage = () => {
     const variantWithImage = product.product_variants.find(
@@ -89,26 +104,51 @@ const Product = ({ product }) => {
     }
   };
 
-  const addToWishlist = async (data) => {
+  // In product.js, modify the addToWishlist function:
+  // In product.js, modify the addToWishlist function:
+  const addToWishlist = async () => {
     try {
-      const response = await api.put("/user/wishlist", data);
-      if (response.data.statusCode === 200) {
-        setLiked(liked ? false : true);
-        addToast("Item Added To Wishlist", { type: "success" });
+      setLoading(true);
+      if (liked) {
+        const response = await api.delete(`/user/wishlist/${product.id}`);
+        if (response.data.statusCode === 200) {
+          setLiked(false);
+          addToast("Item Removed From Wishlist", { type: "error" });
+          if (onWishlistChange) {
+            await onWishlistChange(); // Wait for the refresh to complete
+          }
+        }
+      } else {
+        const response = await api.put("/user/wishlist", { id: product.id });
+        if (response.data.statusCode === 201) {
+          setLiked(true);
+          addToast("Item Added To Wishlist", { type: "success" });
+          if (onWishlistChange) {
+            await onWishlistChange();
+          }
+        }
       }
     } catch (error) {
-      // You can access the error response like this:
       const errorMsg =
         error.response?.data?.message || error.message || "Unknown error";
-
-      if (error.response.data.statusCode === 409) {
-        addToast("Product already in wishlist", { type: "success" });
+      if (errorMsg.includes("already in wishlist")) {
+        setLiked(true); // Force set to liked if API says it's already there
+        if (onWishlistChange) {
+          await onWishlistChange(); // Refresh to sync with server
+        }
       } else {
-        addToast(`Unable to add to Wishlist: ${errorMsg}`, {
-          type: "error",
-          heading: "Failed",
-        });
+        addToast(errorMsg, { type: "error", heading: "Failed" });
       }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAddToWishlist = () => {
+    if (!isAuthenticated) {
+      setDisplayLoginModal(true);
+    } else {
+      addToWishlist();
     }
   };
 
@@ -132,14 +172,6 @@ const Product = ({ product }) => {
     } else {
       fetchCarts();
       setDisplayCarts(true);
-    }
-  };
-
-  const handleAddToWishlist = () => {
-    if (!isAuthenticated) {
-      setDisplayLoginModal(true);
-    } else {
-      addToWishlist({ id: product.id });
     }
   };
 
@@ -197,16 +229,17 @@ const Product = ({ product }) => {
                     ? "/images/icons/heart-fill.svg"
                     : "/images/icons/heart-line.svg"
                 }
+                alt={liked ? "Remove from wishlist" : "Add to wishlist"}
               />
             </span>
           </div>
         </div>
         <div className="details">
-          <span>Nike</span>
+          <Link href={`/brands/${product.brand_id}`}>{product.brand}</Link>
           <div>
             <div>
               <h4 onClick={() => router.push(`/products/${product.slug}`)}>
-                {product.name}
+                {trimString(product.name, 60)}
               </h4>
               <span className="price">
                 $

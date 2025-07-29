@@ -66,13 +66,12 @@ export default function CartPage({ params }) {
   const checkout = async () => {
     const data = {
       cart_id: parseInt(cartId),
-      redirect_url: "https://:3000/payment-status",
+      redirect_url: "http://localhost:3000/payment-status",
     };
     try {
       const response = await api.post(`/user/checkout`, data);
       return response.data;
     } catch (error) {
-      console.error("Checkout failed:", error);
       throw error;
     }
   };
@@ -241,8 +240,8 @@ export default function CartPage({ params }) {
             window.location.href = checkoutResponse.data.session_url;
           }
         } catch (error) {
-          console.error("Checkout error:", error);
-          addToast(`Checkout failed. Please try again.`, {
+          const errorMessage = error.response?.data?.errors.error;
+          addToast(`${errorMessage}`, {
             type: "error",
             heading: "Checkout Error",
           });
