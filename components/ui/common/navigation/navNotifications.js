@@ -4,6 +4,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { usePathname, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import api from "@/api/api";
+import LoginModal from "../loginModal";
 
 const NavNotifications = () => {
   const pathname = usePathname();
@@ -213,12 +214,12 @@ const NavNotifications = () => {
         )}
       </div>
 
-      {/* {showLoginModal && (
+      {showLoginModal && (
         <LoginModal
           onClose={() => setShowLoginModal(false)}
           redirectPath={currentPath}
         />
-      )} */}
+      )}
     </>
   );
 };
