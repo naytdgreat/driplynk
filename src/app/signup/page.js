@@ -83,9 +83,9 @@ const SignupPage = () => {
         <div className="forms-container">
           <div>
             <FormsHeader
-              iconUrl="/images/icons/security-lock.svg"
-              heading="Email Verification"
-              subheading="Enter the otp sent to your email"
+              iconUrl="/images/icons/user-add.svg"
+              heading="Create Account"
+              subheading="Enter your details to sign up"
             />
             <form className="signup-form" onSubmit={handleSubmit(onSubmit)}>
               <Input
