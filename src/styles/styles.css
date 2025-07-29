@@ -1724,6 +1724,11 @@
   background-color: rgba(242, 245, 248, 1);
   border-radius: 12px;
   color: rgba(113, 119, 132, 1);
+  cursor: pointer;
+}
+.side-filter > .filter-container > .body > .select-options > span.active {
+  background-color: rgba(0, 123, 255, 1);
+  color: white;
 }
 .side-filter > .filter-container > .buttons {
   padding: 10px 0px;

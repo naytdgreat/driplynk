@@ -85,38 +85,40 @@ const Carts = () => {
       </div>
       <div className="cart-list">
         {myCarts &&
-          myCarts.map((cart) => {
-            // Calculate total for this cart
-            const total = cart.items
-              ? cart.items.reduce(
-                  (sum, item) => sum + item.quantity * item.price,
-                  0
-                )
-              : 0;
+          (myCarts.length > 0
+            ? myCarts.map((cart) => {
+                // Calculate total for this cart
+                const total = cart.items
+                  ? cart.items.reduce(
+                      (sum, item) => sum + item.quantity * item.price,
+                      0
+                    )
+                  : 0;
 
-            return (
-              <div key={cart.id}>
-                <div className="top">
-                  <div>
-                    <h4>{cart.name}</h4>
-                    <h4>${total}</h4>
+                return (
+                  <div key={cart.id}>
+                    <div className="top">
+                      <div>
+                        <h4>{cart.name}</h4>
+                        <h4>${total}</h4>
+                      </div>
+                      <div>
+                        <span>Date</span>{" "}
+                        <span>{cart.created_at.substring(0, 10)}</span>
+                      </div>
+                    </div>
+                    <div className="btn-group">
+                      <button onClick={() => toggleRemovalDisplay(cart.id)}>
+                        Delete cart
+                      </button>
+                      <button onClick={() => router.push(`/carts/${cart.id}`)}>
+                        View cart
+                      </button>
+                    </div>
                   </div>
-                  <div>
-                    <span>Date</span>{" "}
-                    <span>{cart.created_at.substring(0, 10)}</span>
-                  </div>
-                </div>
-                <div className="btn-group">
-                  <button onClick={() => toggleRemovalDisplay(cart.id)}>
-                    Delete cart
-                  </button>
-                  <button onClick={() => router.push(`/carts/${cart.id}`)}>
-                    View cart
-                  </button>
-                </div>
-              </div>
-            );
-          })}
+                );
+              })
+            : "No cart added")}
       </div>
       <div className={`cart-remove ${showAlert ? "show" : ""}`}>
         <Backdrop />

@@ -211,7 +211,10 @@ export default function Wishlist() {
 
   // Calculate total items and price
   const totalItems = wishlist.length;
-  const totalPrice = wishlist.reduce((sum, item) => sum + (item.price || 0), 0);
+  const totalPrice = wishlist.reduce(
+    (sum, item) => sum + (item.price - item.price * (item.discount / 100) || 0),
+    0
+  );
 
   return (
     <div className="Wishlistpage">
