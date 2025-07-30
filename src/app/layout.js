@@ -1,12 +1,18 @@
 import { Inter } from "next/font/google";
 import "./globals.css";
 import ReduxProvider from "../../components/reduxProvider";
-import ThemeWrapper from "../../components/ui/themeWrapper"; // We'll create this next
-import Preloader from "../../components/ui/preloader";
+import ThemeWrapper from "../../components/ui/themeWrapper";
+import { Suspense } from "react"; // Add this import
+import dynamic from "next/dynamic"; // Add this import
 
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
+});
+
+// Use dynamic import with suspense for Preloader
+const Preloader = dynamic(() => import("../../components/ui/preloader"), {
+  suspense: true,
 });
 
 export const metadata = {
@@ -18,7 +24,9 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${inter.variable} font-sans`}>
-        <Preloader />
+        <Suspense fallback={null}>
+          <Preloader />
+        </Suspense>
         <ReduxProvider>
           <ThemeWrapper>{children}</ThemeWrapper>
         </ReduxProvider>
