@@ -263,6 +263,11 @@ export default function CartPage({ params }) {
     setSideFilter(!sideFilter);
   };
 
+  const updateAddress = () => {
+    setSideFilter(false);
+    fetchAddresses();
+  };
+
   const {
     register: register1,
     watch: watch1,
@@ -573,7 +578,7 @@ export default function CartPage({ params }) {
           </div>
         </div>
       </div>
-      {sideFilter && <AddAddress onClose={() => toggleSideFilter()} />}
+      {sideFilter && <AddAddress onClose={() => updateAddress()} />}
 
       <Toast toasts={toasts} removeToast={removeToast} />
     </div>

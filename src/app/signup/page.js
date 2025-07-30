@@ -8,7 +8,7 @@ import "../../../src/styles/styles.css";
 import "../../../src/styles/login.css";
 import FormsHeader from "../../../components/ui/forms/formsHeader";
 import PasswordStrength from "../../../components/ui/forms/passwordStrength";
-import { useEffect } from "react";
+import { useEffect, useState } from "react"; // Added useState import
 import { useRouter } from "next/navigation";
 import { Toast, useToast } from "@/hooks/toast";
 import { setTempData } from "@/redux/actions/uiActions";
@@ -18,6 +18,7 @@ const SignupPage = () => {
   const dispatch = useDispatch();
   const { toasts, addToast, removeToast } = useToast();
   const router = useRouter();
+  const [isLoading, setIsLoading] = useState(false); // Added loading state
 
   const {
     register,
@@ -25,13 +26,14 @@ const SignupPage = () => {
     handleSubmit,
     formState: { errors },
   } = useForm({
-    mode: "onChange", // Add this line
+    mode: "onChange",
   });
 
   const passwordValue = watch("password");
   useEffect(() => {}, [passwordValue]);
 
   const onSubmit = async (data) => {
+    setIsLoading(true); // Set loading to true when submission starts
     try {
       delete data.agree;
       delete data.confirmPassword;
@@ -61,6 +63,8 @@ const SignupPage = () => {
     } catch (error) {
       console.error("Error:", error);
       addToast(error, { type: "error" });
+    } finally {
+      setIsLoading(false); // Set loading to false when submission completes
     }
   };
 
@@ -159,8 +163,10 @@ const SignupPage = () => {
               />
               <SubmitButton
                 type="submit"
-                text="Create Account"
+                text={isLoading ? "Loading" : "Create Account"}
+                loading={isLoading} // Pass loading state to the button
                 disabled={
+                  isLoading || // Disable while loading
                   Object.keys(errors).length > 0 ||
                   !watch("name") ||
                   !watch("email") ||

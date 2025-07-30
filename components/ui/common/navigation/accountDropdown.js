@@ -59,9 +59,8 @@ const AccountDropdown = (props) => {
   }, [shouldRedirect, router]);
 
   return (
-    <div>
+    <div className={activeNav === "profile" ? "active" : ""}>
       <img
-        className={activeNav === "profile" ? "active" : ""}
         ref={buttonRef}
         onClick={toggleDisplay}
         src="/images/icons/user-nav.svg"

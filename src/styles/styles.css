@@ -316,16 +316,20 @@
 .navigation > .search-info > .info-area > div {
   position: relative;
   margin-top: 0px;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  padding: 6px;
+  display: inline-flex;
+}
+.navigation > .search-info > .info-area > div.active {
+  background-color: rgba(242, 245, 248, 1);
 }
 
 .navigation > .search-info > .info-area > div > img {
   cursor: pointer;
-  width: 36px;
-  height: 36px;
-  padding: 6px;
 }
 .navigation > .search-info > .info-area > div > img.active {
-  background-color: rgba(242, 245, 248, 1);
   border-radius: 50%;
 }
 
@@ -1005,6 +1009,12 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+.product > .illustration > .top-info > span {
+  background-color: white;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 14px;
 }
 .product > .illustration > .top-info > .like {
   display: inline-flex;

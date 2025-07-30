@@ -295,12 +295,18 @@ export default function Shop({ gender }) {
     }
   };
   //end
+  const tempHead = () => {
+    if (gender === "unisex") return "Shop";
+    if (gender === "female") return "Women";
+    if (gender === "male") return "Men";
+    if (gender === "kids") return "Kids";
+  };
 
   return (
     <div className="homepage">
       <Navigation />
       <div className="shop-header">
-        <h2>New Arrivals (1234)</h2>
+        <h2>{tempHead()}</h2>
         <div>
           <div className="toggle-filter">
             <span>Show filter</span>

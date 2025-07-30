@@ -73,3 +73,19 @@ html.dark h5,
 html.dark h6 {
   filter: invert(100%);
 } */
+
+/* globals.css */
+.preloader > .loader-container {
+  position: absolute;
+  height: 100%;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 4000;
+}
+.preloader > .loader-container > svg {
+  height: 64px;
+  width: 64px;
+  color: #020617;
+}

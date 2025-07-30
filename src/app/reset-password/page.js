@@ -111,7 +111,7 @@ const ResetPasswordPage = () => {
 
               <SubmitButton
                 type="submit"
-                text="Create Account"
+                text="Reset Password"
                 disabled={
                   Object.keys(errors).length > 0 ||
                   !watch("password") ||

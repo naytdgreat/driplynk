@@ -36,12 +36,13 @@ const OtpVerificationPage = () => {
   const searchParams = useSearchParams();
   const tempData = useSelector(selectTempData);
   const [userId, setUserId] = useState(tempData ? tempData.user_id : null);
-  console.log(userId);
   const email = searchParams.has("email") ? searchParams.get("email") : null;
+  const [isLoading, setIsLoading] = useState(false); // Added loading state
+  const [isResending, setIsResending] = useState(false); // Added for resend loading state
 
   useEffect(() => {
     if (!email || !userId) {
-      router.push("/login"); // if email is not set and userId is not null, return back to login page
+      router.push("/login");
     }
   }, [email, userId, router]);
 
@@ -55,13 +56,12 @@ const OtpVerificationPage = () => {
     handleSubmit,
     formState: { errors },
   } = useForm({
-    mode: "onChange", // Add this line
+    mode: "onChange",
   });
 
   const [isOtpComplete, setIsOtpComplete] = useState(false);
 
   useEffect(() => {
-    // Periodically check if OTP is complete
     const interval = setInterval(() => {
       if (otpRef.current) {
         const complete = otpRef.current.isComplete();
@@ -78,13 +78,13 @@ const OtpVerificationPage = () => {
   useEffect(() => {}, [passwordValue]);
 
   const onSubmit = async (data) => {
+    setIsLoading(true);
     const otpValue = otpRef.current.getOtpValue();
 
-    // Prepare submission data
     const submissionData = {
       email: email,
       user_id: userId,
-      token: otpValue, // Use the actual OTP value instead of the ref
+      token: otpValue,
       type: "password_reset",
     };
 
@@ -102,7 +102,7 @@ const OtpVerificationPage = () => {
       const result = await response.json();
       if (result.statusCode === 200) {
         addToast(result.message, { type: "success" });
-        setTimeout(function () {
+        setTimeout(() => {
           router.push("/reset-password");
         }, 2000);
       } else {
@@ -110,14 +110,16 @@ const OtpVerificationPage = () => {
       }
     } catch (error) {
       console.error("Error:", error);
+      addToast("An error occurred during verification", { type: "error" });
+    } finally {
+      setIsLoading(false);
     }
   };
 
   // Countdown timer state
-  const [secondsLeft, setSecondsLeft] = useState(180); // 3 minutes = 180 seconds
+  const [secondsLeft, setSecondsLeft] = useState(180);
   const [countOver, setCountOver] = useState(false);
 
-  // Countdown effect
   useEffect(() => {
     if (secondsLeft <= 0) {
       setCountOver(true);
@@ -130,19 +132,24 @@ const OtpVerificationPage = () => {
     return () => clearInterval(timer);
   }, [secondsLeft]);
 
-  // Format seconds to MM:SS
   const formatTime = (secs) => {
     const m = String(Math.floor(secs / 60)).padStart(2, "0");
     const s = String(secs % 60).padStart(2, "0");
     return `${m}:${s}`;
   };
 
-  // Handle resend OTP
   const handleSendOtp = async () => {
     if (!email || !userId) return;
-    await sendOtp({ email, user_id: userId, type: "email_verification" });
-    setSecondsLeft(180); // Reset timer
-    addToast("OTP sent again!", { type: "success" });
+    setIsResending(true);
+    try {
+      await sendOtp({ email, user_id: userId, type: "password_reset" });
+      setSecondsLeft(180);
+      addToast("OTP sent again!", { type: "success" });
+    } catch (error) {
+      addToast("Failed to resend OTP", { type: "error" });
+    } finally {
+      setIsResending(false);
+    }
   };
 
   return (
@@ -164,7 +171,7 @@ const OtpVerificationPage = () => {
         <div className="forms-container">
           <div>
             <FormsHeader
-              iconUrl="/images/icons/mail-check.svg"
+              iconUrl="/images/icons/door-lock.svg"
               heading="OTP Verification"
               subheading="We have sent the code to"
               strong={email}
@@ -173,9 +180,14 @@ const OtpVerificationPage = () => {
               <OTPVerification ref={otpRef} />
               <div className="resend-code">
                 {countOver ? (
-                  <span className="link" onClick={handleSendOtp}>
-                    Resend Code
-                  </span>
+                  <button
+                    type="button"
+                    className="link"
+                    onClick={handleSendOtp}
+                    disabled={isResending}
+                  >
+                    {isResending ? "Sending..." : "Resend Code"}
+                  </button>
                 ) : (
                   <>
                     Send code again in <span>{formatTime(secondsLeft)}</span>
@@ -185,8 +197,9 @@ const OtpVerificationPage = () => {
               <input type="hidden" {...register("otp")} />
               <SubmitButton
                 type="submit"
-                text="Verify"
-                disabled={!isOtpComplete}
+                text={isLoading ? "loading" : "Verify"}
+                loading={isLoading}
+                disabled={!isOtpComplete || isLoading}
               />
             </form>
           </div>
