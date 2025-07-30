@@ -209,21 +209,19 @@ const Navigation = () => {
             </form>
           </div>
           <div className="info-area">
-            <div onClick={() => switchNav("wishlist")}>
-              <img
-                className={activeNav === "wishlist" ? "active" : ""}
-                src="/images/icons/heart-line.svg"
-                alt=""
-              />
+            <div
+              className={activeNav === "wishlist" ? "active" : ""}
+              onClick={() => switchNav("wishlist")}
+            >
+              <img src="/images/icons/heart-line.svg" alt="" />
             </div>
             {isAuthenticated && <NavNotifications />}
 
-            <div onClick={() => switchNav("carts")}>
-              <img
-                className={activeNav === "carts" ? "active" : ""}
-                src="/images/icons/shopping-cart.svg"
-                alt=""
-              />
+            <div
+              className={activeNav === "carts" ? "active" : ""}
+              onClick={() => switchNav("carts")}
+            >
+              <img src="/images/icons/shopping-cart.svg" alt="" />
               {/* <sup>4</sup> */}
             </div>
 

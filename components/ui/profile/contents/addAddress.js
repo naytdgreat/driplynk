@@ -15,7 +15,7 @@ const AddAddress = ({ onClose }) => {
     getValues,
     formState: { errors },
   } = useForm({
-    mode: "onChange", // Add this line
+    mode: "onChange",
   });
   const { countries, countriesLoading, countriesError } = useCountries();
   const [loading, setLoading] = useState(false);
@@ -39,34 +39,47 @@ const AddAddress = ({ onClose }) => {
 
   const addAddress = async (data) => {
     try {
+      setLoading(true);
       const response = await api.put("/user/address", data);
       return response;
     } catch (error) {
-      return;
+      setError(error);
+      throw error;
+    } finally {
+      setLoading(false);
     }
   };
 
-  const handleSubmit = () => {
-    const addressData = {
-      address_name: getValues("address_name"),
-      country: getValues("country"),
-      state: getValues("state"), // Use the actual OTP value instead of the ref
-      street: getValues("street"),
-      zip_code: getValues("zip_code"),
-      default: getValues("default"),
-    };
-    const response = addAddress(addressData);
-    console.log(response);
+  const handleSubmit = async () => {
+    try {
+      const addressData = {
+        address_name: getValues("address_name"),
+        country: getValues("country"),
+        state: getValues("state"),
+        street: getValues("street"),
+        zip_code: getValues("zip_code"),
+        default: getValues("default") || false,
+      };
 
-    // if (response.data.statusCode === 200) {
-    //   setLoading(false);
-    //   addToast("Address Added", { type: "success" });
-    // } else {
-    //   addToast("Unable to add address", {
-    //     type: "error",
-    //     heading: "Failed",
-    //   });
-    // }
+      const response = await addAddress(addressData);
+
+      if (response.data.statusCode === 200) {
+        addToast("New address added successfully", { type: "success" });
+        setTimeout(() => {
+          toggleSideFilter();
+        }, 1000);
+      } else {
+        addToast("Unable to add address", {
+          type: "error",
+          heading: "Failed",
+        });
+      }
+    } catch (error) {
+      addToast(error.message || "Failed to add address", {
+        type: "error",
+        heading: "Error",
+      });
+    }
   };
 
   return (
@@ -107,14 +120,18 @@ const AddAddress = ({ onClose }) => {
                   >
                     <option value="">Select Country</option>
                     {countries.map((country) => (
-                      <option key={country.countryCode}>{country.name}</option>
+                      <option key={country.countryCode} value={country.name}>
+                        {country.name}
+                      </option>
                     ))}
                   </select>
                 </div>
-                {countries.error && (
+                {errors.country && (
                   <div className="errors">
                     <img src="/images/icons/information-fill.svg" />
-                    <span className="error-message">{errors.country}</span>
+                    <span className="error-message">
+                      {errors.country.message}
+                    </span>
                   </div>
                 )}
               </div>
@@ -160,9 +177,11 @@ const AddAddress = ({ onClose }) => {
               </div>
             </form>
           </div>
-          <div className="buttons" onClick={() => handleSubmit()}>
+          <div className="buttons">
             <button
+              onClick={handleSubmit}
               disabled={
+                loading ||
                 Object.keys(errors).length > 0 ||
                 !watch("address_name") ||
                 !watch("country") ||
@@ -170,7 +189,7 @@ const AddAddress = ({ onClose }) => {
                 !watch("street")
               }
             >
-              Save
+              {loading ? "Loading..." : "Save"}
             </button>
           </div>
         </div>

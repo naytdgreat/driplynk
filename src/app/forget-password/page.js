@@ -5,11 +5,12 @@ import SubmitButton from "../../../components/ui/forms/submitButton";
 import "../../../src/styles/styles.css";
 import "../../../src/styles/login.css";
 import FormsHeader from "../../../components/ui/forms/formsHeader";
-import { useEffect } from "react";
+import { useEffect, useState } from "react"; // Added useState
 import { useRouter } from "next/navigation";
 import { Toast, useToast } from "@/hooks/toast";
 import { useDispatch, useSelector } from "react-redux";
 import { setTempData } from "@/redux/actions/uiActions";
+import axios from "axios"; // Added axios import
 
 async function sendOtp(data) {
   try {
@@ -33,19 +34,22 @@ const ForgetPasswordPage = () => {
   const dispatch = useDispatch();
   const router = useRouter();
   const { toasts, addToast, removeToast } = useToast();
+  const [isLoading, setIsLoading] = useState(false); // Added loading state
+
   const {
     register,
     watch,
     handleSubmit,
     formState: { errors },
   } = useForm({
-    mode: "onChange", // Add this line
+    mode: "onChange",
   });
 
   const passwordValue = watch("password");
   useEffect(() => {}, [passwordValue]);
 
   const onSubmit = async (data) => {
+    setIsLoading(true); // Set loading when submission starts
     data.type = "password_reset";
     try {
       const response = await fetch(
@@ -70,6 +74,9 @@ const ForgetPasswordPage = () => {
       }
     } catch (error) {
       console.error("Error:", error);
+      addToast("An error occurred while sending the code", { type: "error" });
+    } finally {
+      setIsLoading(false); // Reset loading when done
     }
   };
 
@@ -94,8 +101,7 @@ const ForgetPasswordPage = () => {
             <FormsHeader
               iconUrl="/images/icons/door-lock.svg"
               heading="Forget Password"
-              subheading="Enter the email address with your account and we’ll send an email confirmation to reset your
-password"
+              subheading="Enter the email address with your account and we'll send an email confirmation to reset your password"
             />
             <form className="signup-form" onSubmit={handleSubmit(onSubmit)}>
               <Input
@@ -119,8 +125,13 @@ password"
 
               <SubmitButton
                 type="submit"
-                text="Send Code"
-                disabled={Object.keys(errors).length > 0 || !watch("email")}
+                text={isLoading ? "loading" : "Send Code"}
+                loading={isLoading} // Pass loading state
+                disabled={
+                  isLoading || // Disable while loading
+                  Object.keys(errors).length > 0 ||
+                  !watch("email")
+                }
               />
             </form>
           </div>

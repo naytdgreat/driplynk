@@ -39,6 +39,7 @@ const OtpVerificationPage = () => {
   console.log(userId);
   const email = searchParams.has("email") ? searchParams.get("email") : null;
   console.log(email);
+  const [isLoading, setIsLoading] = useState(false); // Added loading state
 
   useEffect(() => {
     if (!email || !userId) {
@@ -56,7 +57,7 @@ const OtpVerificationPage = () => {
     handleSubmit,
     formState: { errors },
   } = useForm({
-    mode: "onChange", // Add this line
+    mode: "onChange",
   });
 
   const [isOtpComplete, setIsOtpComplete] = useState(false);
@@ -79,6 +80,7 @@ const OtpVerificationPage = () => {
   useEffect(() => {}, [passwordValue]);
 
   const onSubmit = async (data) => {
+    setIsLoading(true); // Set loading to true when submission starts
     const otpValue = otpRef.current.getOtpValue();
 
     // Prepare submission data
@@ -105,12 +107,15 @@ const OtpVerificationPage = () => {
         addToast(result.message, { type: "success" });
         setTimeout(function () {
           router.push("/login");
-        }, 2000);
+        }, 1500);
       } else {
         addToast(result.message, { type: "error" });
       }
     } catch (error) {
       console.error("Error:", error);
+      addToast("An error occurred during verification", { type: "error" });
+    } finally {
+      setIsLoading(false); // Set loading to false when submission completes
     }
   };
 
@@ -141,9 +146,16 @@ const OtpVerificationPage = () => {
   // Handle resend OTP
   const handleSendOtp = async () => {
     if (!email || !userId) return;
-    await sendOtp({ email, user_id: userId, type: "email_verification" });
-    setSecondsLeft(180); // Reset timer
-    addToast("OTP sent again!", { type: "success" });
+    setIsLoading(true); // Optional: Set loading for resend if you want
+    try {
+      await sendOtp({ email, user_id: userId, type: "email_verification" });
+      setSecondsLeft(180); // Reset timer
+      addToast("OTP sent again!", { type: "success" });
+    } catch (error) {
+      addToast("Failed to resend OTP", { type: "error" });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -186,8 +198,9 @@ const OtpVerificationPage = () => {
               <input type="hidden" {...register("otp")} />
               <SubmitButton
                 type="submit"
-                text="Verify"
-                disabled={!isOtpComplete}
+                text={isLoading ? "loading" : "Verify"}
+                loading={isLoading} // Pass loading state to the button
+                disabled={!isOtpComplete || isLoading} // Disable while loading or OTP incomplete
               />
             </form>
           </div>

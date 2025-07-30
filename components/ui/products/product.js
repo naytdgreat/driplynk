@@ -215,13 +215,35 @@ const Product = ({ onWishlist, product, onWishlistChange }) => {
     createCart();
   };
 
+  const availability_options = [
+    { key: "just_in", name: "Just In", color: "rgba(34, 129, 58, 1)" },
+    { key: "restocked", name: "Restocked", color: "rgba(34, 129, 58, 1)" },
+    {
+      key: "limited_stock",
+      name: "Limited Stock",
+      color: "rgba(179, 38, 30, 1)",
+    },
+    {
+      key: "out_of_stock",
+      name: "Out of Stock",
+      color: "rgba(179, 38, 30, 1)",
+    },
+  ];
+
+  const availability = availability_options.find(
+    (item) => item.key === product.availability
+  );
+  console;
+
   return (
     <>
       <div className="product">
         <div className="illustration">
           <img src={getMainImage()} alt="product-image" />
           <div className="top-info">
-            <span className="type">Just in</span>
+            <span style={{ color: availability.color }} className="type">
+              {availability.name}
+            </span>
             <span onClick={handleAddToWishlist} className="like">
               <img
                 src={
