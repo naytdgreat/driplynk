@@ -1,16 +1,43 @@
 import { useForm } from "react-hook-form";
 import Input from "../../forms/input";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Backdrop from "../../common/backdrop";
+import { Toast, useToast } from "@/hooks/toast";
+import api from "@/api/api";
 
 const ProfileEdit = () => {
+  const { toasts, addToast, removeToast } = useToast();
+  const [userAvatar, setUserAvatar] = useState(null);
+  const [userInfo, setUserInfo] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  const fetchUserInfo = async (more = false) => {
+    try {
+      const response = await api.get("/user/profile");
+      const retrievedInfo = response?.data?.data || [];
+      setUserInfo(retrievedInfo.basic_profile);
+      setUserAvatar(retrievedInfo.avater);
+    } catch (error) {
+      console.error("Failed to fetch protected data:", error);
+      return error;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchUserInfo();
+  }, []);
+
   const {
-    register: register1,
-    watch: watch1,
-    handleSubmit: handleSubmit1,
-    formState: { errors: errors1 },
+    register,
+    watch,
+    handleSubmit,
+    getValues,
+    formState: { errors },
   } = useForm({
-    mode: "onChange", // Add this line
+    mode: "onChange",
+    defaultValues: userInfo || {}, // Set default values when userInfo is available
   });
 
   const [showAlert, setShowAlert] = useState();
@@ -21,44 +48,121 @@ const ProfileEdit = () => {
     console.log("User Account Deleted");
   };
 
-  const editProfile = (data) => {
-    console.log(data);
+  const updateProfile = async (formData) => {
+    try {
+      const response = await api.post(`/user/profile`, formData, {
+        headers: {
+          "Content-Type": "multipart/form-data", // Important for file uploads
+        },
+      });
+      return response.data;
+    } catch (error) {
+      throw error; // Throw error to be caught in onSubmit
+    }
   };
+
+  const updateUserAvatar = async (formData) => {
+    try {
+      const response = await api.post(`/user/avatar`, formData, {
+        headers: {
+          "Content-Type": "multipart/form-data", // Important for file uploads
+        },
+      });
+      return response.data;
+    } catch (error) {
+      throw error; // Throw error to be caught in onSubmit
+    }
+  };
+
+  const handleUserAvatar = async (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    try {
+      const formData = new FormData();
+      formData.append("avatar", file);
+
+      await updateUserAvatar(formData);
+      fetchUserInfo(); // Refresh user data to show new avatar
+
+      addToast("Avatar updated successfully", {
+        type: "success",
+        heading: "Success",
+      });
+    } catch (error) {
+      console.error("Error updating avatar:", error);
+      addToast("Failed to update avatar", {
+        type: "error",
+        heading: "Error",
+      });
+    }
+  };
+
+  const editProfile = async (data) => {
+    try {
+      const response = await updateProfile(data);
+      fetchUserInfo();
+      // Show success message
+      addToast("Profile updated successfully", {
+        type: "success",
+        heading: "Success",
+      });
+    } catch (error) {
+      console.error("Error:", error);
+      addToast("Failed to update profile", {
+        type: "error",
+        heading: "Error",
+      });
+    }
+  };
+
+  if (loading) {
+    return <div>Loading...</div>;
+  }
+
+  if (!userInfo) {
+    return <div>Failed to load user data</div>;
+  }
 
   return (
     <div className="profile-edit">
       <h4 className="tab-header">Edit Profile</h4>
 
-      <form onSubmit={handleSubmit1(editProfile)}>
+      <form onSubmit={handleSubmit(editProfile)}>
         <div className="profile-card">
           <div className="thumbnail">
-            <img src="/images/illustrations/avatar.png" alt="avatar" />
+            <img
+              src={userAvatar ? userAvatar : "/images/illustrations/avatar.png"}
+              alt="avatar"
+            />
             <div className="change-avatar">
-              <label htmlFor="profile-avatar">
+              <label htmlFor="avatar">
                 <img src="/images/icons/camera-circle.png" alt="camera" />
               </label>
               <input
                 type="file"
                 name="avatar"
-                id="profile-avatar"
-                {...register1("avatar")}
+                id="avatar"
+                onChange={handleUserAvatar} // Changed from onInput to onChange
+                accept="image/*" // Add this to restrict to image files
               />
             </div>
           </div>
           <div className="details">
-            <h1>Kevin Andrews</h1>
-            <span>kevinandrews@gmail.com</span>
+            <h1>{userInfo.name}</h1>
+            <span>{userInfo.email}</span>
           </div>
         </div>
         <Input
           type="text"
           name="name"
+          defaultValue={userInfo.name}
           label="Full name"
           placeholder="enter full name"
           inputThumbnail="/images/icons/user.svg"
-          errors={errors1.name}
+          errors={errors.name}
           width="full"
-          {...register1("name", {
+          {...register("name", {
             required: "Full name is required",
           })}
         />
@@ -67,12 +171,13 @@ const ProfileEdit = () => {
           id="email"
           name="email"
           label="Email"
+          defaultValue={userInfo.email}
           placeholder="enter email address"
           inputThumbnail="/images/icons/mail.svg"
           hasShow={false}
-          errors={errors1.email}
+          errors={errors.email}
           width="full"
-          {...register1("email", {
+          {...register("email", {
             required: "Email is required",
             pattern: {
               value: /^\S+@\S+$/i,
@@ -117,6 +222,7 @@ const ProfileEdit = () => {
           </div>
         </div>
       </div>
+      <Toast toasts={toasts} removeToast={removeToast} />
     </div>
   );
 };

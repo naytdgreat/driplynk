@@ -265,6 +265,7 @@ export default function Shop({ gender }) {
       }
     }
   };
+
   const [wishlist, setWishlist] = useState([]);
 
   //start

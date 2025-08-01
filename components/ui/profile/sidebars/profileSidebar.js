@@ -1,50 +1,48 @@
 import { setActiveProfileContent } from "@/redux/actions/uiActions";
+import { useRouter } from "next/navigation";
 import { useDispatch } from "react-redux";
 
 const ProfileSidebar = () => {
+  const router = useRouter();
   const dispatch = useDispatch();
-  const handleContentChange = (content) => {
-    dispatch(setActiveProfileContent(content));
-  };
   return (
     <aside>
-      <div onClick={() => handleContentChange("profile-edit")}>
+      <div onClick={() => router.push("/profile/edit-profile")}>
         <div>
           <img src="/images/icons/profile-edit.svg" />
           <span>Edit Profile</span>
         </div>
         <img src="/images/icons/arrow-right.svg" />
       </div>
-      <div onClick={() => handleContentChange("addresses")}>
+      <div onClick={() => router.push("/profile/saved-address")}>
         <div>
           <img src="/images/icons/location.svg" />
           <span>Saved Address</span>
         </div>
         <img src="/images/icons/arrow-right.svg" />
       </div>
-
-      <div onClick={() => handleContentChange("3d-avatar")}>
+      <div onClick={() => router.push("/profile/3d-avatar")}>
         <div>
           <img src="/images/icons/3d-avatar.svg" />
           <span>3D-Avatar</span>
         </div>
         <img src="/images/icons/arrow-right.svg" />
       </div>
-      <div onClick={() => handleContentChange("favourite-brands")}>
+      <div onClick={() => router.push("/profile/favorite-brands")}>
         <div>
           <img src="/images/icons/shopping-bag-favorite.svg" />
           <span>Favourite Brands</span>
         </div>
         <img src="/images/icons/arrow-right.svg" />
       </div>
-      <div onClick={() => handleContentChange("order-history")}>
+      <div onClick={() => router.push("/profile/order-history")}>
         <div>
           <img src="/images/icons/location.svg" />
           <span>Order History</span>
         </div>
         <img src="/images/icons/arrow-right.svg" />
       </div>
-      <div onClick={() => handleContentChange("ratings-and-reviews")}>
+      <div onClick={() => router.push("/profile/ratings-and-reviews")}>
         <div>
           <img src="/images/icons/star-line.svg" />
           <span>Ratings and Reviews</span>

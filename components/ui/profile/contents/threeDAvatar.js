@@ -6,6 +6,7 @@ import SubmitButton from "../../forms/submitButton";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Toast, useToast } from "@/hooks/toast";
+import api from "@/api/api";
 
 const ThreeDAvatar = () => {
   const { toasts, addToast, removeToast } = useToast();
@@ -54,32 +55,48 @@ const ThreeDAvatar = () => {
     mode: "onChange", // Add this line
   });
 
-  const onSubmit = async (data) => {
+  const onSubmit = async (formData) => {
+    // Renamed parameter to avoid shadowing
     try {
-      const formData = new FormData();
+      const formDataToSend = new FormData(); // Create FormData object
+
+      // Append the file if it exists
       if (selectedFile) {
-        formData.append("file", selectedFile);
+        formDataToSend.append("body_data[vto_image]", selectedFile);
       }
-      formData.append("shoe_size", shoeSize);
-      formData.append("clotheSize", clotheSize);
-      formData.append("gender", gender);
-      console.log(formData);
-      //data.timezone = "UTC";
+      //Append other data as JSON string
+      formDataToSend.append("body_data[gender]", gender);
+      formDataToSend.append("body_data[shoe_size]", shoeSize);
+      formDataToSend.append("body_data[shirt_size]", clotheSize);
 
-      const response = await fetch(
-        "https://driplynkapi.coderigi.co/v1/auth/register",
-        {
-          method: "POST",
-          body: formData,
-        }
-      );
+      const response = await updateData(formDataToSend); // Properly await the response
+      console.log(response);
 
-      if (!response.ok) throw new Error("Submission failed");
-
-      const result = await response.json();
-      console.log("Success:", result);
+      // Show success message
+      addToast("Profile updated successfully", {
+        type: "success",
+        heading: "Success",
+      });
     } catch (error) {
       console.error("Error:", error);
+      addToast("Failed to update profile", {
+        type: "error",
+        heading: "Error",
+      });
+    }
+  };
+
+  // Also update your updateData function to handle FormData:
+  const updateData = async (formData) => {
+    try {
+      const response = await api.post(`/user/profile`, formData, {
+        headers: {
+          "Content-Type": "multipart/form-data", // Important for file uploads
+        },
+      });
+      return response.data;
+    } catch (error) {
+      throw error; // Throw error to be caught in onSubmit
     }
   };
 

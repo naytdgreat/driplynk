@@ -2458,6 +2458,8 @@ hr {
 .profile-card > .thumbnail > img {
   width: 80px;
   height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
 }
 .profile-card > .thumbnail > div {
   position: absolute;
