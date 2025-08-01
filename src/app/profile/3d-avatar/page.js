@@ -1,0 +1,95 @@
+"use client";
+
+import Navigation from "../../../../components/ui/common/navigation/navigation";
+import "../../../../src/styles/styles.css";
+import { useState, useEffect, act } from "react";
+import ProfileSidebar from "../../../../components/ui/profile/sidebars/profileSidebar";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  setActiveProfileTab,
+  setActiveProfileContent,
+  setActiveNav,
+} from "@/redux/actions/uiActions";
+import {
+  selectActiveProfileTab,
+  selectActiveProfileContent,
+} from "@/redux/selectors/uiSelectors";
+import SettingsSidebar from "../../../../components/ui/profile/sidebars/settingsSidebar";
+import InformationSidebar from "../../../../components/ui/profile/sidebars/informationSidebar";
+import ThreeDAvatar from "../../../../components/ui/profile/contents/threeDAvatar";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/hooks/useAuth";
+
+const EditProfile = () => {
+  const router = useRouter();
+  const { isAuthenticated, user } = useAuth();
+  useEffect(() => {
+    if (!isAuthenticated) {
+      router.push("/login"); //if not logged in redirect to login page
+    }
+  }, [isAuthenticated, router]);
+
+  const dispatch = useDispatch();
+  const activeProfileTab = useSelector(selectActiveProfileTab);
+  const activeProfileContent = useSelector(selectActiveProfileContent);
+  const switchTab = (selected) => {
+    dispatch(setActiveProfileTab(selected));
+  };
+
+  // Rest of your code...
+
+  return (
+    <div>
+      <Navigation />
+      <div className="bread-crumbs">
+        <div>
+          <div>
+            <span>Shop</span>
+            <img src="/images/icons/arrow-right.svg" />
+          </div>
+          <div>
+            <span>Profile</span>
+            <img src="/images/icons/arrow-right.svg" />
+          </div>
+          <div>
+            <span>Edit Profile</span>
+          </div>
+        </div>
+      </div>
+      <div className="profile-tabs">
+        <div className="container">
+          <div
+            onClick={() => switchTab("profile")}
+            className={activeProfileTab === "profile" ? "active" : ""}
+          >
+            Profile
+          </div>
+          <div
+            onClick={() => switchTab("settings")}
+            className={activeProfileTab === "settings" ? "active" : ""}
+          >
+            Settings
+          </div>
+          <div
+            onClick={() => switchTab("information")}
+            className={activeProfileTab === "information" ? "active" : ""}
+          >
+            Information
+          </div>
+        </div>
+      </div>
+      <div className="pro-content">
+        <div className="sidebar-stage">
+          {activeProfileTab === "profile" && <ProfileSidebar />}
+          {activeProfileTab === "settings" && <SettingsSidebar />}
+          {activeProfileTab === "information" && <InformationSidebar />}
+        </div>
+        <div className="content-stage">
+          <ThreeDAvatar />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default EditProfile;

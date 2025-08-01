@@ -1,51 +1,82 @@
+import api from "@/api/api";
 import {
   setActiveOrder,
   setActiveOrderHistoryPage,
 } from "@/redux/actions/uiActions";
+import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 const OrderHistory = () => {
-  const orders = [
-    {
-      id: 9877655,
-      cartName: "Nike Products",
-      status: "Pending Order",
-      pieces: 2,
-      time: "12:45 PM",
-      date: "10-07-2025",
-    },
-    {
-      id: 9877656,
-      cartName: "Adidas Products",
-      status: "Completed",
-      pieces: 1,
-      time: "10:30 AM",
-      date: "10-07-2025",
-    },
-    {
-      id: 9877657,
-      cartName: "Puma Products",
-      status: "Cancelled",
-      pieces: 3,
-      time: "2:15 PM",
-      date: "09-07-2025",
-    },
-    {
-      id: 9877658,
-      cartName: "Reebok Products",
-      status: "Pending Order",
-      pieces: 4,
-      time: "1:00 PM",
-      date: "09-07-2025",
-    },
-    {
-      id: 9877659,
-      cartName: "Under Armour Products",
-      status: "Completed",
-      pieces: 5,
-      time: "3:45 PM",
-      date: "07-07-2025",
-    },
-  ];
+  const [orders, setOrders] = useState([]);
+  const [pagination, setPagination] = useState({});
+  const [loading, setLoading] = useState(false);
+
+  // const orders = [
+  //   {
+  //     id: 9877655,
+  //     cartName: "Nike Products",
+  //     order_status: "Pending Order",
+  //     pieces: 2,
+  //     time: "12:45 PM",
+  //     date: "10-07-2025",
+  //   },
+  //   {
+  //     id: 9877656,
+  //     cartName: "Adidas Products",
+  //     order_status: "Completed",
+  //     pieces: 1,
+  //     time: "10:30 AM",
+  //     date: "10-07-2025",
+  //   },
+  //   {
+  //     id: 9877657,
+  //     cartName: "Puma Products",
+  //     order_status: "Cancelled",
+  //     pieces: 3,
+  //     time: "2:15 PM",
+  //     date: "09-07-2025",
+  //   },
+  //   {
+  //     id: 9877658,
+  //     cartName: "Reebok Products",
+  //     order_status: "Pending Order",
+  //     pieces: 4,
+  //     time: "1:00 PM",
+  //     date: "09-07-2025",
+  //   },
+  //   {
+  //     id: 9877659,
+  //     cartName: "Under Armour Products",
+  //     order_status: "Completed",
+  //     pieces: 5,
+  //     time: "3:45 PM",
+  //     date: "07-07-2025",
+  //   },
+  // ];
+
+  const fetchOrders = async (more = false) => {
+    try {
+      setLoading(true);
+      const response = await api.get("/user/orders");
+      const retrievedData = response?.data?.data || [];
+      setOrders(retrievedData.orders);
+      const paginationData = {
+        total: retrievedData.total,
+        limit: retrievedData.limit,
+        offset: retrievedData.offset,
+        total_pages: retrievedData.total_pages,
+      };
+      setPagination(paginationData);
+    } catch (error) {
+      console.error("Failed to fetch protected data:", error);
+      return error;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchOrders();
+  }, []);
 
   // Helper functions to group orders by date
   const groupOrders = (orders) => {
@@ -123,54 +154,65 @@ const OrderHistory = () => {
     <>
       <h4 className="tab-header">Order History</h4>
       <hr />
-      {groupOrderKeys.map((group) =>
-        groupedOrders[group] && groupedOrders[group].length > 0 ? (
-          <div key={group}>
-            <h4 className="tab-header">{group}</h4>
-            <div className="history">
-              {groupedOrders[group].map((order) => (
-                <div key={order.id}>
-                  <span>
-                    <img src="/images/icons/file-content.svg" alt="icon" />
-                  </span>
-                  <div>
-                    <span className="status">
-                      <img
-                        src="/images/icons/ellipse-dark-gray.svg"
-                        alt="icon"
-                      />
-                      {order.status}
-                    </span>
-                    <header>
-                      <h4 onClick={() => handleCartNameClick(order.id)}>
-                        {order.cartName}
-                      </h4>
-                      <img src="/images/icons/ellipse-gray.svg" alt="arrow" />
-                      <span>Order {order.id}</span>
-                    </header>
-                    <div className="details">
+      {loading
+        ? "Loading..."
+        : groupOrderKeys.map((group) =>
+            groupedOrders[group] && groupedOrders[group].length > 0 ? (
+              <div key={group}>
+                <h4 className="tab-header">{group}</h4>
+                <div className="history">
+                  {groupedOrders[group].map((order) => (
+                    <div key={order.id}>
+                      <span>
+                        <img src="/images/icons/file-content.svg" alt="icon" />
+                      </span>
                       <div>
-                        <img src="/images/icons/hanger.svg" alt="icon" />
-                        <span>{order.pieces} Pieces</span>
-                      </div>
-                      <img src="/images/icons/ellipse-gray.svg" alt="divider" />
-                      <div>
-                        <img src="/images/icons/clock.svg" alt="icon" />
-                        <span>{order.time}</span>
-                      </div>
-                      <img src="/images/icons/ellipse-gray.svg" alt="divider" />
-                      <div>
-                        <img src="/images/icons/calendar.svg" alt="icon" />
-                        <span>{order.date}</span>
+                        <span className="status">
+                          <img
+                            src="/images/icons/ellipse-dark-gray.svg"
+                            alt="icon"
+                          />
+                          {order.order_status}
+                        </span>
+                        <header>
+                          <h4 onClick={() => handleCartNameClick(order.id)}>
+                            Order Details
+                          </h4>
+                          <img
+                            src="/images/icons/ellipse-gray.svg"
+                            alt="arrow"
+                          />
+                          <span>Order {order.id}</span>
+                        </header>
+                        <div className="details">
+                          <div>
+                            <img src="/images/icons/hanger.svg" alt="icon" />
+                            <span>{order.total_items} Pieces</span>
+                          </div>
+                          <img
+                            src="/images/icons/ellipse-gray.svg"
+                            alt="divider"
+                          />
+                          <div>
+                            <img src="/images/icons/clock.svg" alt="icon" />
+                            <span>{order.time}</span>
+                          </div>
+                          <img
+                            src="/images/icons/ellipse-gray.svg"
+                            alt="divider"
+                          />
+                          <div>
+                            <img src="/images/icons/calendar.svg" alt="icon" />
+                            <span>{order.date}</span>
+                          </div>
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          </div>
-        ) : null
-      )}
+              </div>
+            ) : null
+          )}
     </>
   );
 };
