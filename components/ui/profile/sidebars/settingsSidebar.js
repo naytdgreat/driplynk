@@ -1,24 +1,27 @@
 import { setActiveTheme } from "@/redux/actions/uiActions";
 import { selectActiveTheme } from "@/redux/selectors/uiSelectors";
+import { useRouter } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
 
 const SettingsSidebar = () => {
+  const router = useRouter();
   const dispatch = useDispatch();
   const activeTheme = useSelector(selectActiveTheme);
   const toggleTheme = () => {
     dispatch(setActiveTheme(activeTheme === "dark" ? "light" : "dark"));
     console.log(activeTheme);
   };
+
   return (
     <aside>
-      <div>
+      <div onClick={() => router.push("/settings/notifications")}>
         <div>
           <img src="/images/icons/notification-square.svg" />
           <span>Notifications</span>
         </div>
         <img src="/images/icons/arrow-right.svg" />
       </div>
-      <div>
+      <div onClick={() => router.push("/settings/security")}>
         <div>
           <img src="/images/icons/security-lock.svg" />
           <span>Security</span>
@@ -26,7 +29,7 @@ const SettingsSidebar = () => {
         <img src="/images/icons/arrow-right.svg" />
       </div>
 
-      <div>
+      <div onClick={() => router.push("/settings/language")}>
         <div>
           <img src="/images/icons/language-square.svg" />
           <span>Language</span>

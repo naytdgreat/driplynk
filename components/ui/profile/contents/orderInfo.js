@@ -1,22 +1,15 @@
 import api from "@/api/api";
-import { setActiveOrderHistoryPage } from "@/redux/actions/uiActions";
-import {
-  selectActiveOrderHistoryPage,
-  selectActiveOrder,
-} from "@/redux/selectors/uiSelectors";
+import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
 
-const OrderInfo = () => {
-  const dispatch = useDispatch();
-  const activeOrder = useSelector(selectActiveOrder);
+const OrderInfo = ({ orderId }) => {
   const [orderInfo, setOrderInfo] = useState({}); // Initialize as empty object
   const [loading, setLoading] = useState(false);
 
   const fetchOrderInfo = async (more = false) => {
     try {
       setLoading(true);
-      const response = await api.get(`/user/order/${activeOrder}`);
+      const response = await api.get(`/user/order/${orderId}`);
       const retrievedData = response?.data?.data || {};
       setOrderInfo(retrievedData);
     } catch (error) {
@@ -28,28 +21,18 @@ const OrderInfo = () => {
   };
 
   useEffect(() => {
-    if (activeOrder) {
-      // Only fetch if activeOrder exists
+    if (orderId) {
+      // Only fetch if orderId exists
       fetchOrderInfo();
     }
-  }, [activeOrder]); // Add activeOrder as dependency
-
-  const handleBack = () => {
-    dispatch(setActiveOrderHistoryPage("orderHistory"));
-  };
-
-  const viewOrderItems = () => {
-    dispatch(setActiveOrderHistoryPage("orderItems"));
-  };
+  }, [orderId]); // Add orderId as dependency
 
   return (
     <>
       <h4 className="tab-header">
-        <img
-          onClick={() => handleBack()}
-          src="/images/icons/arrow-left-two.svg"
-          alt="Back"
-        />
+        <Link href="/profile/order-history/">
+          <img src="/images/icons/arrow-left-two.svg" alt="Back" />
+        </Link>
         Order Information
       </h4>
       {loading ? (
@@ -67,7 +50,9 @@ const OrderInfo = () => {
             <header>
               <h4>Order Information</h4>{" "}
               {orderInfo?.items?.length !== 0 ? (
-                <span onClick={() => viewOrderItems()}>View cart</span>
+                <Link href={`/profile/order-history/${orderId}/view-cart`}>
+                  View cart
+                </Link>
               ) : (
                 ""
               )}
