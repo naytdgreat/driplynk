@@ -10,8 +10,11 @@ import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import Backdrop from "../../common/backdrop";
 import api from "@/api/api";
+import { Toast, useToast } from "@/hooks/toast";
+import Link from "next/link";
 
 const OrderItemsReview = ({ orderId }) => {
+  const { toasts, addToast, removeToast } = useToast();
   const dispatch = useDispatch();
 
   const handleBack = () => {
@@ -21,6 +24,20 @@ const OrderItemsReview = ({ orderId }) => {
 
   const [cartItems, setCartItems] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(false);
+
+  const addReview = async (data) => {
+    try {
+      setLoading(true);
+      const response = await api.post("/user/review", data);
+      return response;
+    } catch (error) {
+      setError(error);
+      return error;
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const fetchOrderInfo = async (more = false) => {
     try {
@@ -53,28 +70,25 @@ const OrderItemsReview = ({ orderId }) => {
     setShowModal(!showModal);
     setProductId(productId);
     if (productId) {
-      const product = cartItems.find((item) => item.productId === productId);
+      const product = cartItems.find((item) => item.product_id === productId);
       if (product) {
-        setRatingValue(product.ratings.myRating);
+        setRatingValue(product.rating);
       }
     }
 
     console.log("Toggling modal for product ID:", productId);
   };
 
-  const handleReviewSubmit = () => {
+  const handleReviewSubmit = async () => {
     console.log("Submitting review for product ID:", productId);
     console.log("Rating:", ratingValue);
     console.log("Review text:", reviewText);
     //update the product's ratings in cartItems
     const updatedCartItems = cartItems.map((item) => {
-      if (item.productId === productId) {
+      if (item.product_id === productId) {
         return {
           ...item,
-          ratings: {
-            ...item.ratings,
-            myRating: ratingValue,
-          },
+          rating: ratingValue,
         };
       }
       return item;
@@ -82,11 +96,32 @@ const OrderItemsReview = ({ orderId }) => {
     setCartItems(updatedCartItems);
 
     //send via endpoint or API call
-    // Reset the form
-    setShowModal(false);
-    setProductId(null);
-    setRatingValue(0);
-    setReviewText("");
+
+    const reviewData = {
+      product_id: productId,
+      rating: ratingValue,
+      review: reviewText,
+    };
+
+    const result = await addReview(reviewData);
+    const response = result?.response?.data;
+
+    if (response.statusCode === 200) {
+      addToast("Review added successfully", { type: "success" });
+      setTimeout(() => {
+        // Reset the form
+        setShowModal(false);
+        setProductId(null);
+        setRatingValue(0);
+        setReviewText("");
+      }, 1000);
+    } else {
+      console.log(response);
+      addToast(response.message, {
+        type: "error",
+        heading: "Failed",
+      });
+    }
   };
 
   const openProductReviews = (productId) => {
@@ -98,11 +133,13 @@ const OrderItemsReview = ({ orderId }) => {
   return (
     <>
       <h4 className="tab-header">
-        <img
-          onClick={() => handleBack()}
-          src="/images/icons/arrow-left-two.svg"
-        />
-        {activeOrder}
+        <Link href="/profile/ratings-and-reviews/">
+          <img
+            onClick={() => handleBack()}
+            src="/images/icons/arrow-left-two.svg"
+          />
+        </Link>
+        OrderID: {orderId}
       </h4>
 
       <div
@@ -116,7 +153,7 @@ const OrderItemsReview = ({ orderId }) => {
         <div className="group">
           {cartItems.length > 0
             ? cartItems.map((product) => {
-                const myRating = product.ratings.myRating;
+                const myRating = product.rating ? product.rating : 0;
                 return (
                   <div key={product.variant_id + product.size}>
                     <div className="thumbnail">
@@ -131,36 +168,35 @@ const OrderItemsReview = ({ orderId }) => {
                         <span>({product.quantity})</span>
                       </div>
                       <span>SIZE {product.size}</span>
-                      {/* <div className="ratings">
-                        <span>{product.copiesSold} Sold</span>
+                      <div className="ratings">
+                        {/* <span>{product.copiesSold} Sold</span>
                         <div>
                           <img src="/images/icons/full-star.svg" alt="star" />
                           <span>{product.ratings.averageRating}</span>
-                        </div>
+                        </div> */}
 
                         <div>
-                          <img
+                          {/* <img
                             className="point"
                             src="/images/icons/offline.svg"
                             alt="divider"
-                          />
-                          <span
-                            onClick={() =>
-                              openProductReviews(product.productId)
-                            }
+                          /> */}
+                          <Link
+                            href={`/profile/ratings-and-reviews/${orderId}/${product.product_id}`}
                             className="link"
                           >
-                            {product.ratings.ratingCount} Ratings
-                          </span>
+                            Reviews{" "}
+                            {/* {product.ratings.ratingCount} Ratings */}
+                          </Link>
                         </div>
-                      </div> */}
+                      </div>
 
                       <div className="pricing">
                         <span className="price">
-                          ${product.price.toFixed(2)}
+                          ${parseFloat(product.discount_price).toFixed(2)}
                         </span>
                         <span className="old-price">
-                          ${product.oldPrice.toFixed(2)}
+                          ${parseFloat(product.original_price).toFixed(2)}
                         </span>
                       </div>
                     </div>
@@ -179,7 +215,7 @@ const OrderItemsReview = ({ orderId }) => {
                         ))}
                       </div>
                       <button
-                        onClick={() => toggleModal(product.productId)}
+                        onClick={() => toggleModal(product.product_id)}
                         className={myRating > 0 ? "rated" : ""}
                       >
                         Rate
@@ -230,6 +266,7 @@ const OrderItemsReview = ({ orderId }) => {
           </div>
         </div>
       </div>
+      <Toast toasts={toasts} removeToast={removeToast} />
     </>
   );
 };

@@ -3,8 +3,11 @@ import { useEffect, useState } from "react";
 
 const Notifications = () => {
   const [notifications, setNotifications] = useState([]);
+  const [filteredNotifications, setFilteredNotifications] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [activeFilter, setActiveFilter] = useState("All");
+  const [availableTypes, setAvailableTypes] = useState([]);
 
   const fetchNotifications = async () => {
     try {
@@ -13,7 +16,13 @@ const Notifications = () => {
       const response = await api.get("/user/notifications?limit=5");
 
       if (response.data?.status) {
-        setNotifications(response.data.data.notifications || []);
+        const fetchedNotifications = response.data.data.notifications || [];
+        setNotifications(fetchedNotifications);
+        setFilteredNotifications(fetchedNotifications);
+
+        // Extract unique types from notifications
+        const types = [...new Set(fetchedNotifications.map((n) => n.type))];
+        setAvailableTypes(types);
       } else {
         setError(response.data || "Failed to fetch notifications");
       }
@@ -29,6 +38,17 @@ const Notifications = () => {
     fetchNotifications();
   }, []);
 
+  useEffect(() => {
+    if (activeFilter === "All") {
+      setFilteredNotifications(notifications);
+    } else {
+      const filtered = notifications.filter(
+        (notification) => notification.type === activeFilter
+      );
+      setFilteredNotifications(filtered);
+    }
+  }, [activeFilter, notifications]);
+
   const groupNotificationsByDate = () => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -42,7 +62,7 @@ const Notifications = () => {
       Older: [],
     };
 
-    notifications.forEach((notification) => {
+    filteredNotifications.forEach((notification) => {
       const notificationDate = new Date(notification.created_at);
       notificationDate.setHours(0, 0, 0, 0);
 
@@ -66,7 +86,7 @@ const Notifications = () => {
   const getNotificationIcon = (type) => {
     switch (type) {
       case "order":
-        return "/images/icons/shopping-bag.svg";
+        return "/images/icons/shopping-cart.svg";
       case "arrival":
         return "/images/icons/box.svg";
       case "discount":
@@ -78,17 +98,38 @@ const Notifications = () => {
     }
   };
 
+  const formatTypeName = (type) => {
+    return type
+      .split("_")
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(" ");
+  };
+
+  const handleFilterClick = (filter) => {
+    setActiveFilter(filter);
+  };
+
   const notificationGroups = groupNotificationsByDate();
 
   return (
     <div>
       <div className="notification-filters">
         <div>
-          <span className="active">All</span>
-          <span>Arrival</span>
-          <span>Orders</span>
-          <span>Discount</span>
-          <span>Price Drops</span>
+          <span
+            className={activeFilter === "All" ? "active" : ""}
+            onClick={() => handleFilterClick("All")}
+          >
+            All
+          </span>
+          {availableTypes.map((type) => (
+            <span
+              key={type}
+              className={activeFilter === type ? "active" : ""}
+              onClick={() => handleFilterClick(type)}
+            >
+              {formatTypeName(type)}
+            </span>
+          ))}
         </div>
       </div>
 
@@ -99,8 +140,12 @@ const Notifications = () => {
           <div className="error">
             {error.statusCode === 400 ? "No notifications" : ""}
           </div>
-        ) : notifications.length === 0 ? (
-          <div className="empty">No notifications</div>
+        ) : filteredNotifications.length === 0 ? (
+          <div className="empty">
+            {activeFilter === "All"
+              ? "No notifications"
+              : `No ${formatTypeName(activeFilter)} notifications`}
+          </div>
         ) : (
           <>
             {Object.entries(notificationGroups).map(
@@ -111,7 +156,7 @@ const Notifications = () => {
                     <div className="notifications">
                       {groupNotifications.map((notification) => (
                         <div key={notification.id}>
-                          <img src="/images/icons/user.svg" />
+                          <img src={getNotificationIcon(notification.type)} />
                           <div>
                             <div className="timing">
                               <span>
@@ -120,7 +165,7 @@ const Notifications = () => {
                               <span>{formatTime(notification.created_at)}</span>
                             </div>
                             <div className="heading">
-                              <h3>{notification.type}</h3>
+                              <h3>{formatTypeName(notification.type)}</h3>
                               <img
                                 src={
                                   notification.is_read

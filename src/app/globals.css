@@ -233,3 +233,20 @@ html.dark h6 {
   font-size: 14px;
   color: rgba(14, 18, 27, 1);
 }
+.badge {
+  border-radius: 12px;
+  padding: 2px 5px;
+  font-size: 12px;
+}
+.success {
+  background-color: rgba(194, 245, 218, 1);
+  color: rgba(11, 70, 39, 1);
+}
+.danger {
+  background-color: rgba(255, 192, 197, 1);
+  color: rgba(104, 18, 25, 1);
+}
+.warning {
+  background-color: rgba(255, 241, 235, 1);
+  color: rgb(136, 46, 0);
+}

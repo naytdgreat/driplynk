@@ -15,10 +15,62 @@ import { PiHeadphones } from "react-icons/pi";
 import Input from "../../../components/ui/forms/input";
 import { TbNotification } from "react-icons/tb";
 import { FaCaretDown } from "react-icons/fa";
+import { HiOutlinePlusSmall } from "react-icons/hi2";
+import { RiStarSmileLine } from "react-icons/ri";
+import { BsFileEarmarkBarGraph } from "react-icons/bs";
 import { useState } from "react";
+import Badge from "../../../components/ui/common/badge";
+import BulletText from "../../../components/ui/common/bullets";
+import { RiArrowRightUpFill } from "react-icons/ri";
+import { RiArrowLeftDownFill } from "react-icons/ri";
 
 const Dashboard = () => {
   const [hideNot, setHideNot] = useState(true);
+  const service = {
+    statusCode: 200,
+    status: "true",
+    message: "Queue Fetched Successfully",
+    data: [
+      {
+        id: 1,
+        schedulable_resource_id: 1,
+        resource_name: "CT Room",
+        patients: [
+          {
+            id: 1,
+            hospital_number: "4673",
+            first_name: "Joshua",
+            last_name: "Ibrahim",
+          },
+          {
+            id: 2,
+            hospital_number: "9943",
+            first_name: "Jade",
+            last_name: "Hudson",
+          },
+        ],
+      },
+      {
+        id: 2,
+        schedulable_resource_id: 2,
+        resource_name: "MRI Room",
+        patients: [
+          {
+            id: 1,
+            hospital_number: "4673",
+            first_name: "Joshua",
+            last_name: "Ibrahim",
+          },
+          {
+            id: 2,
+            hospital_number: "9943",
+            first_name: "Jade",
+            last_name: "Hudson",
+          },
+        ],
+      },
+    ],
+  };
 
   return (
     <div className="admin">
@@ -263,6 +315,317 @@ const Dashboard = () => {
             </div>
           </div>
         </header>
+        <div className="content">
+          <div className="top-head">
+            <div className="left">
+              <h2>Dashboard</h2>
+              <span>Welcome back to Admin</span>
+            </div>
+            <button>
+              <HiOutlinePlusSmall /> Add Seller
+            </button>
+          </div>
+          <div className="summaries">
+            <div>
+              <span className="top">Total Sales</span>
+              <h2>$634,300.00</h2>
+              <Badge type="success" text="+2%" />
+            </div>
+            <div>
+              <span className="top">Total Orders</span>
+              <h2>3,000</h2>
+              <Badge type="danger" text="+2%" />
+            </div>
+            <div>
+              <span className="top">Total Customers</span>
+              <h2>22,000</h2>
+              <Badge type="success" text="+2%" />
+            </div>
+            <div>
+              <span className="top">Total Vendors</span>
+              <h2>162</h2>
+              <Badge type="success" text="+2%" />
+            </div>
+          </div>
+          <div className="overview">
+            <div className={`large`}>
+              <header className={`border`}>
+                <div>
+                  <RiStarSmileLine />
+                  <h4>Most Sold Product</h4>
+                </div>
+                <button>See All</button>
+              </header>
+              <div className="products">
+                <div className="procont">
+                  <div>
+                    <div>
+                      <img src="/images/illustrations/black-hoodie.png" />
+                      <div>
+                        <h5>Nike Tech Hoodie</h5>
+                        <span>Nike</span>
+                      </div>
+                    </div>
+                    <span>3.7K Sales</span>
+                  </div>
+                  <div>
+                    <div>
+                      <img src="/images/illustrations/black-hoodie.png" />
+                      <div>
+                        <h5>Nike Tech Hoodie</h5>
+                        <span>Nike</span>
+                      </div>
+                    </div>
+                    <span>3.7K Sales</span>
+                  </div>
+                  <div>
+                    <div>
+                      <img src="/images/illustrations/black-hoodie.png" />
+                      <div>
+                        <h5>Nike Tech Hoodie</h5>
+                        <span>Nike</span>
+                      </div>
+                    </div>
+                    <span>3.7K Sales</span>
+                  </div>
+                </div>
+                <div className="divide"></div>
+                <div className="procont">
+                  <div>
+                    <div>
+                      <img src="/images/illustrations/black-hoodie.png" />
+                      <div>
+                        <h5>Nike Tech Hoodie</h5>
+                        <span>Nike</span>
+                      </div>
+                    </div>
+                    <span>3.7K Sales</span>
+                  </div>
+                  <div>
+                    <div>
+                      <img src="/images/illustrations/black-hoodie.png" />
+                      <div>
+                        <h5>Nike Tech Hoodie</h5>
+                        <span>Nike</span>
+                      </div>
+                    </div>
+                    <span>3.7K Sales</span>
+                  </div>
+                  <div>
+                    <div>
+                      <img src="/images/illustrations/black-hoodie.png" />
+                      <div>
+                        <h5>Nike Tech Hoodie</h5>
+                        <span>Nike</span>
+                      </div>
+                    </div>
+                    <span>3.7K Sales</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className={`small`}>
+              <header>
+                <div>
+                  <BsFileEarmarkBarGraph />
+                  <h4>Sales Overview</h4>
+                </div>
+                <button>See All</button>
+              </header>
+              <div className="categories">
+                <BulletText text="Clothing" pointColor="rgba(51, 92, 255, 1)" />
+                <BulletText text="Shoes" pointColor="rgba(71, 194, 255, 1)" />
+                <BulletText
+                  text="Accessories"
+                  pointColor="rgba(125, 82, 244, 1)"
+                />
+              </div>
+              <div className="cat-details">
+                <div>
+                  <span style={{ backgroundColor: "rgba(235, 241, 255, 1)" }}>
+                    <RiArrowRightUpFill
+                      style={{ color: "rgba(51, 92, 255, 1)" }}
+                    />
+                  </span>
+                  <div>
+                    <h6>CLOTHING</h6>
+                    <div>
+                      <span className="amount">$96,000.00</span>{" "}
+                      <Badge text="+25%" type="success" />
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <span style={{ backgroundColor: "rgba(235, 241, 255, 1)" }}>
+                    <RiArrowLeftDownFill
+                      style={{ color: "rgba(51, 92, 255, 1)" }}
+                    />
+                  </span>
+                  <div>
+                    <h6>SHOES</h6>
+                    <div>
+                      <span className="amount">$96,000.00</span>{" "}
+                      <Badge text="+25%" type="success" />
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <span style={{ backgroundColor: "rgba(235, 241, 255, 1)" }}>
+                    <RiArrowLeftDownFill
+                      style={{ color: "rgba(51, 92, 255, 1)" }}
+                    />
+                  </span>
+                  <div>
+                    <h6>ACCESSORIES</h6>
+                    <div>
+                      <span className="amount">$96,000.00</span>{" "}
+                      <Badge text="+25%" type="success" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="overview">
+            <div className={`large`}>
+              <header className={`border`}>
+                <div>
+                  <RiStarSmileLine />
+                  <h4>Most Sold Product</h4>
+                </div>
+                <button>See All</button>
+              </header>
+              <div className="products">
+                <div className="procont">
+                  <div>
+                    <div>
+                      <img src="/images/illustrations/black-hoodie.png" />
+                      <div>
+                        <h5>Nike Tech Hoodie</h5>
+                        <span>Nike</span>
+                      </div>
+                    </div>
+                    <span>3.7K Sales</span>
+                  </div>
+                  <div>
+                    <div>
+                      <img src="/images/illustrations/black-hoodie.png" />
+                      <div>
+                        <h5>Nike Tech Hoodie</h5>
+                        <span>Nike</span>
+                      </div>
+                    </div>
+                    <span>3.7K Sales</span>
+                  </div>
+                  <div>
+                    <div>
+                      <img src="/images/illustrations/black-hoodie.png" />
+                      <div>
+                        <h5>Nike Tech Hoodie</h5>
+                        <span>Nike</span>
+                      </div>
+                    </div>
+                    <span>3.7K Sales</span>
+                  </div>
+                </div>
+                <div className="divide"></div>
+                <div className="procont">
+                  <div>
+                    <div>
+                      <img src="/images/illustrations/black-hoodie.png" />
+                      <div>
+                        <h5>Nike Tech Hoodie</h5>
+                        <span>Nike</span>
+                      </div>
+                    </div>
+                    <span>3.7K Sales</span>
+                  </div>
+                  <div>
+                    <div>
+                      <img src="/images/illustrations/black-hoodie.png" />
+                      <div>
+                        <h5>Nike Tech Hoodie</h5>
+                        <span>Nike</span>
+                      </div>
+                    </div>
+                    <span>3.7K Sales</span>
+                  </div>
+                  <div>
+                    <div>
+                      <img src="/images/illustrations/black-hoodie.png" />
+                      <div>
+                        <h5>Nike Tech Hoodie</h5>
+                        <span>Nike</span>
+                      </div>
+                    </div>
+                    <span>3.7K Sales</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className={`small`}>
+              <header>
+                <div>
+                  <BsFileEarmarkBarGraph />
+                  <h4>Sales Overview</h4>
+                </div>
+                <button>See All</button>
+              </header>
+              <div className="categories">
+                <BulletText text="Clothing" pointColor="rgba(51, 92, 255, 1)" />
+                <BulletText text="Shoes" pointColor="rgba(71, 194, 255, 1)" />
+                <BulletText
+                  text="Accessories"
+                  pointColor="rgba(125, 82, 244, 1)"
+                />
+              </div>
+              <div className="cat-details">
+                <div>
+                  <span style={{ backgroundColor: "rgba(235, 241, 255, 1)" }}>
+                    <RiArrowRightUpFill
+                      style={{ color: "rgba(51, 92, 255, 1)" }}
+                    />
+                  </span>
+                  <div>
+                    <h6>CLOTHING</h6>
+                    <div>
+                      <span className="amount">$96,000.00</span>{" "}
+                      <Badge text="+25%" type="success" />
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <span style={{ backgroundColor: "rgba(235, 241, 255, 1)" }}>
+                    <RiArrowLeftDownFill
+                      style={{ color: "rgba(51, 92, 255, 1)" }}
+                    />
+                  </span>
+                  <div>
+                    <h6>SHOES</h6>
+                    <div>
+                      <span className="amount">$96,000.00</span>{" "}
+                      <Badge text="+25%" type="success" />
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <span style={{ backgroundColor: "rgba(235, 241, 255, 1)" }}>
+                    <RiArrowLeftDownFill
+                      style={{ color: "rgba(51, 92, 255, 1)" }}
+                    />
+                  </span>
+                  <div>
+                    <h6>ACCESSORIES</h6>
+                    <div>
+                      <span className="amount">$96,000.00</span>{" "}
+                      <Badge text="+25%" type="success" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </main>
     </div>
   );

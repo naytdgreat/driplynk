@@ -418,8 +418,21 @@
   font-weight: 500;
   cursor: pointer;
 }
-.account-drpdwn > .body > span:hover {
+.account-drpdwn > .body > s:hover {
   color: #0e121b;
+}
+
+.tryon-init {
+  position: absolute;
+  top: 0px;
+  right: 0px;
+  padding: 5px 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 6px;
+  background-color: rgba(245, 247, 250, 1);
+  cursor: pointer;
 }
 
 .searchArena {
@@ -1454,34 +1467,8 @@
   gap: 20px;
   align-items: center;
 }
-.ratings-breakdown > div > input {
+.ratings-breakdown > div > .progress-percent {
   flex-grow: 1;
-  background-color: rgba(225, 228, 234, 1);
-}
-.ratings-breakdown > div > input[type="range" i]:disabled {
-  height: 4px;
-  outline: none;
-  border: none;
-  background-color: rgb(53, 99, 192);
-}
-.ratings-breakdown > div > input[type="range"]::-webkit-slider-runnable-track {
-  height: 4px;
-  /* background-color: rgb(23, 59, 133); */
-  border-radius: 2px;
-}
-.ratings-breakdown > div > input[type="range"]::-moz-range-progress {
-  height: 4px;
-  background-color: rgb(202, 126, 40);
-  border-radius: 2px;
-}
-.ratings-breakdown > div > input[type="range"]::-moz-range-track {
-  height: 4px;
-  background-color: rgba(225, 228, 234, 1);
-  border-radius: 2px;
-}
-.ratings-breakdown > div > input[type="range"]::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  opacity: 0;
 }
 
 .details-tabs > .content > .product-listing {
@@ -1972,7 +1959,7 @@
   color: rgba(153, 160, 174, 1);
   cursor: pointer;
 }
-.cart-items > .group > div > .details > .ratings > div > span.link {
+.cart-items > .group > div > .details > .ratings > div > a.link {
   color: rgba(0, 123, 255, 1);
   text-decoration: underline;
 }
@@ -2604,7 +2591,7 @@ hr {
   padding: 100px 30px;
 }
 .payment-response > .content {
-  max-width: 600px;
+  max-width: 400px;
   text-align: center;
 }
 .payment-response > .content > img {
@@ -2613,6 +2600,20 @@ hr {
 }
 .payment-response > .content > h4 {
   margin-bottom: 15px;
+}
+.payment-response > .content > p {
+  margin-bottom: 20px;
+}
+.payment-response > .content > button {
+  background-color: #0e121b;
+  color: white;
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  width: 100%;
 }
 
 .brand {
@@ -2738,4 +2739,33 @@ hr {
 .brand-item > div > span > img {
   width: 20px;
   height: 20px;
+}
+
+.progress-percent {
+  position: relative;
+}
+.progress-percent > div:first-child {
+  width: 100%;
+  height: 4px;
+  border-radius: 3px;
+}
+.progress-percent > div:last-child {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 4px;
+  border-radius: 3px;
+}
+.linkButton {
+  text-align: right;
+}
+.linkButton > span {
+  background-color: #0e121b;
+  color: white;
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
 }

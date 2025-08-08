@@ -66,6 +66,7 @@ export default function CartPage({ params }) {
   const checkout = async () => {
     const data = {
       cart_id: parseInt(cartId),
+      address_name: selectedAddress,
       redirect_url: "https://driplynk.vercel.app/payment-status",
     };
     try {

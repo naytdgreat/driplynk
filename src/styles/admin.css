@@ -127,3 +127,198 @@
   object-fit: cover;
   border-radius: 50%;
 }
+.admin > main > .content {
+  padding: 20px 0px;
+}
+.admin > main > .content > .top-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 16px;
+}
+.admin > main > .content > .top-head > .left > h2 {
+  margin-bottom: 5px;
+  color: rgba(14, 18, 27, 1);
+}
+.admin > main > .content > .top-head > .left > span {
+  font-size: 14px;
+  color: rgba(113, 119, 132, 1);
+}
+.admin > main > .content > .top-head > button {
+  padding: 10px;
+  background-color: rgba(10, 43, 64, 1);
+  color: white;
+  border-radius: 10px;
+  display: inline-flex;
+}
+.admin > main > .content > .top-head > button > svg {
+  margin-right: 5px;
+}
+.summaries {
+  display: flex;
+  flex-flow: wrap;
+  margin-bottom: 16px;
+  gap: 1.33%;
+}
+.summaries > div {
+  padding: 20px;
+  border: 1px solid rgba(225, 228, 234, 1);
+  border-radius: 16px;
+  width: 24%;
+  margin-bottom: 14px;
+}
+@media (max-width: 991px) {
+  .summaries {
+    gap: 2%;
+  }
+  .summaries > div {
+    width: 49%;
+  }
+}
+.summaries > div > span.top {
+  font-size: 13px;
+  display: block;
+  margin-bottom: 8px;
+  color: rgba(82, 88, 102, 1);
+}
+.summaries > div > h2 {
+  margin-bottom: 8px;
+}
+.overview {
+  display: flex;
+  justify-content: space-between;
+}
+.overview > div {
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(225, 228, 234, 1);
+}
+.overview > div.large {
+  width: calc(65% - 8px);
+}
+.overview > div.small {
+  width: calc(35% - 8px);
+}
+.overview > div.half {
+  width: calc(50% - 8px);
+}
+.overview > div.full {
+  width: 100%;
+}
+.overview > div > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 15px;
+}
+.overview > div > header.border {
+  border-bottom: 1px solid rgba(225, 228, 234, 1);
+}
+.overview > div > header > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.overview > div > header > div > h4 {
+  font-weight: 500;
+}
+
+.overview > div > header > div > svg {
+  font-size: 22px;
+  color: rgba(82, 88, 102, 1);
+}
+.overview > div > header > button {
+  padding: 6px 10px;
+  border: 1px solid rgba(225, 228, 234, 1);
+  border-radius: 8px;
+  background-color: transparent;
+}
+.overview > div > .products {
+  display: flex;
+  margin-top: 20px;
+  justify-content: space-between;
+}
+
+.overview > div > .products > div.divide {
+  border-right: 1px solid #eeeeee;
+  min-height: 100%;
+  width: 1px;
+}
+
+.overview > div > .products > div.procont {
+  padding: 10px 0px;
+  width: calc(50% - 10px);
+}
+.overview > div > .products > div.procont > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 15px;
+}
+.overview > div > .products > div.procont > div > div {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.overview > div > .products > div.procont > div > div > img {
+  height: 48px;
+  width: 48px;
+  object-fit: contain;
+}
+.overview > div > .products > div.procont > div > span {
+  padding: 6px 10px;
+  border: 1px solid rgba(225, 228, 234, 1);
+  border-radius: 8px;
+  font-size: 14px;
+  color: rgba(82, 88, 102, 1);
+}
+.bullet-point {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+}
+.bullet-point > svg {
+  margin-right: 5px;
+  font-size: 18px;
+}
+.overview > div > .categories {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(225, 228, 234, 1);
+}
+.cat-details > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0px;
+  border-bottom: 1px solid rgba(225, 228, 234, 1);
+}
+.cat-details > div:last-child {
+  border-bottom: none;
+}
+.cat-details > div > span {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.cat-details > div > span > svg {
+  font-size: 20px;
+  display: flex;
+}
+.cat-details > div > div > div {
+  align-items: center;
+  display: flex;
+  gap: 5px;
+}
+.cat-details > div > div > h6 {
+  color: rgba(153, 160, 174, 1);
+  margin-bottom: 6px;
+}
+.cat-details > div > div > div > .amount {
+  font-weight: 600;
+}

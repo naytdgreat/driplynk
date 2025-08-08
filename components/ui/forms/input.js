@@ -14,6 +14,7 @@ const Input = ({
   hasShow,
   errors,
   width,
+  disabled,
   // IMPORTANT: Capture all other props here.
   // This will include `onChange`, `onBlur`, `ref` from react-hook-form's `register`
   ...rest
@@ -22,9 +23,11 @@ const Input = ({
   const [currentType, setCurrentType] = useState(initialType || "text");
 
   const toggleDisplayPassword = () => {
-    setCurrentType((prevType) =>
-      prevType === "password" ? "text" : "password"
-    );
+    if (!disabled) {
+      setCurrentType((prevType) =>
+        prevType === "password" ? "text" : "password"
+      );
+    }
   };
 
   return (
@@ -45,6 +48,7 @@ const Input = ({
           id={id} // Use the id prop
           name={name} // Use the name prop
           placeholder={placeholder}
+          disabled={disabled}
           // IMPORTANT: Spread all other props onto the input element
           // This includes the `ref`, `onChange`, and `onBlur` from react-hook-form
           {...rest}

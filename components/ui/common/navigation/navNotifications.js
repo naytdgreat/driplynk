@@ -58,7 +58,7 @@ const NavNotifications = () => {
           >
             <header>
               <h4>Notifications</h4>
-              <Link href="/profile/notifications">See all</Link>
+              <Link href="/settings/notifications">See all</Link>
             </header>
 
             <Notifications />

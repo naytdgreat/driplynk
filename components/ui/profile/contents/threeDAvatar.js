@@ -4,11 +4,12 @@ import "../../../../src/styles/login.css";
 import { useForm } from "react-hook-form";
 import SubmitButton from "../../forms/submitButton";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Toast, useToast } from "@/hooks/toast";
 import api from "@/api/api";
 
 const ThreeDAvatar = () => {
+  const pathname = usePathname(); // e.g., "/products"
   const { toasts, addToast, removeToast } = useToast();
   const router = useRouter();
   const [selectedFile, setSelectedFile] = useState(null);
