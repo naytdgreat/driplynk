@@ -215,25 +215,23 @@ const Product = ({ onWishlist, product, onWishlistChange }) => {
     createCart();
   };
 
-  const availability_options = [
-    { key: "just_in", name: "Just In", color: "rgba(34, 129, 58, 1)" },
-    { key: "restocked", name: "Restocked", color: "rgba(34, 129, 58, 1)" },
-    {
-      key: "limited_stock",
-      name: "Limited Stock",
-      color: "rgba(179, 38, 30, 1)",
-    },
-    {
-      key: "out_of_stock",
-      name: "Out of Stock",
-      color: "rgba(179, 38, 30, 1)",
-    },
-  ];
+  const getAvailabilityInfo = (availabilityKey) => {
+    const options = {
+      just_in: { name: "Just In", color: "rgba(34, 129, 58, 1)" },
+      restocked: { name: "Restocked", color: "rgba(34, 129, 58, 1)" },
+      limited_stock: { name: "Limited Stock", color: "rgba(179, 38, 30, 1)" },
+      out_of_stock: { name: "Out of Stock", color: "rgba(179, 38, 30, 1)" },
+    };
+    return (
+      options[availabilityKey] || {
+        name: "Available",
+        color: "rgba(34, 129, 58, 1)",
+      }
+    );
+  };
 
-  const availability = availability_options.find(
-    (item) => item.key === product.availability
-  );
-  console;
+  const availability = getAvailabilityInfo(product.availability);
+  //console.log(availability.color);
 
   return (
     <>

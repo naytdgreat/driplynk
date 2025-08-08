@@ -233,9 +233,8 @@ const OtpVerificationPage = () => {
 
           <p>Shop from your favourite brands all in one place</p>
           <div className="progress">
+            <span></span>
             <span className="active"></span>
-            <span></span>
-            <span></span>
           </div>
         </div>
       </div>

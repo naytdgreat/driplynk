@@ -3,12 +3,15 @@ import {
   setActiveOrder,
   setActiveOrderHistoryPage,
 } from "@/redux/actions/uiActions";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 const OrderHistory = () => {
   const [orders, setOrders] = useState([]);
   const [pagination, setPagination] = useState({});
   const [loading, setLoading] = useState(false);
+  const router = useRouter();
 
   // const orders = [
   //   {
@@ -148,6 +151,7 @@ const OrderHistory = () => {
     // Dispatch the action to set the active order
     dispatch(setActiveOrderHistoryPage("orderInfo"));
     dispatch(setActiveOrder(orderId));
+    router.push("/profile/order-history/order-info");
   };
 
   return (
@@ -175,9 +179,9 @@ const OrderHistory = () => {
                           {order.order_status}
                         </span>
                         <header>
-                          <h4 onClick={() => handleCartNameClick(order.id)}>
+                          <Link href={`/profile/order-history/${order.id}`}>
                             Order Details
-                          </h4>
+                          </Link>
                           <img
                             src="/images/icons/ellipse-gray.svg"
                             alt="arrow"

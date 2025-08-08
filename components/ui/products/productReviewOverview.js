@@ -1,90 +1,31 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Review from "./review";
 import Backdrop from "../common/backdrop";
 
-async function getProductReviews(product_id, params) {
-  try {
-    const queryString = Object.keys(params)
-      .map(
-        (key) => `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`
-      )
-      .join("&");
-    const response = await fetch(
-      "https://driplynkapi.coderigi.co/v1" +
-        `/product/reviews/${product_id}${queryString ? `?${queryString}` : ""}`
-    );
-
-    // if (!response.ok) {
-    //   throw new Error("Failed to fetch products");
-    // }
-    return await response.json();
-  } catch (error) {
-    console.error("Error fetching product:", error);
-    throw error;
-    //return error;
-  }
-}
-
-const ProductReviewOverview = ({ product_id, display }) => {
+const ProductReviewOverview = ({
+  product_id,
+  display,
+  reviews,
+  pagination,
+  onLoadMore,
+  onFilterChange,
+  currentParams,
+  loading,
+}) => {
   const [sideFilter, setSideFilter] = useState(false);
-  const [reviews, setReviews] = useState([]);
-  const [error, setError] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [pagination, setPagination] = useState(null);
-
-  const [params, setParams] = useState({
-    date_range: "all_time",
-    sort: "latest",
-    page: 1,
-    limit: 6,
-  });
-
-  const fetchReviews = async (more = false) => {
-    try {
-      setLoading(true);
-      const data = await getProductReviews(product_id, params);
-      const retrievedReviews = data?.data?.reviews || [];
-
-      if (more) {
-        setReviews((prevReviews) => [...prevReviews, ...retrievedReviews]);
-      } else {
-        setReviews(retrievedReviews);
-      }
-
-      setPagination(data?.data?.pagination || null);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchReviews();
-  }, [product_id, params]); // Add dependencies here
-
-  console.log(reviews);
-
-  const moreReviews = () => {
-    if (pagination?.has_next) {
-      setParams((prevParams) => ({
-        ...prevParams,
-        page: prevParams.page + 1,
-      }));
-    }
-  };
+  const [dateRange, setDateRange] = useState(currentParams.date_range);
+  const [sort, setSort] = useState(currentParams.sort);
 
   const toggleSideFilter = () => {
     setSideFilter(!sideFilter);
   };
 
-  const [dateRange, setDateRange] = useState("all_time");
-  const [sort, setSort] = useState("latest");
-
   const handleFilter = () => {
-    params.date_range = dateRange;
-    params.sort = sort;
-    fetchReviews();
+    onFilterChange({
+      date_range: dateRange,
+      sort: sort,
+      page: 1, // Reset to first page when filters change
+    });
     setSideFilter(false);
   };
 
@@ -101,13 +42,17 @@ const ProductReviewOverview = ({ product_id, display }) => {
           </button>
         </header>
         <div className={`reviews ${display}`}>
-          {reviews.length > 0
+          {loading && reviews.length === 0
+            ? "Loading reviews..."
+            : reviews.length > 0
             ? reviews.map((review) => <Review key={review.id} data={review} />)
             : "No reviews yet"}
         </div>
         <div className="more">
           {pagination && pagination.has_next && (
-            <button onClick={() => moreReviews()}>Load More Reviews</button>
+            <button onClick={onLoadMore} disabled={loading}>
+              {loading ? "Loading..." : "Load More Reviews"}
+            </button>
           )}
         </div>
       </div>
@@ -126,47 +71,6 @@ const ProductReviewOverview = ({ product_id, display }) => {
             />
           </header>
           <div className="body">
-            {/* <h4>
-              Rating <span>(multi-select)</span>
-            </h4>
-            <div className="star-div">
-              <div className="stars">
-                <img src="/images/icons/full-star.svg" alt="star" />
-                <img src="/images/icons/empty-star.svg" alt="star" />
-                <img src="/images/icons/empty-star.svg" alt="star" />
-                <img src="/images/icons/empty-star.svg" alt="star" />
-                <img src="/images/icons/empty-star.svg" alt="star" />
-              </div>
-              <div className="stars">
-                <img src="/images/icons/full-star.svg" alt="star" />
-                <img src="/images/icons/full-star.svg" alt="star" />
-                <img src="/images/icons/empty-star.svg" alt="star" />
-                <img src="/images/icons/empty-star.svg" alt="star" />
-                <img src="/images/icons/empty-star.svg" alt="star" />
-              </div>
-              <div className="stars">
-                <img src="/images/icons/full-star.svg" alt="star" />
-                <img src="/images/icons/full-star.svg" alt="star" />
-                <img src="/images/icons/full-star.svg" alt="star" />
-                <img src="/images/icons/empty-star.svg" alt="star" />
-                <img src="/images/icons/empty-star.svg" alt="star" />
-              </div>
-              <div className="stars">
-                <img src="/images/icons/full-star.svg" alt="star" />
-                <img src="/images/icons/full-star.svg" alt="star" />
-                <img src="/images/icons/full-star.svg" alt="star" />
-                <img src="/images/icons/full-star.svg" alt="star" />
-                <img src="/images/icons/empty-star.svg" alt="star" />
-              </div>
-              <div className="stars">
-                <img src="/images/icons/full-star.svg" alt="star" />
-                <img src="/images/icons/full-star.svg" alt="star" />
-                <img src="/images/icons/full-star.svg" alt="star" />
-                <img src="/images/icons/full-star.svg" alt="star" />
-                <img src="/images/icons/full-star.svg" alt="star" />
-              </div>
-            </div> */}
-
             <h4>
               Date Range <span>(single-select)</span>
             </h4>
@@ -226,7 +130,7 @@ const ProductReviewOverview = ({ product_id, display }) => {
             </div>
           </div>
           <div className="buttons">
-            <button onClick={() => handleFilter()}>Apply Filter</button>
+            <button onClick={handleFilter}>Apply Filter</button>
           </div>
         </div>
       </div>

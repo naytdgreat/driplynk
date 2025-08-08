@@ -1,75 +1,41 @@
-import { setActiveOrderHistoryPage } from "@/redux/actions/uiActions";
-import {
-  selectActiveOrderHistoryPage,
-  selectActiveOrder,
-} from "@/redux/selectors/uiSelectors";
-import { useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import api from "@/api/api";
+import { trimString } from "@/common/commonFunctions";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { useDispatch } from "react-redux";
 
-const OrderItems = () => {
+const OrderItems = ({ orderId }) => {
   const dispatch = useDispatch();
+  const [cartItems, setCartItems] = useState([]);
+  const [loading, setLoading] = useState(false);
 
-  const handleBack = () => {
-    // Logic to handle going back to the order history page
-    dispatch(setActiveOrderHistoryPage("orderInfo"));
+  const fetchOrderInfo = async (more = false) => {
+    try {
+      setLoading(true);
+      const response = await api.get(`/user/order/${orderId}`);
+      const retrievedData = response?.data?.data?.items || {};
+      setCartItems(retrievedData);
+    } catch (error) {
+      console.error("Failed to fetch protected data:", error);
+      return error;
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const cartRetrieved = {
-    cartName: "Cart 1",
-    cartItems: [
-      {
-        productId: 1,
-        productName: "Nike Tech Hoodie",
-        copiesSold: "3.3K",
-        ratings: {
-          averageRating: 4.5,
-          ratingCount: "3.6K",
-        },
-        price: 300.0,
-        oldPrice: 440.0,
-        qty: 1,
-        size: "XL",
-        thumbnail: "/images/illustrations/hoodie-sample.png",
-      },
-      {
-        productId: 2,
-        productName: "Jordans Air 1",
-        copiesSold: "40M",
-        ratings: {
-          averageRating: 3.7,
-          ratingCount: "60K",
-        },
-        price: 1200.0,
-        oldPrice: 2500.0,
-        qty: 5,
-        size: "XXL",
-        thumbnail: "/images/illustrations/black-hoodie.png",
-      },
-      {
-        productId: 3,
-        productName: "Pink Friday",
-        copiesSold: "40",
-        ratings: {
-          averageRating: 4.0,
-          ratingCount: "150K",
-        },
-        price: 1350.0,
-        oldPrice: 1470.99,
-        qty: 9,
-        size: "SM",
-        thumbnail: "/images/illustrations/pink-hoodie.png",
-      },
-    ],
-  };
+  useEffect(() => {
+    if (orderId) {
+      // Only fetch if orderId exists
+      fetchOrderInfo();
+    }
+  }, [orderId]); // Add orderId as dependency
 
-  const [cartItems, setCartItems] = useState(cartRetrieved.cartItems);
   return (
     <>
       <h4 className="tab-header">
-        <img
-          onClick={() => handleBack()}
-          src="/images/icons/arrow-left-two.svg"
-        />
+        <Link href={`/profile/order-history/${orderId}`}>
+          <img src="/images/icons/arrow-left-two.svg" />
+        </Link>
         Cart
       </h4>
 
@@ -84,17 +50,20 @@ const OrderItems = () => {
         <div className="group">
           {cartItems.length > 0
             ? cartItems.map((product) => (
-                <div key={product.productId + product.size}>
+                <div key={product.variant_id + product.size}>
                   <div className="thumbnail">
-                    <img src={product.thumbnail} alt={product.productName} />
+                    <img
+                      src={product.images.main_image}
+                      alt={product.product_name}
+                    />
                   </div>
                   <div className="details">
                     <div className="top">
-                      <h4>{product.productName}</h4>
-                      <span>({product.qty})</span>
+                      <h4>{trimString(product.product_name, 80)}</h4>
+                      <span>({product.quantity})</span>
                     </div>
                     <span>SIZE {product.size}</span>
-                    <div className="ratings">
+                    {/* <div className="ratings">
                       <span>{product.copiesSold} Sold</span>
                       <div>
                         <img src="/images/icons/full-star.svg" alt="star" />
@@ -107,12 +76,14 @@ const OrderItems = () => {
                           {product.ratings.ratingCount} Ratings
                         </span>
                       </div>
-                    </div>
+                    </div> */}
 
                     <div className="pricing">
-                      <span className="price">${product.price.toFixed(2)}</span>
+                      <span className="price">
+                        ${parseFloat(product.discount_price).toFixed(2)}
+                      </span>
                       <span className="old-price">
-                        ${product.oldPrice.toFixed(2)}
+                        ${parseFloat(product.original_price).toFixed(2)}
                       </span>
                     </div>
                   </div>

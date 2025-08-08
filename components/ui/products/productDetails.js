@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import Navigation from "../../../components/ui/common/navigation/navigation";
 import "../../../src/styles/styles.css";
+import "../../../src/styles/login.css";
 import Review from "../../../components/ui/products/review";
 import Product from "../../../components/ui/products/product";
 import Backdrop from "../../../components/ui/common/backdrop";
@@ -17,6 +18,25 @@ import { Toast, useToast } from "@/hooks/toast";
 import InputTwo from "../forms/inputTwo";
 import { useForm } from "react-hook-form";
 import Link from "next/link";
+import { calculateAverageRating, trimString } from "@/common/commonFunctions";
+
+async function getProductReviews(product_id, params = {}) {
+  try {
+    const queryString = Object.keys(params)
+      .map(
+        (key) => `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`
+      )
+      .join("&");
+    const response = await fetch(
+      "https://driplynkapi.coderigi.co/v1" +
+        `/product/reviews/${product_id}${queryString ? `?${queryString}` : ""}`
+    );
+    return await response.json();
+  } catch (error) {
+    console.error("Error fetching product:", error);
+    throw error;
+  }
+}
 
 const ProductDetailPage = ({ data }) => {
   const {
@@ -28,6 +48,21 @@ const ProductDetailPage = ({ data }) => {
   } = useForm({
     mode: "onChange", // Add this line
   });
+
+  //
+  const [reviewsLoading, setReviewsLoading] = useState(false);
+  const [reviews, setReviews] = useState([]);
+  const [averageRating, setAverageRating] = useState(0);
+  const [reviewSummary, setReviewSummary] = useState({});
+  const [reviewsError, setReviewsError] = useState(false);
+  const [reviewsPagination, setReviewsPagination] = useState(null);
+  const [reviewsParams, setReviewsParams] = useState({
+    date_range: "all_time",
+    sort: "latest",
+    page: 1,
+    limit: 6,
+  });
+  //
 
   const { toasts, addToast, removeToast } = useToast();
   const pathname = usePathname(); // e.g., "/products"
@@ -252,22 +287,98 @@ const ProductDetailPage = ({ data }) => {
     createCart();
   };
 
+  const fetchReviews = async (more = false) => {
+    try {
+      setReviewsLoading(true);
+      const data = await getProductReviews(product.id, reviewsParams);
+      const retrievedReviews = data?.data?.reviews || [];
+      const retrievedSummary = data?.data?.rating_summary || {
+        "1_star": 0,
+        "2_star": 0,
+        "3_star": 0,
+        "4_star": 0,
+        "5_star": 0,
+      };
+
+      const averageRating = calculateAverageRating(retrievedSummary);
+
+      if (more) {
+        setReviews((prevReviews) => [...prevReviews, ...retrievedReviews]);
+      } else {
+        setReviews(retrievedReviews);
+      }
+
+      setReviewSummary({
+        distribution: {
+          1: retrievedSummary["1_star"],
+          2: retrievedSummary["2_star"],
+          3: retrievedSummary["3_star"],
+          4: retrievedSummary["4_star"],
+          5: retrievedSummary["5_star"],
+        },
+        total: Object.values(retrievedSummary).reduce(
+          (sum, count) => sum + count,
+          0
+        ),
+      });
+
+      setAverageRating(averageRating);
+      setReviewsPagination(data?.data?.pagination || null);
+    } catch (err) {
+      setReviewsError(err.message);
+    } finally {
+      setReviewsLoading(false);
+    }
+  };
+
+  // Add this useEffect to fetch reviews when params or product changes
+  useEffect(() => {
+    if (product?.id) {
+      fetchReviews();
+    }
+  }, [product?.id, reviewsParams]);
+  //
+
+  // Add these handler functions
+  const loadMoreReviews = () => {
+    if (reviewsPagination?.has_next) {
+      setReviewsParams((prevParams) => ({
+        ...prevParams,
+        page: prevParams.page + 1,
+      }));
+    }
+  };
+
+  const handleReviewsFilterChange = (newParams) => {
+    setReviewsParams((prev) => ({
+      ...prev,
+      ...newParams,
+      page: 1, // Reset to first page when filters change
+    }));
+  };
+  //
+
+  const [displayTryOn, setDisplayTryOn] = useState(false);
+  const toggleTryOn = (value) => {
+    setDisplayTryOn(value);
+  };
+
   return (
     <div>
       <Navigation />
       <div className="bread-crumbs">
         <div>
-          <div>
-            <span onClick={() => router.push("/")}>Shop</span>
+          <Link href="/">
+            <span>Shop</span>
             <img src="/images/icons/arrow-right.svg" />
-          </div>
-          <div>
+          </Link>
+          {/* <Link href="#">
             <span>New Arrivals</span>
             <img src="/images/icons/arrow-right.svg" />
-          </div>
-          <div>
-            <span>{product.name}</span>
-          </div>
+          </Link> */}
+          <Link href="#">
+            <span>{trimString(product.name, 60)}</span>
+          </Link>
         </div>
       </div>
       <div className="product-detail">
@@ -315,6 +426,16 @@ const ProductDetailPage = ({ data }) => {
                   style={{ cursor: "pointer" }}
                 />
               </nav>
+            </div>
+            <div
+              onClick={() => setDisplayTryOn(!displayTryOn)}
+              className="tryon-init"
+            >
+              <img
+                src="/images/illustrations/driplynk-favicon.svg"
+                alt="heart"
+              />
+              Try-On
             </div>
           </div>
         </div>
@@ -411,7 +532,16 @@ const ProductDetailPage = ({ data }) => {
         </div>
         <div className="content">
           {activeTab === "reviews" && (
-            <ProductReviewOverview product_id={product.id} display="" />
+            <ProductReviewOverview
+              product_id={product.id}
+              display=""
+              reviews={reviews}
+              pagination={reviewsPagination}
+              onLoadMore={loadMoreReviews}
+              onFilterChange={handleReviewsFilterChange}
+              currentParams={reviewsParams}
+              loading={reviewsLoading}
+            />
           )}
           {activeTab === "style" && <SimilarProducts product_id={product.id} />}
           {activeTab === "similar" && (
@@ -554,6 +684,27 @@ const ProductDetailPage = ({ data }) => {
           </div>
         </div>
       </div>
+      {displayTryOn && (
+        <div className="backdrop">
+          <div className="modal-container">
+            <div className="sample-frame">
+              <div className="header">
+                <h5>Front View</h5>
+                <span>Use photo with this orientation</span>
+              </div>
+              <div className="photo-section">
+                <img
+                  src="/images/illustrations/sample-photo.png"
+                  alt="sample-photo"
+                />
+              </div>
+              <span onClick={() => toggleTryOn(false)} className="close">
+                <img src="/images/icons/close.svg" />
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
 
       <Toast toasts={toasts} removeToast={removeToast} />
     </div>

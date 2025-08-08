@@ -45,7 +45,7 @@ const ResetPasswordPage = () => {
       if (result.statusCode === 200) {
         addToast(result.message, { type: "success" });
         setTimeout(function () {
-          router.push("/login");
+          router.push("/password-reset-success");
         }, 2000);
       } else {
         addToast(result.message, { type: "error" });

@@ -6,11 +6,15 @@ import {
   selectActiveReviewPage,
   selectActiveOrder,
 } from "@/redux/selectors/uiSelectors";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import Backdrop from "../../common/backdrop";
+import api from "@/api/api";
+import { Toast, useToast } from "@/hooks/toast";
+import Link from "next/link";
 
-const OrderItemsReview = () => {
+const OrderItemsReview = ({ orderId }) => {
+  const { toasts, addToast, removeToast } = useToast();
   const dispatch = useDispatch();
 
   const handleBack = () => {
@@ -18,59 +22,45 @@ const OrderItemsReview = () => {
     dispatch(setActiveReviewPage("reviewHistory"));
   };
 
-  const orderRetrieved = {
-    cartName: "Cart 1",
-    cartItems: [
-      {
-        productId: 1,
-        productName: "Nike Tech Hoodie",
-        copiesSold: "3.3K",
-        ratings: {
-          averageRating: 4.5,
-          ratingCount: "3.6K",
-          myRating: 0,
-        },
-        price: 300.0,
-        oldPrice: 440.0,
-        qty: 1,
-        size: "XL",
-        thumbnail: "/images/illustrations/hoodie-sample.png",
-      },
-      {
-        productId: 2,
-        productName: "Jordans Air 1",
-        copiesSold: "40M",
-        ratings: {
-          averageRating: 3.7,
-          ratingCount: "60K",
-          myRating: 4,
-        },
-        price: 1200.0,
-        oldPrice: 2500.0,
-        qty: 5,
-        size: "XXL",
-        thumbnail: "/images/illustrations/black-hoodie.png",
-      },
-      {
-        productId: 3,
-        productName: "Pink Friday",
-        copiesSold: "40",
-        ratings: {
-          averageRating: 4.0,
-          ratingCount: "150K",
-          myRating: 3,
-        },
-        price: 1350.0,
-        oldPrice: 1470.99,
-        qty: 9,
-        size: "SM",
-        thumbnail: "/images/illustrations/pink-hoodie.png",
-      },
-    ],
+  const [cartItems, setCartItems] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(false);
+
+  const addReview = async (data) => {
+    try {
+      setLoading(true);
+      const response = await api.post("/user/review", data);
+      return response;
+    } catch (error) {
+      setError(error);
+      return error;
+    } finally {
+      setLoading(false);
+    }
   };
 
+  const fetchOrderInfo = async (more = false) => {
+    try {
+      setLoading(true);
+      const response = await api.get(`/user/order/${orderId}`);
+      const retrievedData = response?.data?.data?.items || {};
+      setCartItems(retrievedData);
+    } catch (error) {
+      console.error("Failed to fetch protected data:", error);
+      return error;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (orderId) {
+      // Only fetch if orderId exists
+      fetchOrderInfo();
+    }
+  }, [orderId]); // Add orderId as dependency
+
   const activeOrder = useSelector(selectActiveOrder);
-  const [cartItems, setCartItems] = useState(orderRetrieved.cartItems);
   const [showModal, setShowModal] = useState(false);
   const [productId, setProductId] = useState(null);
   const [ratingValue, setRatingValue] = useState(0);
@@ -80,28 +70,25 @@ const OrderItemsReview = () => {
     setShowModal(!showModal);
     setProductId(productId);
     if (productId) {
-      const product = cartItems.find((item) => item.productId === productId);
+      const product = cartItems.find((item) => item.product_id === productId);
       if (product) {
-        setRatingValue(product.ratings.myRating);
+        setRatingValue(product.rating);
       }
     }
 
     console.log("Toggling modal for product ID:", productId);
   };
 
-  const handleReviewSubmit = () => {
+  const handleReviewSubmit = async () => {
     console.log("Submitting review for product ID:", productId);
     console.log("Rating:", ratingValue);
     console.log("Review text:", reviewText);
     //update the product's ratings in cartItems
     const updatedCartItems = cartItems.map((item) => {
-      if (item.productId === productId) {
+      if (item.product_id === productId) {
         return {
           ...item,
-          ratings: {
-            ...item.ratings,
-            myRating: ratingValue,
-          },
+          rating: ratingValue,
         };
       }
       return item;
@@ -109,11 +96,32 @@ const OrderItemsReview = () => {
     setCartItems(updatedCartItems);
 
     //send via endpoint or API call
-    // Reset the form
-    setShowModal(false);
-    setProductId(null);
-    setRatingValue(0);
-    setReviewText("");
+
+    const reviewData = {
+      product_id: productId,
+      rating: ratingValue,
+      review: reviewText,
+    };
+
+    const result = await addReview(reviewData);
+    const response = result?.response?.data;
+
+    if (response.statusCode === 200) {
+      addToast("Review added successfully", { type: "success" });
+      setTimeout(() => {
+        // Reset the form
+        setShowModal(false);
+        setProductId(null);
+        setRatingValue(0);
+        setReviewText("");
+      }, 1000);
+    } else {
+      console.log(response);
+      addToast(response.message, {
+        type: "error",
+        heading: "Failed",
+      });
+    }
   };
 
   const openProductReviews = (productId) => {
@@ -125,11 +133,13 @@ const OrderItemsReview = () => {
   return (
     <>
       <h4 className="tab-header">
-        <img
-          onClick={() => handleBack()}
-          src="/images/icons/arrow-left-two.svg"
-        />
-        {activeOrder}
+        <Link href="/profile/ratings-and-reviews/">
+          <img
+            onClick={() => handleBack()}
+            src="/images/icons/arrow-left-two.svg"
+          />
+        </Link>
+        OrderID: {orderId}
       </h4>
 
       <div
@@ -143,48 +153,50 @@ const OrderItemsReview = () => {
         <div className="group">
           {cartItems.length > 0
             ? cartItems.map((product) => {
-                const myRating = product.ratings.myRating;
+                const myRating = product.rating ? product.rating : 0;
                 return (
-                  <div key={product.productId + product.size}>
+                  <div key={product.variant_id + product.size}>
                     <div className="thumbnail">
-                      <img src={product.thumbnail} alt={product.productName} />
+                      <img
+                        src={product.images.main_image}
+                        alt={product.product_name}
+                      />
                     </div>
                     <div className="details">
                       <div className="top">
-                        <h4>{product.productName}</h4>
-                        <span>({product.qty})</span>
+                        <h4>{product.product_name}</h4>
+                        <span>({product.quantity})</span>
                       </div>
                       <span>SIZE {product.size}</span>
                       <div className="ratings">
-                        <span>{product.copiesSold} Sold</span>
+                        {/* <span>{product.copiesSold} Sold</span>
                         <div>
                           <img src="/images/icons/full-star.svg" alt="star" />
                           <span>{product.ratings.averageRating}</span>
-                        </div>
+                        </div> */}
 
                         <div>
-                          <img
+                          {/* <img
                             className="point"
                             src="/images/icons/offline.svg"
                             alt="divider"
-                          />
-                          <span
-                            onClick={() =>
-                              openProductReviews(product.productId)
-                            }
+                          /> */}
+                          <Link
+                            href={`/profile/ratings-and-reviews/${orderId}/${product.product_id}`}
                             className="link"
                           >
-                            {product.ratings.ratingCount} Ratings
-                          </span>
+                            Reviews{" "}
+                            {/* {product.ratings.ratingCount} Ratings */}
+                          </Link>
                         </div>
                       </div>
 
                       <div className="pricing">
                         <span className="price">
-                          ${product.price.toFixed(2)}
+                          ${parseFloat(product.discount_price).toFixed(2)}
                         </span>
                         <span className="old-price">
-                          ${product.oldPrice.toFixed(2)}
+                          ${parseFloat(product.original_price).toFixed(2)}
                         </span>
                       </div>
                     </div>
@@ -203,7 +215,7 @@ const OrderItemsReview = () => {
                         ))}
                       </div>
                       <button
-                        onClick={() => toggleModal(product.productId)}
+                        onClick={() => toggleModal(product.product_id)}
                         className={myRating > 0 ? "rated" : ""}
                       >
                         Rate
@@ -254,6 +266,7 @@ const OrderItemsReview = () => {
           </div>
         </div>
       </div>
+      <Toast toasts={toasts} removeToast={removeToast} />
     </>
   );
 };

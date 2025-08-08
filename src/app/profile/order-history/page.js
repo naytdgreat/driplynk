@@ -19,6 +19,9 @@ import InformationSidebar from "../../../../components/ui/profile/sidebars/infor
 import OrderHistorySection from "../../../../components/ui/profile/contents/orderHistorySection";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
+import OrderHistory from "../../../../components/ui/profile/contents/orderHistory";
+import Link from "next/link";
+import ProfileTabs from "../../../../components/ui/profile/profileTabs";
 
 const EditProfile = () => {
   const router = useRouter();
@@ -43,49 +46,26 @@ const EditProfile = () => {
       <Navigation />
       <div className="bread-crumbs">
         <div>
-          <div>
+          <Link href={`/`}>
             <span>Shop</span>
             <img src="/images/icons/arrow-right.svg" />
-          </div>
-          <div>
+          </Link>
+          <Link href={`/profile`}>
             <span>Profile</span>
             <img src="/images/icons/arrow-right.svg" />
-          </div>
-          <div>
-            <span>Edit Profile</span>
-          </div>
+          </Link>
+          <Link href={`/profile/order-history`}>
+            <span>Order History</span>
+          </Link>
         </div>
       </div>
-      <div className="profile-tabs">
-        <div className="container">
-          <div
-            onClick={() => switchTab("profile")}
-            className={activeProfileTab === "profile" ? "active" : ""}
-          >
-            Profile
-          </div>
-          <div
-            onClick={() => switchTab("settings")}
-            className={activeProfileTab === "settings" ? "active" : ""}
-          >
-            Settings
-          </div>
-          <div
-            onClick={() => switchTab("information")}
-            className={activeProfileTab === "information" ? "active" : ""}
-          >
-            Information
-          </div>
-        </div>
-      </div>
+      <ProfileTabs activeTab={"profile"} />
       <div className="pro-content">
         <div className="sidebar-stage">
-          {activeProfileTab === "profile" && <ProfileSidebar />}
-          {activeProfileTab === "settings" && <SettingsSidebar />}
-          {activeProfileTab === "information" && <InformationSidebar />}
+          <ProfileSidebar />
         </div>
         <div className="content-stage">
-          <OrderHistorySection />
+          <OrderHistory />
         </div>
       </div>
     </div>

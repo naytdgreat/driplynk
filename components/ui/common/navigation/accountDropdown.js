@@ -2,9 +2,9 @@ import { useRouter } from "next/navigation";
 import { useState, useRef, useEffect } from "react";
 import { selectActiveNav } from "@/redux/selectors/uiSelectors";
 import { useDispatch, useSelector } from "react-redux";
-import { setActiveProfileTab } from "@/redux/actions/uiActions";
 import { logoutUser } from "@/redux/actions/authActions";
 import { useAuth } from "@/hooks/useAuth";
+import Link from "next/link";
 
 const AccountDropdown = (props) => {
   const { isAuthenticated, user } = useAuth();
@@ -20,10 +20,6 @@ const AccountDropdown = (props) => {
 
   const dispatch = useDispatch();
   const activeNav = useSelector(selectActiveNav);
-  const switchTab = (selected) => {
-    dispatch(setActiveProfileTab(selected));
-    router.push(`/profile`);
-  };
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -79,9 +75,9 @@ const AccountDropdown = (props) => {
             </div>
           </div>
           <nav className="body">
-            <span onClick={() => switchTab("profile")}>Profile</span>
-            <span onClick={() => switchTab("settings")}>Settings</span>
-            <span onClick={() => switchTab("information")}>Information</span>
+            <span onClick={() => router.push("/profile")}>Profile</span>
+            <span onClick={() => router.push("/settings")}>Settings</span>
+            <span onClick={() => router.push("/information")}>Information</span>
             <span onClick={handleLogout}>Logout</span>
           </nav>
         </div>

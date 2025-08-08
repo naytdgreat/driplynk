@@ -10,9 +10,7 @@ const OrderHistorySection = () => {
 
   return (
     <div>
-      {activeOrderHistoryPage === "orderHistory" && <OrderHistory />}
-      {activeOrderHistoryPage === "orderInfo" && <OrderInfo />}
-      {activeOrderHistoryPage === "orderItems" && <OrderItems />}
+      <OrderHistory />
     </div>
   );
 };

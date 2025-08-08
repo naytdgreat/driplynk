@@ -7,6 +7,7 @@ import FormsHeader from "../../../components/ui/forms/formsHeader";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Toast, useToast } from "@/hooks/toast";
+import ThreeDAvatar from "../../../components/ui/profile/contents/threeDAvatar";
 
 const FittingDataPage = () => {
   const { toasts, addToast, removeToast } = useToast();
@@ -180,7 +181,9 @@ const FittingDataPage = () => {
               subheading="We help you create your virtual model"
             />
 
-            <form className="signup-form" onSubmit={handleSubmit(onSubmit)}>
+            <ThreeDAvatar />
+
+            {/* <form className="signup-form" onSubmit={handleSubmit(onSubmit)}>
               <div className="button-options">
                 <button
                   onClick={() => handleGender("male")}
@@ -328,7 +331,7 @@ const FittingDataPage = () => {
                   !clotheSize
                 }
               />
-            </form>
+            </form> */}
           </div>
         </div>
 
