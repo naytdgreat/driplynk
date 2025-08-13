@@ -187,6 +187,7 @@
 .overview {
   display: flex;
   justify-content: space-between;
+  margin-bottom: 16px;
 }
 .overview > div {
   padding: 16px;
@@ -210,6 +211,7 @@
   justify-content: space-between;
   align-items: center;
   padding-bottom: 15px;
+  margin-bottom: 15px;
 }
 .overview > div > header.border {
   border-bottom: 1px solid rgba(225, 228, 234, 1);
@@ -276,6 +278,7 @@
   display: inline-flex;
   align-items: center;
   font-size: 12px;
+  padding: 0px 10px 0px 2px;
 }
 .bullet-point > svg {
   margin-right: 5px;
@@ -321,4 +324,334 @@
 }
 .cat-details > div > div > div > .amount {
   font-weight: 600;
+}
+.admintable {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0px 20px 0px;
+  font-size: 14px;
+}
+.admintable > thead {
+  background-color: rgba(245, 247, 250, 1);
+}
+.theader {
+  display: flex;
+  align-items: center;
+  font-weight: 500;
+  gap: 5px;
+}
+.admintable th {
+  background-color: #f2f2f2;
+  padding: 6px;
+  color: rgba(82, 88, 102, 1);
+}
+.admintable th:first-child {
+  border-radius: 8px 0 0 8px;
+}
+.admintable th:last-child {
+  border-radius: 0 8px 8px 0;
+}
+.admintable td {
+  padding: 12px 6px;
+  border-bottom: 1px solid rgba(225, 228, 234, 1);
+  font-size: 14px;
+  color: rgba(82, 88, 102, 1);
+}
+.admintable tr:last-child td {
+  border-bottom: none;
+}
+.card-one {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.card-one > img {
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+}
+.card-one > div {
+  display: flex;
+  flex-direction: column;
+}
+.card-one > div > h5 {
+  margin-bottom: 5px;
+}
+.card-one > div > span {
+  font-size: 12px;
+  color: rgba(82, 88, 102, 1);
+}
+
+.card-two {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.card-two > img {
+  border-radius: 6px;
+  min-width: 40px;
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+}
+.card-two > div {
+  display: flex;
+  flex-direction: column;
+}
+.card-two > div > span {
+  color: rgba(82, 88, 102, 1);
+  font-size: 12px;
+}
+.card-two > div > h4 {
+  margin-bottom: 5px;
+  font-size: 14px;
+  color: rgba(14, 18, 27, 1);
+}
+
+.invent-overview {
+}
+.invent-overview > div {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 0px;
+  border-bottom: 1px solid #eeeeee;
+}
+.invent-overview > div:last-child {
+  border-bottom: none;
+}
+.invent-overview > div > img {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+}
+
+.invent-overview > div > div > a {
+  display: block;
+  margin-bottom: 5px;
+}
+
+.invent-overview > div > div > a.heading {
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(14, 18, 27, 1);
+}
+.invent-overview > div > div > a.subheading {
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(82, 88, 102, 1);
+  text-decoration: underline;
+}
+
+.invent-overview > div > div > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: rgba(113, 119, 132, 1);
+  font-size: 12px;
+}
+.invent-overview > div > div > div > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.invent-overview > div > div > div > svg {
+  color: rgba(202, 207, 216, 1);
+}
+
+.t-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.orders-overview {
+}
+.orders-overview > div {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border-bottom: 1px solid #eeeeee;
+  padding: 12px 0px;
+}
+.orders-overview > div:last-child {
+  border-bottom: none;
+}
+
+.orders-overview > div > svg {
+  color: rgba(153, 160, 174, 1);
+}
+.orders-overview > div.completed > svg {
+  color: rgba(31, 193, 107, 1);
+}
+.orders-overview > div > div > div.header {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.orders-overview > div > div > div.header > svg {
+  color: rgba(14, 18, 27, 1);
+}
+.orders-overview > div.completed > div > div.header > svg {
+  color: rgba(153, 160, 174, 1);
+}
+
+.orders-overview > div > div > div.header > span {
+  color: rgba(82, 88, 102, 1);
+}
+.orders-overview > div.completed > div > div.header > span {
+  color: rgba(153, 160, 174, 1);
+}
+
+.orders-overview > div > div > div.header > h4 {
+  color: rgba(14, 18, 27, 1);
+}
+.orders-overview > div.completed > div > div.header > h4 {
+  color: rgba(153, 160, 174, 1);
+}
+
+.orders-overview > div > div > div.info {
+  display: flex;
+  flex-flow: wrap;
+  align-items: center;
+  gap: 8px;
+  color: rgba(113, 119, 132, 1);
+  margin-bottom: 10px;
+}
+
+.orders-overview > div.completed > div > div.info {
+  color: rgba(153, 160, 174, 1);
+}
+.orders-overview > div > div > div.info > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.orders-overview > div > div > div.info > div > svg {
+  font-size: 20px;
+}
+.orders-overview > div > div > div.info > svg {
+  color: rgba(153, 160, 174, 1);
+}
+.orders-overview > div > div > div.statuses {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.stock-level {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 5px;
+}
+.stock-level > span {
+  font-size: 12px;
+  color: rgba(82, 88, 102, 1);
+}
+.stock-level > span:first-child {
+  font-size: 12px;
+  color: rgba(14, 18, 27, 1);
+}
+.table-actions {
+  position: relative;
+}
+.table-actions > div {
+  position: absolute;
+  top: 40px;
+  right: 0px;
+  /* transform: translateY(-50%); */
+  min-width: 170px;
+  padding: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background-color: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  z-index: 99;
+}
+.table-actions > span {
+  display: flex;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  border-radius: 6px;
+}
+.table-actions > span:hover {
+  background-color: rgba(245, 247, 250, 1);
+}
+.table-actions > div > span {
+  display: block;
+  padding: 8px 8px;
+  cursor: pointer;
+}
+.table-actions > div > span:hover {
+  color: black;
+}
+
+.invent-filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.table-filters {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.table-filters > .date-range-container {
+  position: relative;
+}
+.table-filters > .date-range-container > button {
+  border-radius: 10px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  height: 45px;
+  border: 1px solid #eeeeee;
+  padding: 0px 12px;
+  background-color: transparent;
+  font-size: 14px;
+}
+.table-filters > .date-range-container > button > svg {
+  font-size: 18px;
+}
+
+.table-filters > .date-range-container > div {
+  position: absolute;
+  z-index: 99;
+}
+
+.pagination {
+  position: relative;
+}
+.pagination > span {
+  font-size: 14px;
+}
+.pagination > div {
+  position: absolute;
+  width: 100%;
+  top: -7px;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  align-items: center;
+}
+.pagination > div > span {
+  min-width: 32px;
+  height: 32px;
+  border: 1px solid rgba(225, 228, 234, 1);
+  border-radius: 8px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+}
+.pagination > div > span.active {
+  background-color: rgba(245, 247, 250, 1);
+}
+.pagination > div > svg {
+  cursor: pointer;
 }

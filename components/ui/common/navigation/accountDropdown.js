@@ -68,7 +68,14 @@ const AccountDropdown = (props) => {
           className={`account-drpdwn ${display ? "show" : ""}`}
         >
           <div className="head">
-            <img src="/images/illustrations/avatar.png" alt="avatar" />
+            <img
+              src={
+                isAuthenticated
+                  ? user.avatar
+                  : "/images/illustrations/avatar.png"
+              }
+              alt="avatar"
+            />
             <div>
               <h4>{user.name}</h4>
               <span>{user.email}</span>

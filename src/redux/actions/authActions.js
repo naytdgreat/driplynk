@@ -40,7 +40,8 @@ export const loginUser = (credentials) => async (dispatch) => {
         id: response.data.data.user_id,
         name: response.data.data.name,
         email: response.data.data.email,
-        role: response.data.data.role,
+        roles: response.data.data.roles,
+        avatar: response.data.data.avatar,
       },
       accessToken: response.data.data.authorization.access_token,
     };
