@@ -86,3 +86,17 @@ export function cleanAndFormat(text) {
 export function formatToNumber(amount) {
   return `${amount.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
 }
+
+export function containsPath(text, path) {
+  // Ensure the path ends with '/' for proper matching
+  // (unless it's an exact match without trailing slash)
+  if (!path.endsWith("/")) {
+    path = path + "/";
+  }
+
+  // Check if the text starts with the path
+  // or contains the path followed by more path segments
+  return (
+    text.startsWith(path) || text.includes(path) || text === path.slice(0, -1)
+  ); // Check for exact match without trailing slash
+}

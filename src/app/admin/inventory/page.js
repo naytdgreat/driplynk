@@ -2,19 +2,10 @@
 import Link from "next/link";
 import "../../../styles/admin.css";
 import { PiCalendarBlank, PiCubeLight } from "react-icons/pi";
-import { BiExpandVertical, BiFontSize } from "react-icons/bi";
-import { MdArrowForwardIos } from "react-icons/md";
-import {
-  RiCheckboxCircleFill,
-  RiCheckLine,
-  RiLayoutGridLine,
-} from "react-icons/ri";
+
+import { RiCheckboxCircleFill } from "react-icons/ri";
 import { PiUsersThree } from "react-icons/pi";
 import { CgLock, CgNotes } from "react-icons/cg";
-import { RiReceiptLine } from "react-icons/ri";
-import { RiMegaphoneLine } from "react-icons/ri";
-import { RiSettings2Line } from "react-icons/ri";
-import { PiHeadphones } from "react-icons/pi";
 import { HiOutlinePlusSmall } from "react-icons/hi2";
 import { RiStarSmileLine } from "react-icons/ri";
 import { BsFileEarmarkBarGraph } from "react-icons/bs";
@@ -23,7 +14,7 @@ import Badge from "../../../../components/ui/common/badge";
 import BulletText from "../../../../components/ui/common/bullets";
 import { RiArrowRightUpFill } from "react-icons/ri";
 import { RiArrowLeftDownFill } from "react-icons/ri";
-import { RiStore2Line } from "react-icons/ri";
+
 import { RiExpandUpDownLine } from "react-icons/ri";
 import BulletWithBg from "../../../../components/ui/common/bulletWithBg";
 import BadgeWithIcon from "../../../../components/ui/common/badgeWithIcon";
@@ -45,10 +36,7 @@ import { DateRange } from "react-date-range";
 import { format } from "date-fns";
 import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
-import { FiChevronLeft } from "react-icons/fi";
-import { FiChevronRight } from "react-icons/fi";
-import { FiChevronsLeft } from "react-icons/fi";
-import { FiChevronsRight } from "react-icons/fi";
+
 import api from "@/api/api";
 import { current } from "@reduxjs/toolkit";
 import { ca } from "date-fns/locale";
@@ -58,6 +46,8 @@ import {
   getStockLevel,
   trimString,
 } from "@/common/commonFunctions";
+import Pagination from "../../../../components/admin/pagination";
+import AdminSidebar from "../../../../components/admin/sidebar/sidebar";
 
 async function getCategories() {
   try {
@@ -80,6 +70,7 @@ const Inventory = () => {
   const [products, setProducts] = useState([]);
   const [pagination, setPagination] = useState({});
   const [categories, setCategories] = useState([]);
+  const [currentPage, setCurrentPage] = useState(1);
 
   const fetchCategories = async () => {
     try {
@@ -97,20 +88,24 @@ const Inventory = () => {
     fetchCategories();
   }, []);
 
-  const fetchProducts = async (more = false) => {
+  const fetchProducts = async () => {
     try {
       setLoading(true);
-      const response = await api.get("/dashboard/products");
+      const response = await api.get("/dashboard/products", {
+        params: {
+          page: currentPage,
+        },
+      });
       const retrievedData = response?.data?.data || [];
       setProducts(retrievedData.products);
       const paginationData = {
-        currentPage: retrievedData.current_page,
-        total: retrievedData.total,
-        hasNext: retrievedData.has_next,
-        hasPrev: retrievedData.has_prev,
-        perPage: retrievedData.per_page,
-        offset: retrievedData.offset,
-        total_pages: retrievedData.total_pages,
+        currentPage: retrievedData.pagination.current_page,
+        total: retrievedData.pagination.total,
+        hasNext: retrievedData.pagination.has_next,
+        hasPrev: retrievedData.pagination.has_prev,
+        perPage: retrievedData.pagination.per_page,
+        offset: retrievedData.pagination.offset,
+        totalPages: retrievedData.pagination.total_pages,
       };
       setPagination(paginationData);
     } catch (error) {
@@ -123,9 +118,7 @@ const Inventory = () => {
 
   useEffect(() => {
     fetchProducts();
-  }, []);
-
-  console.log("categories", categories);
+  }, [currentPage]);
 
   const handleSort = () => {
     console.log("Sorting...");
@@ -178,109 +171,7 @@ const Inventory = () => {
 
   return (
     <div className="admin">
-      <aside>
-        <header>
-          <Link href="/admin">
-            <img
-              className="logo"
-              src="/images/icons/driplynk-logo.svg"
-              alt="driplynk logo"
-            />
-          </Link>
-          <BiExpandVertical className="expand" />
-        </header>
-        <div className="links">
-          <header>MAIN</header>
-          <div className="grp">
-            <div className="active">
-              <span></span>
-              <div>
-                <div>
-                  <RiLayoutGridLine /> <span>Dashboard</span>
-                </div>
-                <MdArrowForwardIos />
-              </div>
-            </div>
-            <div className="">
-              <span></span>
-              <div>
-                <div>
-                  <PiCubeLight /> <span>Inventory</span>
-                </div>
-                <MdArrowForwardIos />
-              </div>
-            </div>
-            <div className="">
-              <span></span>
-              <div>
-                <div>
-                  <PiUsersThree /> <span>User Management</span>
-                </div>
-                <MdArrowForwardIos />
-              </div>
-            </div>
-            <div className="">
-              <span></span>
-              <div>
-                <div>
-                  <RiStore2Line /> <span>Sellers List</span>
-                </div>
-                <MdArrowForwardIos />
-              </div>
-            </div>
-            <div className="">
-              <span></span>
-              <div>
-                <div>
-                  <CgNotes /> <span>Orders</span>
-                </div>
-                <MdArrowForwardIos />
-              </div>
-            </div>
-            <div className="">
-              <span></span>
-              <div>
-                <div>
-                  <RiReceiptLine /> <span>Payments</span>
-                </div>
-                <MdArrowForwardIos />
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className="links">
-          <header>OTHERS</header>
-          <div className="grp">
-            <div className="active">
-              <span></span>
-              <div>
-                <div>
-                  <RiMegaphoneLine /> <span>Campaign</span>
-                </div>
-                <MdArrowForwardIos />
-              </div>
-            </div>
-            <div className="">
-              <span></span>
-              <div>
-                <div>
-                  <RiSettings2Line /> <span>Settings</span>
-                </div>
-                <MdArrowForwardIos />
-              </div>
-            </div>
-            <div className="">
-              <span></span>
-              <div>
-                <div>
-                  <PiHeadphones /> <span>Support</span>
-                </div>
-                <MdArrowForwardIos />
-              </div>
-            </div>
-          </div>
-        </div>
-      </aside>
+      <AdminSidebar />
       <main>
         <AdminNavigation />
         <div className="content">
@@ -569,19 +460,12 @@ const Inventory = () => {
                     </tbody>
                   </table>
 
-                  <div className="pagination">
-                    <span>Page 1 of 8</span>
-                    <div>
-                      <FiChevronsLeft />
-                      <FiChevronLeft />
-                      <span>1</span>
-                      <span className="active">2</span>
-                      <span>3</span>
-                      <span>4</span>
-                      <FiChevronRight />
-                      <FiChevronsRight />
-                    </div>
-                  </div>
+                  <Pagination
+                    data={pagination}
+                    onPageChange={(newPage) => {
+                      setCurrentPage(newPage);
+                    }}
+                  />
                 </div>
               </div>
             </>
