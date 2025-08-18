@@ -51,14 +51,20 @@ import { current } from "@reduxjs/toolkit";
 import { ca } from "date-fns/locale";
 import {
   cleanAndFormat,
+  formatDate,
   formatToNumber,
   getStockLevel,
   trimString,
 } from "@/common/commonFunctions";
 import Pagination from "../../../../components/admin/pagination";
 import AdminSidebar from "../../../../components/admin/sidebar/sidebar";
+import { IoWarning } from "react-icons/io5";
+import { MdError } from "react-icons/md";
+import { useRouter } from "next/navigation";
+import AddSeller from "../../../../components/admin/addSeller";
 
 const SellersListPage = () => {
+  const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [statsLoading, setStatsLoading] = useState(false);
   const [sellers, setSellers] = useState([]);
@@ -153,6 +159,8 @@ const SellersListPage = () => {
     setShowDateRangeCalendar(!showDateRangeCalendar);
   };
 
+  const [addSellerDisplay, setAddSellerDisplay] = useState(false);
+
   return (
     <div className="admin">
       <AdminSidebar />
@@ -165,7 +173,7 @@ const SellersListPage = () => {
                 <h2>Sellers List</h2>
                 <span>Manage and keep track of your sellers</span>
               </div>
-              <button>
+              <button onClick={() => setAddSellerDisplay(true)}>
                 <HiOutlinePlusSmall /> Add Seller
               </button>
             </div>
@@ -242,175 +250,181 @@ const SellersListPage = () => {
                     />
                   </div>
                 </div>
-                {loading ? (
-                  <div>Loading sellers...</div>
-                ) : (
-                  <table className="admintable">
-                    <thead>
+                <table className="admintable">
+                  <thead>
+                    <tr>
+                      <td></td>
+                      <th>
+                        <div className="theader">
+                          <span>Seller Name</span>
+                          <RiExpandUpDownLine
+                            onClick={() => handleSort("name")}
+                          />
+                        </div>
+                      </th>
+                      <th>
+                        <div className="theader">
+                          <span>Category</span>
+                          <RiExpandUpDownLine
+                            onClick={() => handleSort("category")}
+                          />
+                        </div>
+                      </th>
+                      <th>
+                        <div className="theader">
+                          <span>KVK</span>
+                          <RiExpandUpDownLine
+                            onClick={() => handleSort("kvk")}
+                          />
+                        </div>
+                      </th>
+                      <th>
+                        <div className="theader">
+                          <span>Date</span>
+                          <RiExpandUpDownLine
+                            onClick={() => handleSort("date")}
+                          />
+                        </div>
+                      </th>
+                      <th>
+                        <div className="theader">
+                          <span>Status</span>
+                          <RiExpandUpDownLine
+                            onClick={() => handleSort("status")}
+                          />
+                        </div>
+                      </th>
+                      <th>
+                        <div className="theader">
+                          <span>Sales & Products</span>
+                          <RiExpandUpDownLine
+                            onClick={() => handleSort("price")}
+                          />
+                        </div>
+                      </th>
+                      <td></td>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {loading ? (
                       <tr>
-                        <td></td>
-                        <th>
-                          <div className="theader">
-                            <span>Seller Name</span>
-                            <RiExpandUpDownLine
-                              onClick={() => handleSort("name")}
-                            />
-                          </div>
-                        </th>
-                        <th>
-                          <div className="theader">
-                            <span>Category</span>
-                            <RiExpandUpDownLine
-                              onClick={() => handleSort("category")}
-                            />
-                          </div>
-                        </th>
-                        <th>
-                          <div className="theader">
-                            <span>KVK</span>
-                            <RiExpandUpDownLine
-                              onClick={() => handleSort("kvk")}
-                            />
-                          </div>
-                        </th>
-                        <th>
-                          <div className="theader">
-                            <span>Date</span>
-                            <RiExpandUpDownLine
-                              onClick={() => handleSort("date")}
-                            />
-                          </div>
-                        </th>
-                        <th>
-                          <div className="theader">
-                            <span>Status</span>
-                            <RiExpandUpDownLine
-                              onClick={() => handleSort("status")}
-                            />
-                          </div>
-                        </th>
-                        <th>
-                          <div className="theader">
-                            <span>Sales & Products</span>
-                            <RiExpandUpDownLine
-                              onClick={() => handleSort("price")}
-                            />
-                          </div>
-                        </th>
-                        <td></td>
+                        <td colSpan="8">Loading sellers...</td>
                       </tr>
-                    </thead>
-                    <tbody>
-                      {sellers.length > 0 ? (
-                        sellers.map((seller) => {
-                          return (
-                            <tr key={seller.id}>
-                              <td>
-                                <input type="checkbox" />
-                              </td>
-                              <td width={"300px"}>
-                                <div className="card-one">
-                                  <img
-                                    src={
-                                      seller.avatar
-                                        ? seller.avatar
-                                        : "/images/illustrations/avatar.png"
+                    ) : sellers.length > 0 ? (
+                      sellers.map((seller) => {
+                        const dateTime = seller.created_at.split(" ");
+                        const date = dateTime[0];
+                        return (
+                          <tr key={seller.id}>
+                            <td>
+                              <input type="checkbox" />
+                            </td>
+                            <td width={"300px"}>
+                              <div className="card-one">
+                                <img
+                                  src={
+                                    seller.avatar
+                                      ? seller.avatar
+                                      : "/images/illustrations/avatar.png"
+                                  }
+                                />
+                                <div>
+                                  <h4
+                                    style={{ cursor: "pointer" }}
+                                    onClick={() =>
+                                      router.push(
+                                        `/admin/sellers-list/${seller.id}`
+                                      )
                                     }
-                                  />
-                                  <div>
-                                    <h4>{trimString(seller.name, 60)}</h4>
-                                    <span>{seller.email}</span>
-                                  </div>
+                                  >
+                                    {trimString(seller.name, 60)}
+                                  </h4>
+                                  <span>{seller.email}</span>
                                 </div>
-                              </td>
-                              <td>
-                                {seller.category === "SR" && (
-                                  <BulletWithBg
-                                    pointColor="rgba(51, 92, 255, 1)"
-                                    bgColor="rgba(235, 241, 255, 1)"
-                                    text={seller.category}
-                                    bRadius="6px"
-                                  />
-                                )}
-                                {seller.category === "API" && (
-                                  <BulletWithBg
-                                    pointColor="rgba(125, 82, 244, 1)"
-                                    bgColor="rgba(239, 235, 255, 1)"
-                                    text={seller.category}
-                                    bRadius="6px"
-                                  />
-                                )}
-                              </td>
-                              <td>
-                                <span>
-                                  {seller.kvk_number
-                                    ? seller.kvk_number
-                                    : "-------"}
-                                </span>
-                              </td>
-
-                              <td>{seller.created_at}</td>
-                              <td>
-                                {seller.status === "unverified" && (
-                                  <BadgeWithIcon
-                                    text={cleanAndFormat(seller.status)}
-                                    type="error"
-                                    color="rgba(251, 55, 72, 1)"
-                                    bRadius="6px"
-                                    icon={
-                                      <RiCheckboxCircleFill
-                                        style={{ fontSize: "16px" }}
-                                      />
-                                    }
-                                  />
-                                )}
-                                {seller.status === "pending" && (
-                                  <BadgeWithIcon
-                                    text={cleanAndFormat(seller.status)}
-                                    type="warning"
-                                    color="rgba(255, 132, 71, 1)"
-                                    bRadius="6px"
-                                    icon={
-                                      <RiCheckboxCircleFill
-                                        style={{ fontSize: "16px" }}
-                                      />
-                                    }
-                                  />
-                                )}
-                                {seller.status === "verified" && (
-                                  <BadgeWithIcon
-                                    text={cleanAndFormat(seller.status)}
-                                    type="success"
-                                    color="rgba(31, 193, 107, 1)"
-                                    bRadius="6px"
-                                    icon={
-                                      <RiCheckboxCircleFill
-                                        style={{ fontSize: "16px" }}
-                                      />
-                                    }
-                                  />
-                                )}
-                              </td>
-                              <td>
-                                <span>
-                                  Orders: {seller.total_orders} <br />
-                                  products: {seller.total_products}
-                                </span>
-                              </td>
-                              <td>
-                                <TableOptions productId={seller.id} />
-                              </td>
-                            </tr>
-                          );
-                        })
-                      ) : (
-                        <tr>
-                          <td colSpan="8">No products found</td>
-                        </tr>
-                      )}
-                    </tbody>
-                  </table>
-                )}
+                              </div>
+                            </td>
+                            <td>
+                              {seller.category === "SR" && (
+                                <BulletWithBg
+                                  pointColor="rgba(51, 92, 255, 1)"
+                                  bgColor="rgba(235, 241, 255, 1)"
+                                  text={seller.category}
+                                  bRadius="6px"
+                                />
+                              )}
+                              {seller.category === "API" && (
+                                <BulletWithBg
+                                  pointColor="rgba(125, 82, 244, 1)"
+                                  bgColor="rgba(239, 235, 255, 1)"
+                                  text={seller.category}
+                                  bRadius="6px"
+                                />
+                              )}
+                            </td>
+                            <td>
+                              <span>
+                                {seller.kvk_number
+                                  ? seller.kvk_number
+                                  : "-------"}
+                              </span>
+                            </td>
+                            <td>{formatDate(date)}</td>
+                            <td>
+                              {seller.status === "unverified" && (
+                                <BadgeWithIcon
+                                  text={cleanAndFormat(seller.status)}
+                                  type="error"
+                                  color="rgba(251, 55, 72, 1)"
+                                  bRadius="6px"
+                                  icon={
+                                    <MdError style={{ fontSize: "16px" }} />
+                                  }
+                                />
+                              )}
+                              {seller.status === "pending" && (
+                                <BadgeWithIcon
+                                  text={cleanAndFormat(seller.status)}
+                                  type="warning"
+                                  color="rgba(255, 132, 71, 1)"
+                                  bRadius="6px"
+                                  icon={
+                                    <IoWarning style={{ fontSize: "16px" }} />
+                                  }
+                                />
+                              )}
+                              {seller.status === "verified" && (
+                                <BadgeWithIcon
+                                  text={cleanAndFormat(seller.status)}
+                                  type="success"
+                                  color="rgba(31, 193, 107, 1)"
+                                  bRadius="6px"
+                                  icon={
+                                    <RiCheckboxCircleFill
+                                      style={{ fontSize: "16px" }}
+                                    />
+                                  }
+                                />
+                              )}
+                            </td>
+                            <td>
+                              <span>
+                                Orders: {seller.total_orders} <br />
+                                products: {seller.total_products}
+                              </span>
+                            </td>
+                            <td>
+                              <TableOptions productId={seller.id} />
+                            </td>
+                          </tr>
+                        );
+                      })
+                    ) : (
+                      <tr>
+                        <td colSpan="8">No sellers found</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
 
                 <Pagination
                   data={pagination}
@@ -423,6 +437,9 @@ const SellersListPage = () => {
           </>
         </div>
       </main>
+      {addSellerDisplay && (
+        <AddSeller onClose={() => setAddSellerDisplay(false)} />
+      )}
     </div>
   );
 };

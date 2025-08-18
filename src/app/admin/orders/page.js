@@ -51,12 +51,17 @@ import { current } from "@reduxjs/toolkit";
 import { ca } from "date-fns/locale";
 import {
   cleanAndFormat,
+  formatDate,
   formatToNumber,
   getStockLevel,
   trimString,
 } from "@/common/commonFunctions";
 import Pagination from "../../../../components/admin/pagination";
 import AdminSidebar from "../../../../components/admin/sidebar/sidebar";
+import { HiInformationCircle } from "react-icons/hi2";
+import { IoWarning } from "react-icons/io5";
+import { MdError } from "react-icons/md";
+import OrderInfoSide from "../../../../components/admin/orderInfoSide";
 
 const OrdersPage = () => {
   const [loading, setLoading] = useState(false);
@@ -64,23 +69,35 @@ const OrdersPage = () => {
   const [orders, setOrders] = useState([]);
   const [pagination, setPagination] = useState({});
   const [currentPage, setCurrentPage] = useState(1);
-  const [sellerStatistics, setSellerStatistics] = useState({
-    totalSellers: 0,
-    verifiedSellers: 0,
-    unverifiedSellers: 0,
-    pendingSellers: 0,
+  const [orderStatistics, setOrderStatistics] = useState({
+    totalOrders: 0,
+    newOrders: 0,
+    deliveredOrders: 0,
+    totalCustomers: 0,
+    percentage_change: {
+      total_orders: 0,
+      new_orders: 0,
+      delivered_orders: 0,
+      total_customers: 0,
+    },
   });
 
-  const fetchSellerStatistics = async () => {
+  const fetchOrderStatistics = async () => {
     try {
       setStatsLoading(true);
-      const response = await api.get("/dashboard/seller-stats", {});
+      const response = await api.get("/dashboard/order-statistics", {});
       const retrievedData = response?.data?.data || {};
-      setSellerStatistics({
-        totalSellers: retrievedData.total_sellers,
-        verifiedSellers: retrievedData.verified_sellers,
-        unverifiedSellers: retrievedData.unverified_sellers,
-        pendingSellers: retrievedData.pending_sellers,
+      setOrderStatistics({
+        totalOrders: retrievedData.total_orders,
+        newOrders: retrievedData.new_orders,
+        deliveredOrders: retrievedData.delivered_orders,
+        totalCustomers: retrievedData.total_customers,
+        percentage_change: {
+          total_orders: retrievedData.percentage_change.total_orders,
+          new_orders: retrievedData.percentage_change.new_orders,
+          delivered_orders: retrievedData.percentage_change.delivered_orders,
+          total_customers: retrievedData.percentage_change.total_customers,
+        },
       });
     } catch (error) {
       console.error("Failed to fetch protected data:", error);
@@ -91,9 +108,8 @@ const OrdersPage = () => {
   };
 
   useEffect(() => {
-    fetchSellerStatistics();
+    fetchOrderStatistics();
   }, []);
-  console.log(sellerStatistics);
 
   const fetchOrders = async () => {
     try {
@@ -153,6 +169,13 @@ const OrdersPage = () => {
     setShowDateRangeCalendar(!showDateRangeCalendar);
   };
 
+  const [selectedOrderId, setSelectedOrderId] = useState(null);
+  const [orderInfoDisplay, setOrderInfoDisplay] = useState(false);
+  const handleOrderInfoDisplay = (orderId) => {
+    setSelectedOrderId(orderId);
+    setOrderInfoDisplay(true);
+  };
+
   return (
     <div className="admin">
       <AdminSidebar />
@@ -162,7 +185,7 @@ const OrdersPage = () => {
           <>
             <div className="top-head">
               <div className="left">
-                <h2>Sellers List</h2>
+                <h2>Orders</h2>
                 <span>Manage and keep track of your sellers</span>
               </div>
               <button>
@@ -174,20 +197,70 @@ const OrdersPage = () => {
             ) : (
               <div className="summaries">
                 <div>
-                  <span className="top">Total Sellers</span>
-                  <h2>{sellerStatistics.totalSellers}</h2>
+                  <span className="top">Total Orders</span>
+                  <h2>{orderStatistics.totalOrders}</h2>
+                  <Badge
+                    text={orderStatistics.percentage_change.total_orders + "%"}
+                    type={
+                      orderStatistics.percentage_change.total_orders > 0
+                        ? "success"
+                        : orderStatistics.percentage_change.total_orders === 0
+                        ? "warning"
+                        : "danger"
+                    }
+                  />
+                  <span className="stats-period">This month</span>
                 </div>
                 <div>
-                  <span className="top">Verified Sellers</span>
-                  <h2>{sellerStatistics.verifiedSellers}</h2>
+                  <span className="top">New Orders</span>
+                  <h2>{orderStatistics.newOrders}</h2>
+                  <Badge
+                    text={orderStatistics.percentage_change.new_orders + "%"}
+                    type={
+                      orderStatistics.percentage_change.new_orders > 0
+                        ? "success"
+                        : orderStatistics.percentage_change.new_orders === 0
+                        ? "warning"
+                        : "danger"
+                    }
+                  />
+                  <span className="stats-period">This month</span>
                 </div>
                 <div>
-                  <span className="top">Unverified Sellers</span>
-                  <h2>{sellerStatistics.unverifiedSellers}</h2>
+                  <span className="top">Delivered Orders</span>
+                  <h2>{orderStatistics.deliveredOrders}</h2>
+                  <Badge
+                    text={
+                      orderStatistics.percentage_change.delivered_orders + "%"
+                    }
+                    type={
+                      orderStatistics.percentage_change.delivered_orders > 0
+                        ? "success"
+                        : orderStatistics.percentage_change.delivered_orders ===
+                          0
+                        ? "warning"
+                        : "danger"
+                    }
+                  />
+                  <span className="stats-period">This month</span>
                 </div>
                 <div>
-                  <span className="top">Pending Sellers</span>
-                  <h2>{sellerStatistics.pendingSellers}</h2>
+                  <span className="top">Total Customers</span>
+                  <h2>{orderStatistics.totalCustomers}</h2>
+                  <Badge
+                    text={
+                      orderStatistics.percentage_change.total_customers + "%"
+                    }
+                    type={
+                      orderStatistics.percentage_change.total_customers > 0
+                        ? "success"
+                        : orderStatistics.percentage_change.total_customers ===
+                          0
+                        ? "warning"
+                        : "danger"
+                    }
+                  />
+                  <span className="stats-period">All time</span>
                 </div>
               </div>
             )}
@@ -242,53 +315,51 @@ const OrdersPage = () => {
                     />
                   </div>
                 </div>
-                {loading ? (
-                  <div>Loading sellers...</div>
-                ) : (
-                  <table className="admintable">
-                    <thead>
-                      <tr>
-                        <th>
-                          <div className="theader">
-                            <span>Order Number</span>
-                            <RiExpandUpDownLine
-                              onClick={() => handleSort("id")}
-                            />
-                          </div>
-                        </th>
-                        <th>
-                          <div className="theader">
-                            <span>Date & Time</span>
-                            <RiExpandUpDownLine
-                              onClick={() => handleSort("date")}
-                            />
-                          </div>
-                        </th>
-                        <th>
-                          <div className="theader">
-                            <span>Payment</span>
-                            <RiExpandUpDownLine
-                              onClick={() => handleSort("payment")}
-                            />
-                          </div>
-                        </th>
-                        <th>
-                          <div className="theader">
-                            <span>Amount</span>
-                            <RiExpandUpDownLine
-                              onClick={() => handleSort("amount")}
-                            />
-                          </div>
-                        </th>
-                        <th>
-                          <div className="theader">
-                            <span>Status</span>
-                            <RiExpandUpDownLine
-                              onClick={() => handleSort("status")}
-                            />
-                          </div>
-                        </th>
-                        <th>
+
+                <table className="admintable">
+                  <thead>
+                    <tr>
+                      <th>
+                        <div className="theader">
+                          <span>Order Number</span>
+                          <RiExpandUpDownLine
+                            onClick={() => handleSort("id")}
+                          />
+                        </div>
+                      </th>
+                      <th>
+                        <div className="theader">
+                          <span>Date & Time</span>
+                          <RiExpandUpDownLine
+                            onClick={() => handleSort("date")}
+                          />
+                        </div>
+                      </th>
+                      <th>
+                        <div className="theader">
+                          <span>Payment</span>
+                          <RiExpandUpDownLine
+                            onClick={() => handleSort("payment")}
+                          />
+                        </div>
+                      </th>
+                      <th>
+                        <div className="theader">
+                          <span>Amount</span>
+                          <RiExpandUpDownLine
+                            onClick={() => handleSort("amount")}
+                          />
+                        </div>
+                      </th>
+                      <th>
+                        <div className="theader">
+                          <span>Status</span>
+                          <RiExpandUpDownLine
+                            onClick={() => handleSort("status")}
+                          />
+                        </div>
+                      </th>
+                      {/* <th>
                           <div className="theader">
                             <span>Items</span>
                             <RiExpandUpDownLine
@@ -303,90 +374,109 @@ const OrdersPage = () => {
                               onClick={() => handleSort("time_left")}
                             />
                           </div>
-                        </th>
-                        <td></td>
+                        </th> */}
+                      <td></td>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {loading ? (
+                      <tr>
+                        <td colSpan={5}>Loading orders...</td>
                       </tr>
-                    </thead>
-                    <tbody>
-                      {orders.length > 0 ? (
-                        orders.map((order) => {
-                          return (
-                            <tr key={order.id}>
-                              <td>
-                                <input type="checkbox" />
-                              </td>
-                              <td width={"300px"}>
-                                <div className="card-one">
-                                  <span>
-                                    <BsJournalText />
-                                  </span>
-                                  <div>
-                                    <h4>Order {order.id}</h4>
-                                    <span>{order.user_email}</span>
-                                  </div>
+                    ) : orders.length > 0 ? (
+                      orders.map((order) => {
+                        const dateTime = order.created_at.split(" ");
+                        const date = dateTime[0];
+                        return (
+                          <tr key={order.id}>
+                            <td width={"300px"}>
+                              <div className="card-one">
+                                <span>
+                                  <BsJournalText />
+                                </span>
+                                <div>
+                                  <h4>Order {order.id}</h4>
+                                  <span>{order.user_email}</span>
                                 </div>
-                              </td>
-                              <td>{order.created_at}</td>
-                              <td>
-                                {seller.payment_status === "failed" && (
-                                  <BadgeWithIcon
-                                    text={cleanAndFormat(seller.payment_status)}
-                                    type="error"
-                                    color="rgba(251, 55, 72, 1)"
-                                    bRadius="6px"
-                                    icon={
-                                      <RiCheckboxCircleFill
-                                        style={{ fontSize: "16px" }}
-                                      />
-                                    }
-                                  />
-                                )}
-                                {seller.payment_status === "pending" && (
-                                  <BadgeWithIcon
-                                    text={cleanAndFormat(seller.payment_status)}
-                                    type="warning"
-                                    color="rgba(255, 132, 71, 1)"
-                                    bRadius="6px"
-                                    icon={
-                                      <RiCheckboxCircleFill
-                                        style={{ fontSize: "16px" }}
-                                      />
-                                    }
-                                  />
-                                )}
-                                {seller.payment_status === "successful" && (
-                                  <BadgeWithIcon
-                                    text={cleanAndFormat(seller.payment_status)}
-                                    type="success"
-                                    color="rgba(31, 193, 107, 1)"
-                                    bRadius="6px"
-                                    icon={
-                                      <RiCheckboxCircleFill
-                                        style={{ fontSize: "16px" }}
-                                      />
-                                    }
-                                  />
-                                )}
-                              </td>
-                              <td>${formatToNumber(order.total_amount)}</td>
-                              <td>
-                                {seller.category === "SR" && (
-                                  <BulletWithBg
-                                    pointColor="rgba(51, 92, 255, 1)"
-                                    bgColor="rgba(235, 241, 255, 1)"
-                                    text={seller.category}
-                                    bRadius="6px"
-                                  />
-                                )}
-                                {seller.category === "API" && (
-                                  <BulletWithBg
-                                    pointColor="rgba(125, 82, 244, 1)"
-                                    bgColor="rgba(239, 235, 255, 1)"
-                                    text={seller.category}
-                                    bRadius="6px"
-                                  />
-                                )}
-                              </td>
+                              </div>
+                            </td>
+                            <td>{formatDate(date)}</td>
+                            <td>
+                              {order.payment_status === "failed" && (
+                                <BadgeWithIcon
+                                  text={cleanAndFormat(order.payment_status)}
+                                  type="error"
+                                  color="rgba(251, 55, 72, 1)"
+                                  bRadius="6px"
+                                  icon={
+                                    <MdError style={{ fontSize: "16px" }} />
+                                  }
+                                />
+                              )}
+                              {order.payment_status === "pending" && (
+                                <BadgeWithIcon
+                                  text={cleanAndFormat(order.payment_status)}
+                                  type="warning"
+                                  color="rgba(255, 132, 71, 1)"
+                                  bRadius="6px"
+                                  icon={
+                                    <IoWarning style={{ fontSize: "16px" }} />
+                                  }
+                                />
+                              )}
+                              {order.payment_status === "successful" && (
+                                <BadgeWithIcon
+                                  text={cleanAndFormat(order.payment_status)}
+                                  type="success"
+                                  color="rgba(31, 193, 107, 1)"
+                                  bRadius="6px"
+                                  icon={
+                                    <RiCheckboxCircleFill
+                                      style={{ fontSize: "16px" }}
+                                    />
+                                  }
+                                />
+                              )}
+                            </td>
+                            <td>
+                              ${formatToNumber(parseFloat(order.total_amount))}
+                            </td>
+
+                            <td>
+                              {order.order_status === "failed" && (
+                                <BulletWithBg
+                                  pointColor="rgba(251, 55, 72, 1)"
+                                  bgColor="rgba(255, 235, 236, 1)"
+                                  text={cleanAndFormat(order.order_status)}
+                                  bRadius="6px"
+                                />
+                              )}
+                              {order.order_status === "paid" && (
+                                <BulletWithBg
+                                  pointColor="rgba(31, 193, 107, 1)"
+                                  bgColor="rgba(224, 250, 236, 1)"
+                                  text={cleanAndFormat(order.order_status)}
+                                  bRadius="6px"
+                                />
+                              )}
+                              {order.order_status === "pending" && (
+                                <BulletWithBg
+                                  pointColor="rgba(255, 132, 71, 1)"
+                                  bgColor="rgba(255, 241, 235, 1)"
+                                  text={cleanAndFormat(order.order_status)}
+                                  bRadius="6px"
+                                />
+                              )}
+                              {order.order_status === "new_order" && (
+                                <BulletWithBg
+                                  pointColor="rgba(0, 123, 255, 1)"
+                                  bgColor="rgba(229, 242, 255, 1)"
+                                  text={cleanAndFormat(order.order_status)}
+                                  bRadius="6px"
+                                />
+                              )}
+                            </td>
+                            {/* 
                               <td>
                                 <span>
                                   {seller.kvk_number
@@ -402,21 +492,22 @@ const OrdersPage = () => {
                                   Orders: {seller.total_orders} <br />
                                   products: {seller.total_products}
                                 </span>
-                              </td>
-                              <td>
-                                <TableOptions productId={seller.id} />
-                              </td>
-                            </tr>
-                          );
-                        })
-                      ) : (
-                        <tr>
-                          <td colSpan="8">No products found</td>
-                        </tr>
-                      )}
-                    </tbody>
-                  </table>
-                )}
+                              </td>  */}
+                            <td>
+                              <HiInformationCircle
+                                onClick={() => handleOrderInfoDisplay(order.id)}
+                              />
+                            </td>
+                          </tr>
+                        );
+                      })
+                    ) : (
+                      <tr>
+                        <td colSpan="8">No products found</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
 
                 <Pagination
                   data={pagination}
@@ -429,6 +520,12 @@ const OrdersPage = () => {
           </>
         </div>
       </main>
+      {orderInfoDisplay && (
+        <OrderInfoSide
+          orderId={selectedOrderId}
+          onClose={() => setOrderInfoDisplay(false)}
+        />
+      )}
     </div>
   );
 };

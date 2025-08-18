@@ -51,14 +51,19 @@ import { current } from "@reduxjs/toolkit";
 import { ca } from "date-fns/locale";
 import {
   cleanAndFormat,
+  formatDate,
   formatToNumber,
   getStockLevel,
   trimString,
 } from "@/common/commonFunctions";
 import Pagination from "../../../../components/admin/pagination";
 import AdminSidebar from "../../../../components/admin/sidebar/sidebar";
+import { IoWarning } from "react-icons/io5";
+import { MdError } from "react-icons/md";
+import { useRouter } from "next/navigation";
 
 const UserManagement = () => {
+  const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [statsLoading, setStatsLoading] = useState(false);
   const [users, setUsers] = useState([]);
@@ -240,148 +245,159 @@ const UserManagement = () => {
                     />
                   </div>
                 </div>
-                {loading ? (
-                  <div>Loading...</div>
-                ) : (
-                  <table className="admintable">
-                    <thead>
-                      <tr>
-                        <th>
-                          <div className="theader">
-                            <span>User ID</span>
-                            <RiExpandUpDownLine
-                              onClick={() => handleSort("id")}
-                            />
-                          </div>
-                        </th>
-                        <th>
-                          <div className="theader">
-                            <span>Name</span>
-                            <RiExpandUpDownLine
-                              onClick={() => handleSort("name")}
-                            />
-                          </div>
-                        </th>
-                        <th>
-                          <div className="theader">
-                            <span>Location</span>
-                            <RiExpandUpDownLine
-                              onClick={() => handleSort("location")}
-                            />
-                          </div>
-                        </th>
-                        <th>
-                          <div className="theader">
-                            <span>Date</span>
-                            <RiExpandUpDownLine
-                              onClick={() => handleSort("date")}
-                            />
-                          </div>
-                        </th>
-                        <th>
-                          <div className="theader">
-                            <span>Wishlist</span>
-                            <RiExpandUpDownLine
-                              onClick={() => handleSort("wishlist")}
-                            />
-                          </div>
-                        </th>
-                        <th>
-                          <div className="theader">
-                            <span>Status</span>
-                            <RiExpandUpDownLine
-                              onClick={() => handleSort("status")}
-                            />
-                          </div>
-                        </th>
-                        <th>
-                          <div className="theader">
-                            <span>Orders</span>
-                            <RiExpandUpDownLine
-                              onClick={() => handleSort("status")}
-                            />
-                          </div>
-                        </th>
-                        <td></td>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {users.length > 0 ? (
-                        users.map((user) => {
-                          return (
-                            <tr key={user.id}>
-                              <td>
-                                <div className="t-checkbox">
-                                  <input type="checkbox" />
-                                  <span>{user.id}</span>
-                                </div>
-                              </td>
-                              <td width={"300px"}>
-                                <div className="card-one">
-                                  <img
-                                    src={
-                                      user.avatar
-                                        ? user.avatar
-                                        : "/images/illustrations/avatar.png"
-                                    }
-                                  />
-                                  <div>
-                                    <h4>{user.name}</h4>
-                                    <span>{user.email}</span>
-                                  </div>
-                                </div>
-                              </td>
-                              <td>
-                                <span>{user.timezone}</span>
-                              </td>
-                              <td>{user.created_at}</td>
-                              <td>{user.wishlist_count}</td>
-                              <td>
-                                {user.status === "active" && (
-                                  <BadgeWithIcon
-                                    text={cleanAndFormat(user.status)}
-                                    type="success"
-                                    color="rgba(31, 193, 107, 1)"
-                                    bRadius="6px"
-                                    icon={
-                                      <RiCheckboxCircleFill
-                                        style={{ fontSize: "16px" }}
-                                      />
-                                    }
-                                  />
-                                )}
-                                {user.status === "pending" && (
-                                  <BadgeWithIcon
-                                    text={cleanAndFormat(user.status)}
-                                    type="warning"
-                                    color="rgba(255, 132, 71, 1)"
-                                    bRadius="6px"
-                                    icon={
-                                      <RiCheckboxCircleFill
-                                        style={{ fontSize: "16px" }}
-                                      />
-                                    }
-                                  />
-                                )}
-                              </td>
-                              <td>
-                                <span>${user.order_count}</span>
-                              </td>
 
-                              <td>
-                                <TableOptions productId={user.id} />
-                              </td>
-                            </tr>
-                          );
-                        })
-                      ) : (
-                        <tr>
-                          <td colSpan="8">No products found</td>
-                        </tr>
-                      )}
-                    </tbody>
-                  </table>
-                )}
+                <table className="admintable">
+                  <thead>
+                    <tr>
+                      <th>
+                        <div className="theader">
+                          <span>User ID</span>
+                          <RiExpandUpDownLine
+                            onClick={() => handleSort("id")}
+                          />
+                        </div>
+                      </th>
+                      <th>
+                        <div className="theader">
+                          <span>Name</span>
+                          <RiExpandUpDownLine
+                            onClick={() => handleSort("name")}
+                          />
+                        </div>
+                      </th>
+                      <th>
+                        <div className="theader">
+                          <span>Location</span>
+                          <RiExpandUpDownLine
+                            onClick={() => handleSort("location")}
+                          />
+                        </div>
+                      </th>
+                      <th>
+                        <div className="theader">
+                          <span>Date</span>
+                          <RiExpandUpDownLine
+                            onClick={() => handleSort("date")}
+                          />
+                        </div>
+                      </th>
+                      <th>
+                        <div className="theader">
+                          <span>Wishlist</span>
+                          <RiExpandUpDownLine
+                            onClick={() => handleSort("wishlist")}
+                          />
+                        </div>
+                      </th>
+                      <th>
+                        <div className="theader">
+                          <span>Status</span>
+                          <RiExpandUpDownLine
+                            onClick={() => handleSort("status")}
+                          />
+                        </div>
+                      </th>
+                      <th>
+                        <div className="theader">
+                          <span>Orders</span>
+                          <RiExpandUpDownLine
+                            onClick={() => handleSort("status")}
+                          />
+                        </div>
+                      </th>
+                      <td></td>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {loading ? (
+                      <tr>
+                        <td colSpan="8">Loading...</td>
+                      </tr>
+                    ) : users.length > 0 ? (
+                      users.map((user) => {
+                        const dateTime = user.created_at.split(" ");
+                        const date = dateTime[0];
+                        return (
+                          <tr key={user.id}>
+                            <td>
+                              <div className="t-checkbox">
+                                <input type="checkbox" />
+                                <span>{user.id}</span>
+                              </div>
+                            </td>
+                            <td width={"300px"}>
+                              <div className="card-one">
+                                <img
+                                  src={
+                                    user.avatar
+                                      ? user.avatar
+                                      : "/images/illustrations/avatar.png"
+                                  }
+                                />
+                                <div>
+                                  <h4
+                                    style={{ cursor: "pointer" }}
+                                    onClick={() =>
+                                      router.push(
+                                        `/admin/user-management/${user.id}`
+                                      )
+                                    }
+                                  >
+                                    {user.name}
+                                  </h4>
+                                  <span>{user.email}</span>
+                                </div>
+                              </div>
+                            </td>
+                            <td>
+                              <span>{user.timezone}</span>
+                            </td>
+                            <td>{formatDate(date)}</td>
+                            <td>{user.wishlist_count}</td>
+                            <td>
+                              {user.status === "active" && (
+                                <BadgeWithIcon
+                                  text={cleanAndFormat(user.status)}
+                                  type="success"
+                                  color="rgba(31, 193, 107, 1)"
+                                  bRadius="6px"
+                                  icon={
+                                    <RiCheckboxCircleFill
+                                      style={{ fontSize: "16px" }}
+                                    />
+                                  }
+                                />
+                              )}
+                              {user.status === "pending" && (
+                                <BadgeWithIcon
+                                  text={cleanAndFormat(user.status)}
+                                  type="warning"
+                                  color="rgba(255, 132, 71, 1)"
+                                  bRadius="6px"
+                                  icon={
+                                    <IoWarning style={{ fontSize: "16px" }} />
+                                  }
+                                />
+                              )}
+                            </td>
+                            <td>
+                              <span>${user.order_count}</span>
+                            </td>
+
+                            <td>
+                              <TableOptions productId={user.id} />
+                            </td>
+                          </tr>
+                        );
+                      })
+                    ) : (
+                      <tr>
+                        <td colSpan="8">No users found</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+
                 <Pagination
                   data={pagination}
                   onPageChange={(newPage) => {

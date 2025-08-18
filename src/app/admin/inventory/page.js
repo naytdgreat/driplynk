@@ -48,6 +48,8 @@ import {
 } from "@/common/commonFunctions";
 import Pagination from "../../../../components/admin/pagination";
 import AdminSidebar from "../../../../components/admin/sidebar/sidebar";
+import { IoWarning } from "react-icons/io5";
+import { MdError } from "react-icons/md";
 
 async function getCategories() {
   try {
@@ -175,301 +177,291 @@ const Inventory = () => {
       <main>
         <AdminNavigation />
         <div className="content">
-          {loading ? (
-            <div>Loading...</div>
-          ) : (
-            <>
-              <div className="top-head">
-                <div className="left">
-                  <h2>Inventory</h2>
-                  <span>Manage and keep track of seller products</span>
-                </div>
-                <button>
-                  <HiOutlinePlusSmall /> Stock Settings
-                </button>
+          <>
+            <div className="top-head">
+              <div className="left">
+                <h2>Inventory</h2>
+                <span>Manage and keep track of seller products</span>
               </div>
+              <button>
+                <HiOutlinePlusSmall /> Stock Settings
+              </button>
+            </div>
 
-              <div className="overview">
-                <div
-                  style={{ border: "none", padding: "0" }}
-                  className={`full`}
-                >
-                  <div className="invent-filters">
-                    <div className="table-filters">
-                      <form>
-                        <Input
-                          margin="0 0 0 0"
-                          inputThumbnail="/images/icons/search.svg"
-                          placeholder="Search..."
-                        />
-                      </form>
+            <div className="overview">
+              <div style={{ border: "none", padding: "0" }} className={`full`}>
+                <div className="invent-filters">
+                  <div className="table-filters">
+                    <form>
+                      <Input
+                        margin="0 0 0 0"
+                        inputThumbnail="/images/icons/search.svg"
+                        placeholder="Search..."
+                      />
+                    </form>
 
-                      {!categoryLoading && categories.length > 0 && (
-                        <CustomSelect
-                          options={categories.map((category) => ({
-                            value: category.name,
-                            label: category.name,
-                          }))}
-                          value={selectedValue}
-                          onChange={setSelectedValue}
-                          placeholder="category"
-                          searchable={false}
-                        />
+                    {!categoryLoading && categories.length > 0 && (
+                      <CustomSelect
+                        options={categories.map((category) => ({
+                          value: category.name,
+                          label: category.name,
+                        }))}
+                        value={selectedValue}
+                        onChange={setSelectedValue}
+                        placeholder="category"
+                        searchable={false}
+                      />
+                    )}
+                    <CustomSelect
+                      options={[
+                        { value: "all", label: "All levels" },
+                        { value: "low", label: "Low" },
+                        { value: "limited", label: "Limited" },
+                        { value: "high", label: "High" },
+                      ]}
+                      value={selectedValue}
+                      onChange={setSelectedValue}
+                      placeholder="Stock Level"
+                      searchable={false}
+                    />
+                    <div className="date-range-container">
+                      <button
+                        className="date-range-button"
+                        onClick={toggleDateRangeCalendar}
+                      >
+                        {`${format(
+                          state[0].startDate,
+                          "MMM dd, yyyy"
+                        )} - ${format(state[0].endDate, "MMM dd, yyyy")}`}
+                        <CiCalendar />
+                      </button>
+                      {showDateRangeCalendar && (
+                        <div className="date-range-calendar">
+                          <DateRange
+                            editableDateInputs={true}
+                            onChange={handleDateRangeChange}
+                            moveRangeOnFirstSelection={false}
+                            ranges={state}
+                          />
+                        </div>
                       )}
-                      <CustomSelect
-                        options={[
-                          { value: "all", label: "All levels" },
-                          { value: "low", label: "Low" },
-                          { value: "limited", label: "Limited" },
-                          { value: "high", label: "High" },
-                        ]}
-                        value={selectedValue}
-                        onChange={setSelectedValue}
-                        placeholder="Stock Level"
-                        searchable={false}
-                      />
-                      <div className="date-range-container">
-                        <button
-                          className="date-range-button"
-                          onClick={toggleDateRangeCalendar}
-                        >
-                          {`${format(
-                            state[0].startDate,
-                            "MMM dd, yyyy"
-                          )} - ${format(state[0].endDate, "MMM dd, yyyy")}`}
-                          <CiCalendar />
-                        </button>
-                        {showDateRangeCalendar && (
-                          <div className="date-range-calendar">
-                            <DateRange
-                              editableDateInputs={true}
-                              onChange={handleDateRangeChange}
-                              moveRangeOnFirstSelection={false}
-                              ranges={state}
-                            />
-                          </div>
-                        )}
-                      </div>
+                    </div>
 
-                      <CustomSelect
-                        options={[
-                          { value: "all", label: "All Statuses" },
-                          { value: "live", label: "Live" },
-                          { value: "pending", label: "Pending" },
-                          { value: "inactive", label: "Inactive" },
-                        ]}
-                        value={selectedValue}
-                        onChange={setSelectedValue}
-                        placeholder="Status"
-                        searchable={false}
-                      />
-                    </div>
-                    <div>
-                      <CustomSelect
-                        options={[
-                          { value: "select", label: "select" },
-                          { value: "select-all", label: "Select All" },
-                        ]}
-                        value={selectedValue}
-                        onChange={setSelectedValue}
-                        placeholder="Actions"
-                        searchable={false}
-                      />
-                    </div>
+                    <CustomSelect
+                      options={[
+                        { value: "all", label: "All Statuses" },
+                        { value: "live", label: "Live" },
+                        { value: "pending", label: "Pending" },
+                        { value: "inactive", label: "Inactive" },
+                      ]}
+                      value={selectedValue}
+                      onChange={setSelectedValue}
+                      placeholder="Status"
+                      searchable={false}
+                    />
                   </div>
-
-                  <table className="admintable">
-                    <thead>
-                      <tr>
-                        <td></td>
-                        <th>
-                          <div className="theader">
-                            <span>Product Name</span>
-                            <RiExpandUpDownLine
-                              onClick={() => handleSort("name")}
-                            />
-                          </div>
-                        </th>
-                        <th>
-                          <div className="theader">
-                            <span>Category</span>
-                            <RiExpandUpDownLine
-                              onClick={() => handleSort("category")}
-                            />
-                          </div>
-                        </th>
-                        <th>
-                          <div className="theader">
-                            <span>Date & Time</span>
-                            <RiExpandUpDownLine
-                              onClick={() => handleSort("date")}
-                            />
-                          </div>
-                        </th>
-                        <th>
-                          <div className="theader">
-                            <span>Status</span>
-                            <RiExpandUpDownLine
-                              onClick={() => handleSort("status")}
-                            />
-                          </div>
-                        </th>
-                        <th>
-                          <div className="theader">
-                            <span>Unit Price</span>
-                            <RiExpandUpDownLine
-                              onClick={() => handleSort("price")}
-                            />
-                          </div>
-                        </th>
-                        <th>
-                          <div className="theader">
-                            <span>Stock Level</span>
-                            <RiExpandUpDownLine
-                              onClick={() => handleSort("stock")}
-                            />
-                          </div>
-                        </th>
-                        <td></td>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {products.length > 0 ? (
-                        products.map((product) => {
-                          const categoryIndex = categories.findIndex(
-                            (category) =>
-                              category.name === product.category_name
-                          );
-                          const shade =
-                            categoryIndex !== -1
-                              ? shades[categoryIndex % shades.length]
-                              : {
-                                  dark: "rgba(0, 0, 0, 1)",
-                                  light: "rgba(255, 255, 255, 1)",
-                                };
-
-                          const stockPercentage =
-                            (product.available_stocks / product.total_stock) *
-                            100;
-                          const progressColor = () => {
-                            //this is for progress
-                            if (stockPercentage === 0) {
-                              return "rgba(251, 55, 72, 1)"; // Red for out of stock
-                            } else if (stockPercentage <= 20) {
-                              return "rgba(255, 132, 71, 1)"; // Coral for low stock
-                            } else if (stockPercentage <= 39) {
-                              return "rgba(247,227,121, 1)"; // Orange for limited stock
-                            } else if (stockPercentage <= 69) {
-                              return "rgba(187, 219, 68, 1)"; // Green for medium stock
-                            } else {
-                              return "rgba(31, 193, 107, 1)"; // Blue for high stock
-                            }
-                          };
-
-                          const productImg = product.product_variants[0].images
-                            .main_image
-                            ? product.product_variants[0].images.main_image
-                            : "/images/illustrations/avatar.png";
-
-                          return (
-                            <tr key={product.id}>
-                              <td>
-                                <input type="checkbox" />
-                              </td>
-                              <td width={"300px"}>
-                                <div className="card-two">
-                                  <img src={productImg} />
-                                  <div>
-                                    <h4>{trimString(product.name, 60)}</h4>
-                                    <span>{product.code}</span>
-                                  </div>
-                                </div>
-                              </td>
-                              <td>
-                                <BulletWithBg
-                                  pointColor={shade.dark}
-                                  bgColor={shade.light}
-                                  text={
-                                    product.category_name || "Uncategorized"
-                                  }
-                                  bRadius="6px"
-                                />
-                              </td>
-                              <td>{product.date || "12 Sept, 2025 09:00AM"}</td>
-                              <td>
-                                {product.status === "out_of_stock" && (
-                                  <BadgeWithIcon
-                                    text={cleanAndFormat(product.status)}
-                                    type="error"
-                                    color="rgba(251, 55, 72, 1)"
-                                    bRadius="6px"
-                                    icon={
-                                      <RiCheckboxCircleFill
-                                        style={{ fontSize: "16px" }}
-                                      />
-                                    }
-                                  />
-                                )}
-                                {product.status === "live" && (
-                                  <BadgeWithIcon
-                                    text={cleanAndFormat(product.status)}
-                                    type="success"
-                                    color="rgba(31, 193, 107, 1)"
-                                    bRadius="6px"
-                                    icon={
-                                      <RiCheckboxCircleFill
-                                        style={{ fontSize: "16px" }}
-                                      />
-                                    }
-                                  />
-                                )}
-                              </td>
-                              <td>
-                                <span>${formatToNumber(product.price)}</span>
-                              </td>
-                              <td>
-                                <div className="stock-level">
-                                  <span>
-                                    {product.available_stocks}/
-                                    {product.total_stock}
-                                  </span>
-                                  <span>
-                                    {getStockLevel(
-                                      product.available_stocks,
-                                      product.total_stock
-                                    )}
-                                  </span>
-                                </div>
-                                <Progress
-                                  progressBg="rgba(225, 228, 234, 1)"
-                                  progressColor={progressColor()}
-                                  width={stockPercentage}
-                                />
-                              </td>
-                              <td>
-                                <TableOptions productId={product.id} />
-                              </td>
-                            </tr>
-                          );
-                        })
-                      ) : (
-                        <tr>
-                          <td colSpan="8">No products found</td>
-                        </tr>
-                      )}
-                    </tbody>
-                  </table>
-
-                  <Pagination
-                    data={pagination}
-                    onPageChange={(newPage) => {
-                      setCurrentPage(newPage);
-                    }}
-                  />
+                  <div>
+                    <CustomSelect
+                      options={[
+                        { value: "select", label: "select" },
+                        { value: "select-all", label: "Select All" },
+                      ]}
+                      value={selectedValue}
+                      onChange={setSelectedValue}
+                      placeholder="Actions"
+                      searchable={false}
+                    />
+                  </div>
                 </div>
+
+                <table className="admintable">
+                  <thead>
+                    <tr>
+                      <td></td>
+                      <th>
+                        <div className="theader">
+                          <span>Product Name</span>
+                          <RiExpandUpDownLine
+                            onClick={() => handleSort("name")}
+                          />
+                        </div>
+                      </th>
+                      <th>
+                        <div className="theader">
+                          <span>Category</span>
+                          <RiExpandUpDownLine
+                            onClick={() => handleSort("category")}
+                          />
+                        </div>
+                      </th>
+                      <th>
+                        <div className="theader">
+                          <span>Date & Time</span>
+                          <RiExpandUpDownLine
+                            onClick={() => handleSort("date")}
+                          />
+                        </div>
+                      </th>
+                      <th>
+                        <div className="theader">
+                          <span>Status</span>
+                          <RiExpandUpDownLine
+                            onClick={() => handleSort("status")}
+                          />
+                        </div>
+                      </th>
+                      <th>
+                        <div className="theader">
+                          <span>Unit Price</span>
+                          <RiExpandUpDownLine
+                            onClick={() => handleSort("price")}
+                          />
+                        </div>
+                      </th>
+                      <th>
+                        <div className="theader">
+                          <span>Stock Level</span>
+                          <RiExpandUpDownLine
+                            onClick={() => handleSort("stock")}
+                          />
+                        </div>
+                      </th>
+                      <td></td>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {loading ? (
+                      <div>Loading...</div>
+                    ) : products.length > 0 ? (
+                      products.map((product) => {
+                        const categoryIndex = categories.findIndex(
+                          (category) => category.name === product.category_name
+                        );
+                        const shade =
+                          categoryIndex !== -1
+                            ? shades[categoryIndex % shades.length]
+                            : {
+                                dark: "rgba(0, 0, 0, 1)",
+                                light: "rgba(255, 255, 255, 1)",
+                              };
+
+                        const stockPercentage =
+                          (product.available_stocks / product.total_stock) *
+                          100;
+                        const progressColor = () => {
+                          //this is for progress
+                          if (stockPercentage === 0) {
+                            return "rgba(251, 55, 72, 1)"; // Red for out of stock
+                          } else if (stockPercentage <= 20) {
+                            return "rgba(255, 132, 71, 1)"; // Coral for low stock
+                          } else if (stockPercentage <= 39) {
+                            return "rgba(247,227,121, 1)"; // Orange for limited stock
+                          } else if (stockPercentage <= 69) {
+                            return "rgba(187, 219, 68, 1)"; // Green for medium stock
+                          } else {
+                            return "rgba(31, 193, 107, 1)"; // Blue for high stock
+                          }
+                        };
+
+                        const productImg = product.product_variants[0].images
+                          .main_image
+                          ? product.product_variants[0].images.main_image
+                          : "/images/illustrations/avatar.png";
+
+                        return (
+                          <tr key={product.id}>
+                            <td>
+                              <input type="checkbox" />
+                            </td>
+                            <td width={"300px"}>
+                              <div className="card-two">
+                                <img src={productImg} />
+                                <div>
+                                  <h4>{trimString(product.name, 60)}</h4>
+                                  <span>{product.code}</span>
+                                </div>
+                              </div>
+                            </td>
+                            <td>
+                              <BulletWithBg
+                                pointColor={shade.dark}
+                                bgColor={shade.light}
+                                text={product.category_name || "Uncategorized"}
+                                bRadius="6px"
+                              />
+                            </td>
+                            <td>{product.date || "12 Sept, 2025 09:00AM"}</td>
+                            <td>
+                              {product.status === "out_of_stock" && (
+                                <BadgeWithIcon
+                                  text={cleanAndFormat(product.status)}
+                                  type="error"
+                                  color="rgba(251, 55, 72, 1)"
+                                  bRadius="6px"
+                                  icon={
+                                    <MdError style={{ fontSize: "16px" }} />
+                                  }
+                                />
+                              )}
+                              {product.status === "live" && (
+                                <BadgeWithIcon
+                                  text={cleanAndFormat(product.status)}
+                                  type="success"
+                                  color="rgba(31, 193, 107, 1)"
+                                  bRadius="6px"
+                                  icon={
+                                    <RiCheckboxCircleFill
+                                      style={{ fontSize: "16px" }}
+                                    />
+                                  }
+                                />
+                              )}
+                            </td>
+                            <td>
+                              <span>${formatToNumber(product.price)}</span>
+                            </td>
+                            <td>
+                              <div className="stock-level">
+                                <span>
+                                  {product.available_stocks}/
+                                  {product.total_stock}
+                                </span>
+                                <span>
+                                  {getStockLevel(
+                                    product.available_stocks,
+                                    product.total_stock
+                                  )}
+                                </span>
+                              </div>
+                              <Progress
+                                progressBg="rgba(225, 228, 234, 1)"
+                                progressColor={progressColor()}
+                                width={stockPercentage}
+                              />
+                            </td>
+                            <td>
+                              <TableOptions productId={product.id} />
+                            </td>
+                          </tr>
+                        );
+                      })
+                    ) : (
+                      <tr>
+                        <td colSpan="8">No products found</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+
+                <Pagination
+                  data={pagination}
+                  onPageChange={(newPage) => {
+                    setCurrentPage(newPage);
+                  }}
+                />
               </div>
-            </>
-          )}
+            </div>
+          </>
         </div>
       </main>
     </div>

@@ -1554,6 +1554,9 @@
   justify-content: space-between;
   z-index: 2001;
 }
+.side-filter > .filter-container.order {
+  width: 550px;
+}
 
 .side-filter > .filter-container > header {
   display: flex;
@@ -1785,9 +1788,25 @@
   background-color: rgba(255, 235, 236, 1);
   padding: 10px;
 }
+.action-modal > .body > div > span {
+  width: 48px;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 18px;
+}
 .action-modal > .body > div > img.orange {
   background-color: rgba(253, 242, 216, 1);
+  color: rgba(255, 132, 71, 1);
 }
+.action-modal > .body > div > span.orange {
+  background-color: rgba(255, 241, 235, 1);
+  color: rgba(255, 132, 71, 1);
+}
+
 .action-modal > .body > h4 {
   margin-bottom: 10px;
 }
