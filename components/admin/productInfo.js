@@ -134,9 +134,9 @@ const ProductInfo = ({ productId, onClose }) => {
                           modules={[FreeMode, Navigation, Thumbs]}
                           className="mySwiper2"
                         >
-                          {images.map((image) => {
+                          {images.map((image, index) => {
                             return (
-                              <SwiperSlide>
+                              <SwiperSlide key={index}>
                                 <img src={image} alt="jade" />
                               </SwiperSlide>
                             );
@@ -151,9 +151,9 @@ const ProductInfo = ({ productId, onClose }) => {
                           modules={[FreeMode, Navigation, Thumbs]}
                           className="mySwiper"
                         >
-                          {images.map((image) => {
+                          {images.map((image, index) => {
                             return (
-                              <SwiperSlide>
+                              <SwiperSlide key={index}>
                                 <img src={image} alt="jade" />
                               </SwiperSlide>
                             );
