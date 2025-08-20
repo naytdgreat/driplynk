@@ -629,10 +629,15 @@ const OrdersPage = ({ params }) => {
                 </span>
               </div>
               <div className="btn-group">
-                <button onClick={() => setShowUserSuspend(false)}>
+                <button
+                  className="dcancel"
+                  onClick={() => setShowUserSuspend(false)}
+                >
                   Cancel
                 </button>
-                <button onClick={suspendUser}>Confirm</button>
+                <button className="dcommit" onClick={suspendUser}>
+                  Confirm
+                </button>
               </div>
             </div>
           </div>

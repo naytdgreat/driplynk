@@ -754,6 +754,14 @@
   border-radius: 20px;
   height: 85vh;
 }
+.modal.large {
+  width: 870px;
+}
+@media (max-width: 991px) {
+  .modal.large {
+    width: 100%;
+  }
+}
 
 @media (max-width: 630px) {
   .modal {
@@ -763,6 +771,16 @@
   }
 }
 
+.modal-textarea {
+  width: 100%;
+  min-height: 100px;
+  border: 1px solid #eeeeee;
+  border-radius: 12px;
+  padding: 12px;
+}
+.modal-textarea:focus {
+  border: 1px solid #eeeeee;
+}
 .modal > header {
   position: relative;
   border-bottom: 1px solid #eeeeee;
@@ -807,6 +825,10 @@
 
 .object-sizes > span.active {
   border: 1px solid rgba(202, 207, 216, 1);
+}
+.object-sizes > span.available {
+  background-color: rgba(14, 18, 27, 1);
+  color: white;
 }
 
 .object-type {
@@ -1216,34 +1238,34 @@
   color: rgba(153, 160, 174, 1);
   text-decoration: line-through;
 }
-.product-detail > .description > .variants {
+.variants {
   padding: 10px 0px;
   border-bottom: 1px solid rgba(225, 228, 234, 1);
   margin-bottom: 10px;
 }
-.product-detail > .description > .variants > h5 {
+.variants > h5 {
   font-weight: 800;
   color: rgba(14, 18, 27, 1);
   margin-bottom: 3px;
 }
-.product-detail > .description > .variants > span {
+.variants > span {
   font-size: 14px;
   color: rgba(82, 88, 102, 1);
 }
-.product-detail > .description > .variants > div {
+.variants > div {
   margin: 5px 0px;
   display: flex;
   flex-flow: wrap;
   gap: 8px;
 }
-.product-detail > .description > .variants > div > div {
+.variants > div > div {
   background-color: rgba(242, 245, 248, 1);
   border-radius: 12px;
 }
-.product-detail > .description > .variants > div > div {
+.variants > div > div {
   background-color: rgba(242, 245, 248, 1);
 }
-.product-detail > .description > .variants > div > div > img {
+.variants > div > div > img {
   height: 60px;
   width: 60px;
   object-fit: contain;
@@ -1714,7 +1736,16 @@
   border: 1px solid rgba(10, 43, 64, 1);
   color: white;
 }
-
+.btn-group > button.cancel {
+  color: white;
+  background-color: rgba(251, 55, 72, 1);
+  border: 1px solid rgba(251, 55, 72, 1);
+}
+.btn-group > button.transparent {
+  color: rgba(82, 88, 102, 1);
+  border: 1px solid rgba(225, 228, 234, 1);
+  background-color: transparent;
+}
 .cart-remove {
   display: none;
 }

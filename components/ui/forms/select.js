@@ -8,6 +8,7 @@ const CustomSelect = ({
   onChange,
   placeholder = "Select an option",
   searchable = false,
+  clearable = true,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -45,7 +46,7 @@ const CustomSelect = ({
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [isOpen]); // Only re-run when isOpen changes
+  }, [isOpen]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -94,6 +95,11 @@ const CustomSelect = ({
     setIsOpen(false);
   };
 
+  const handleClear = (e) => {
+    e.stopPropagation();
+    onChange(null);
+  };
+
   const selectedOption = options.find((opt) => opt.value === value);
 
   return (
@@ -113,9 +119,23 @@ const CustomSelect = ({
         <span className="selected-value">
           {selectedOption ? selectedOption.label : placeholder}
         </span>
-        <span className={`dropdown-icon ${isOpen ? "open" : ""}`}>
-          <IoChevronDown />
-        </span>
+        <div className="header-icons">
+          {clearable && value && (
+            <span
+              className="clear-icon"
+              onClick={handleClear}
+              aria-label="Clear selection"
+            >
+              ×
+            </span>
+          )}
+          {/* Show dropdown icon only when no selection is made */}
+          {!value && (
+            <span className={`dropdown-icon ${isOpen ? "open" : ""}`}>
+              <IoChevronDown />
+            </span>
+          )}
+        </div>
       </div>
 
       {isOpen && (
@@ -142,6 +162,9 @@ const CustomSelect = ({
               role="option"
               aria-selected={value === option.value}
               onMouseEnter={() => setHighlightedIndex(index)}
+              style={{
+                color: option.color || "inherit",
+              }}
             >
               {option.label}
               {value === option.value ? <GoCheck className="check-icon" /> : ""}

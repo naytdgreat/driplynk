@@ -50,6 +50,10 @@ import Pagination from "../../../../components/admin/pagination";
 import AdminSidebar from "../../../../components/admin/sidebar/sidebar";
 import { IoWarning } from "react-icons/io5";
 import { MdError } from "react-icons/md";
+import StockSettings from "../../../../components/admin/stockSettings";
+import ProductInfo from "../../../../components/admin/productInfo";
+import TableOptionsInventory from "../../../../components/admin/tableOptionsInventory";
+import Backdrop from "../../../../components/ui/common/backdrop";
 
 async function getCategories() {
   try {
@@ -73,6 +77,8 @@ const Inventory = () => {
   const [pagination, setPagination] = useState({});
   const [categories, setCategories] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
+  const [showStockSettings, setShowStockSettings] = useState(false);
+  const [selections, setSelections] = useState([]);
 
   const fetchCategories = async () => {
     try {
@@ -99,7 +105,15 @@ const Inventory = () => {
         },
       });
       const retrievedData = response?.data?.data || [];
-      setProducts(retrievedData.products);
+
+      // Add checked property directly to each product
+      const productsWithSelection = retrievedData.products.map((product) => ({
+        ...product,
+        checked: false,
+      }));
+
+      setProducts(productsWithSelection);
+
       const paginationData = {
         currentPage: retrievedData.pagination.current_page,
         total: retrievedData.pagination.total,
@@ -109,6 +123,7 @@ const Inventory = () => {
         offset: retrievedData.pagination.offset,
         totalPages: retrievedData.pagination.total_pages,
       };
+
       setPagination(paginationData);
     } catch (error) {
       console.error("Failed to fetch protected data:", error);
@@ -122,6 +137,8 @@ const Inventory = () => {
     fetchProducts();
   }, [currentPage]);
 
+  console.log(products);
+
   const handleSort = () => {
     console.log("Sorting...");
   };
@@ -129,7 +146,12 @@ const Inventory = () => {
   const toggleActions = () => {
     setActionOpen(!actionOpen);
   };
-  const [selectedValue, setSelectedValue] = useState("");
+  const [selectedValue, setSelectedValue] = useState(null);
+  const [selectedCategory, setSelectedCategory] = useState(null);
+  const [selectedStockLevel, setSelectedStockLevel] = useState(null);
+  const [selectedDateRange, setSelectedDateRange] = useState(null);
+  const [selectedStatus, setSelectedStatus] = useState(null);
+  const [selectedAction, setSelectedAction] = useState(null);
 
   const [state, setState] = useState([
     {
@@ -171,6 +193,99 @@ const Inventory = () => {
     { id: 20, dark: "rgba(149, 165, 166, 1)", light: "rgba(245, 245, 245, 1)" }, // Silver
   ];
 
+  const [selectedId, setSelectedId] = useState(null);
+  const [showProdDetails, setShowProdDetails] = useState(false);
+  const handleSelectId = (productId) => {
+    setSelectedId(productId);
+    setShowProdDetails(true);
+  };
+
+  const handleShowFlagModal = (productId) => {
+    setSelectedId(productId);
+    setShowFlagProduct(true);
+  };
+
+  const flagProduct = () => {};
+
+  const [showFlagProduct, setShowFlagProduct] = useState(false);
+  const [showCheckboxes, setShowCheckboxes] = useState(false);
+  const [checkedProducts, setCheckedProducts] = useState();
+
+  const handleSelection = (productId) => {
+    console.log(productId);
+
+    setProducts((prevProducts) => {
+      const updatedProducts = prevProducts.map((product) =>
+        product.id === productId
+          ? { ...product, checked: !product.checked }
+          : product
+      );
+      // Get all checked products
+      const checked = updatedProducts.filter((product) => product.checked);
+      if (checked.length > 0) {
+      }
+      setCheckedProducts(checked);
+      //
+
+      return updatedProducts;
+    });
+  };
+
+  const [actions, setActions] = useState([
+    { value: "select", label: "select" },
+    {
+      value: "select-all",
+      label: "Select All",
+      color: "red",
+    },
+  ]);
+
+  const [selectAll, setSelectAll] = useState(false);
+
+  const handleSelectAll = () => {
+    if (selectAll) {
+      setProducts((prevProducts) =>
+        prevProducts.map((product) => ({
+          ...product,
+          checked: false,
+        }))
+      );
+      setSelectAll(false);
+    } else {
+      setProducts((prevProducts) =>
+        prevProducts.map((product) => ({
+          ...product,
+          checked: true,
+        }))
+      );
+      setSelectAll(true);
+    }
+  };
+
+  useEffect(() => {
+    if (selectedAction === "select") {
+      setShowCheckboxes(true);
+    } else if (selectedAction === "select-all") {
+      setShowCheckboxes(true);
+      //mark all
+      setProducts((prevProducts) =>
+        prevProducts.map((product) => ({
+          ...product,
+          checked: true,
+        }))
+      );
+      setSelectAll(true);
+    } else {
+      setShowCheckboxes(false);
+      setProducts((prevProducts) =>
+        prevProducts.map((product) => ({
+          ...product,
+          checked: false,
+        }))
+      );
+    }
+  }, [selectedAction]);
+
   return (
     <div className="admin">
       <AdminSidebar />
@@ -183,7 +298,7 @@ const Inventory = () => {
                 <h2>Inventory</h2>
                 <span>Manage and keep track of seller products</span>
               </div>
-              <button>
+              <button onClick={() => setShowStockSettings(true)}>
                 <HiOutlinePlusSmall /> Stock Settings
               </button>
             </div>
@@ -206,8 +321,8 @@ const Inventory = () => {
                           value: category.name,
                           label: category.name,
                         }))}
-                        value={selectedValue}
-                        onChange={setSelectedValue}
+                        value={selectedCategory}
+                        onChange={setSelectedCategory}
                         placeholder="category"
                         searchable={false}
                       />
@@ -219,8 +334,8 @@ const Inventory = () => {
                         { value: "limited", label: "Limited" },
                         { value: "high", label: "High" },
                       ]}
-                      value={selectedValue}
-                      onChange={setSelectedValue}
+                      value={selectedStockLevel}
+                      onChange={setSelectedStockLevel}
                       placeholder="Stock Level"
                       searchable={false}
                     />
@@ -254,20 +369,17 @@ const Inventory = () => {
                         { value: "pending", label: "Pending" },
                         { value: "inactive", label: "Inactive" },
                       ]}
-                      value={selectedValue}
-                      onChange={setSelectedValue}
+                      value={selectedStatus}
+                      onChange={setSelectedStatus}
                       placeholder="Status"
                       searchable={false}
                     />
                   </div>
                   <div>
                     <CustomSelect
-                      options={[
-                        { value: "select", label: "select" },
-                        { value: "select-all", label: "Select All" },
-                      ]}
-                      value={selectedValue}
-                      onChange={setSelectedValue}
+                      options={actions}
+                      value={selectedAction}
+                      onChange={setSelectedAction}
                       placeholder="Actions"
                       searchable={false}
                     />
@@ -277,9 +389,16 @@ const Inventory = () => {
                 <table className="admintable">
                   <thead>
                     <tr>
-                      <td></td>
                       <th>
                         <div className="theader">
+                          <input
+                            onChange={() => handleSelectAll()}
+                            checked={selectAll}
+                            style={{
+                              display: `${!showCheckboxes ? "none" : ""}`,
+                            }}
+                            type="checkbox"
+                          />
                           <span>Product Name</span>
                           <RiExpandUpDownLine
                             onClick={() => handleSort("name")}
@@ -331,7 +450,9 @@ const Inventory = () => {
                   </thead>
                   <tbody>
                     {loading ? (
-                      <div>Loading...</div>
+                      <tr>
+                        <td colSpan="8">Loading...</td>
+                      </tr>
                     ) : products.length > 0 ? (
                       products.map((product) => {
                         const categoryIndex = categories.findIndex(
@@ -370,15 +491,32 @@ const Inventory = () => {
 
                         return (
                           <tr key={product.id}>
-                            <td>
-                              <input type="checkbox" />
-                            </td>
                             <td width={"300px"}>
-                              <div className="card-two">
-                                <img src={productImg} />
-                                <div>
-                                  <h4>{trimString(product.name, 60)}</h4>
-                                  <span>{product.code}</span>
+                              <div
+                                style={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: "10px",
+                                }}
+                              >
+                                <input
+                                  onChange={() => handleSelection(product.id)}
+                                  checked={product.checked}
+                                  style={{
+                                    display: `${!showCheckboxes ? "none" : ""}`,
+                                  }}
+                                  type="checkbox"
+                                />
+                                <div className="card-two">
+                                  <img src={productImg} />
+                                  <div>
+                                    <h4
+                                      onClick={() => handleSelectId(product.id)}
+                                    >
+                                      {trimString(product.name, 60)}
+                                    </h4>
+                                    <span>{product.code}</span>
+                                  </div>
                                 </div>
                               </div>
                             </td>
@@ -440,7 +578,10 @@ const Inventory = () => {
                               />
                             </td>
                             <td>
-                              <TableOptions productId={product.id} />
+                              <TableOptionsInventory
+                                productId={product.id}
+                                onSelect={() => handleShowFlagModal(product.id)}
+                              />
                             </td>
                           </tr>
                         );
@@ -464,6 +605,59 @@ const Inventory = () => {
           </>
         </div>
       </main>
+      {showStockSettings && (
+        <StockSettings onClose={() => setShowStockSettings(false)} />
+      )}
+      {showProdDetails && selectedId && (
+        <ProductInfo
+          productId={selectedId}
+          onClose={() => setShowProdDetails(false)}
+        />
+      )}
+      {showFlagProduct && (
+        <div className={`cart-remove show`}>
+          <Backdrop />
+          <div style={{ left: "0px" }} className="action-container">
+            <div className="action-modal">
+              <div className="body" style={{ textAlign: "left" }}>
+                <div>
+                  <span className="orange">
+                    <IoWarning />
+                  </span>
+                </div>
+                <h4>Flag Product</h4>
+                <p style={{ color: "rgba(82, 88, 102, 1)" }}>
+                  This will flag product on seller dashboard, labelled as
+                  Flagged and removed from shopping page to stop incoming orders
+                  for this product(s). Are you sure you want to flag selected
+                  product(s)?
+                </p>
+                <p
+                  style={{ color: "rgba(82, 88, 102, 1)", marginBottom: "5px" }}
+                >
+                  Are you sure you want to flag selected product(s)?
+                </p>
+                <h5 style={{ marginBottom: "5px" }}>Note to seller</h5>
+                <textarea
+                  className="modal-textarea"
+                  placeholder="Drop note"
+                ></textarea>
+              </div>
+              <div className="btn-group">
+                <button
+                  className="dcancel"
+                  onClick={() => setShowFlagProduct(false)}
+                >
+                  Cancel
+                </button>
+                <button className="dcommit" onClick={flagProduct}>
+                  Confirm
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
