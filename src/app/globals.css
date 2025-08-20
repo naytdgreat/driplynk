@@ -225,6 +225,12 @@ html.dark h6 {
   display: flex;
   flex-flow: column;
 }
+.notification-dropdown > footer > img {
+  height: 48px;
+  width: 48px;
+  object-fit: cover;
+  border-radius: 50%;
+}
 .notification-dropdown > footer > div > span {
   font-size: 12px;
   color: rgba(113, 119, 132, 1);
@@ -234,8 +240,11 @@ html.dark h6 {
   color: rgba(14, 18, 27, 1);
 }
 .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   border-radius: 12px;
-  padding: 2px 5px;
+  padding: 3px 8px;
   font-size: 12px;
 }
 .success {

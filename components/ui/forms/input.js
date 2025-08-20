@@ -12,6 +12,7 @@ const Input = ({
   placeholder,
   inputThumbnail,
   hasShow,
+  margin = "0 0 12px 0", // Default margin if not provided
   errors,
   width,
   disabled,
@@ -31,7 +32,7 @@ const Input = ({
   };
 
   return (
-    <div className={`form-group ${width}`}>
+    <div style={{ margin: margin }} className={`form-group ${width}`}>
       <label htmlFor={id}>{label}</label>
       <div>
         {inputThumbnail && (

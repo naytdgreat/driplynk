@@ -203,6 +203,7 @@ const Navigation = () => {
                 inputThumbnail="/images/icons/search.svg"
                 hasShow={false}
                 errors={errors.search}
+                margin="0 0 0px 0"
                 width="full"
                 {...register("query", {})}
               />
@@ -244,6 +245,7 @@ const Navigation = () => {
                 hasShow={false}
                 errors={errors.search}
                 width="full"
+                margin="0 0 0px 0"
                 {...register("query", {})}
               />
             </form>

@@ -38,6 +38,28 @@ async function getProductReviews(product_id, params = {}) {
   }
 }
 
+async function getVirtualTryOnImage(params = {}) {
+  try {
+    const queryString = Object.keys(params)
+      .map(
+        (key) => `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`
+      )
+      .join("&");
+    const response = await fetch(
+      "https://driplynkapi.coderigi.co/v1" +
+        `/api/vto-preview${queryString ? `?${queryString}` : ""}`
+    );
+
+    // if (!response.ok) {
+    //   throw new Error("Failed to fetch products");
+    // }
+    return await response.json();
+  } catch (error) {
+    // console.error("Error fetching product:", error);
+    throw error;
+  }
+}
+
 const ProductDetailPage = ({ data }) => {
   const {
     register,
@@ -359,8 +381,293 @@ const ProductDetailPage = ({ data }) => {
   //
 
   const [displayTryOn, setDisplayTryOn] = useState(false);
-  const toggleTryOn = (value) => {
-    setDisplayTryOn(value);
+  const [previewUrl, setPreviewUrl] = useState(null);
+  const toggleTryOn = async (value) => {
+    const data = {
+      product_id: product.id,
+      product_image: selectedVariant.images.main_image,
+    };
+    console.log(data);
+    if (isAuthenticated) data.user_id = user.id;
+    if (value === true) {
+      // Trigger any additional logic when Try-On is displayed
+      const response = await getVirtualTryOnImage(data);
+      if (response.statusCode === 200) {
+        setPreviewUrl(response.data.preview_url || null);
+        setDisplayTryOn(value);
+      } else {
+        addToast(response.message, { type: "error" });
+      }
+    }
+  };
+
+  const [showSizeSample, setShowSizeSample] = useState(false);
+  const toggleSizeSample = () => {
+    setShowSizeSample((prev) => !prev);
+  };
+
+  // const sampleSizes = [
+  //   { label: "3XS", chest: "32" },
+  //   { label: "2XS", chest: "34" },
+  //   { label: "XS", chest: "36" },
+  //   { label: "S", chest: "38" },
+  //   { label: "M", chest: "40" },
+  //   { label: "L", chest: "42" },
+  //   { label: "XL", chest: "44" },
+  //   { label: "2XL", chest: "46-48" },
+  //   { label: "3XL", chest: "48-50" },
+  //   { label: "4XL", chest: "50-52" },
+  // ];
+  // const sampleSizesInternational = [
+  //   {
+  //     eu: "26",
+  //     uk: "26",
+  //     us: "26",
+  //     de: "26",
+  //     es: "26",
+  //   },
+  //   {
+  //     eu: "28",
+  //     uk: "28",
+  //     us: "28",
+  //     de: "28",
+  //     es: "28",
+  //   },
+  //   {
+  //     eu: "30",
+  //     uk: "30",
+  //     us: "30",
+  //     de: "30",
+  //     es: "30",
+  //   },
+  //   {
+  //     eu: "32",
+  //     uk: "32",
+  //     us: "32",
+  //     de: "32",
+  //     es: "32",
+  //   },
+  //   {
+  //     eu: "34",
+  //     uk: "34-36",
+  //     us: "34-36",
+  //     de: "34-36",
+  //     es: "34-36",
+  //   },
+  //   {
+  //     eu: "36",
+  //     uk: "38-40",
+  //     us: "38-40",
+  //     de: "38-40",
+  //     es: "38-40",
+  //   },
+  //   {
+  //     eu: "38",
+  //     uk: "42-44",
+  //     us: "42-44",
+  //     de: "42-44",
+  //     es: "42-44",
+  //   },
+  //   {
+  //     eu: "40",
+  //     uk: "46-48",
+  //     us: "46-48",
+  //     de: "46-48",
+  //     es: "46-48",
+  //   },
+  //   {
+  //     eu: "42",
+  //     uk: "50-52", // Example UK size
+  //     us: "50-52", // Example US size
+  //     de: "50-52", // Example DE size
+  //     es: "50-52", // Example ES size
+  //   },
+  // ];
+
+  const [sampleSizes, setSampleSizes] = useState([
+    { label: "3XS", chest: "32" },
+    { label: "2XS", chest: "34" },
+    { label: "XS", chest: "36" },
+    { label: "S", chest: "38" },
+    { label: "M", chest: "40" },
+    { label: "L", chest: "42" },
+    { label: "XL", chest: "44" },
+    { label: "2XL", chest: "46-48" },
+    { label: "3XL", chest: "48-50" },
+    { label: "4XL", chest: "50-52" },
+  ]);
+
+  const [sampleSizesInternational, setSampleSizesInternational] = useState([
+    {
+      eu: "26",
+      uk: "26",
+      us: "26",
+      de: "26",
+      es: "26",
+    },
+    {
+      eu: "28",
+      uk: "28",
+      us: "28",
+      de: "28",
+      es: "28",
+    },
+    {
+      eu: "30",
+      uk: "30",
+      us: "30",
+      de: "30",
+      es: "30",
+    },
+    {
+      eu: "32",
+      uk: "32",
+      us: "32",
+      de: "32",
+      es: "32",
+    },
+    {
+      eu: "34",
+      uk: "34-36",
+      us: "34-36",
+      de: "34-36",
+      es: "34-36",
+    },
+    {
+      eu: "36",
+      uk: "38-40",
+      us: "38-40",
+      de: "38-40",
+      es: "38-40",
+    },
+    {
+      eu: "38",
+      uk: "42-44",
+      us: "42-44",
+      de: "42-44",
+      es: "42-44",
+    },
+    {
+      eu: "40",
+      uk: "46-48",
+      us: "46-48",
+      de: "46-48",
+      es: "46-48",
+    },
+    {
+      eu: "42",
+      uk: "50-52",
+      us: "50-52",
+      de: "50-52",
+      es: "50-52",
+    },
+  ]);
+
+  const [measurementUnit, setMeasurementUnit] = useState("in");
+
+  const handleUnitChange = (unit) => {
+    if (unit === "cm" && measurementUnit !== "cm") {
+      const convertToCm = (inches) => (parseFloat(inches) * 2.54).toFixed(1);
+
+      const updatedSampleSizes = sampleSizes.map((size) => ({
+        ...size,
+        chest: convertToCm(size.chest),
+      }));
+
+      const updatedSampleSizesInternational = sampleSizesInternational.map(
+        (size) => ({
+          eu: convertToCm(size.eu),
+          uk: convertToCm(size.uk),
+          us: convertToCm(size.us),
+          de: convertToCm(size.de),
+          es: convertToCm(size.es),
+        })
+      );
+
+      setSampleSizes(updatedSampleSizes);
+      setSampleSizesInternational(updatedSampleSizesInternational);
+    } else if (unit === "in" && measurementUnit !== "in") {
+      // Reset to original IN values if needed
+      setSampleSizes([
+        { label: "3XS", chest: "32" },
+        { label: "2XS", chest: "34" },
+        { label: "XS", chest: "36" },
+        { label: "S", chest: "38" },
+        { label: "M", chest: "40" },
+        { label: "L", chest: "42" },
+        { label: "XL", chest: "44" },
+        { label: "2XL", chest: "46-48" },
+        { label: "3XL", chest: "48-50" },
+        { label: "4XL", chest: "50-52" },
+      ]);
+
+      setSampleSizesInternational([
+        {
+          eu: "26",
+          uk: "26",
+          us: "26",
+          de: "26",
+          es: "26",
+        },
+        {
+          eu: "28",
+          uk: "28",
+          us: "28",
+          de: "28",
+          es: "28",
+        },
+        {
+          eu: "30",
+          uk: "30",
+          us: "30",
+          de: "30",
+          es: "30",
+        },
+        {
+          eu: "32",
+          uk: "32",
+          us: "32",
+          de: "32",
+          es: "32",
+        },
+        {
+          eu: "34",
+          uk: "34-36",
+          us: "34-36",
+          de: "34-36",
+          es: "34-36",
+        },
+        {
+          eu: "36",
+          uk: "38-40",
+          us: "38-40",
+          de: "38-40",
+          es: "38-40",
+        },
+        {
+          eu: "38",
+          uk: "42-44",
+          us: "42-44",
+          de: "42-44",
+          es: "42-44",
+        },
+        {
+          eu: "40",
+          uk: "46-48",
+          us: "46-48",
+          de: "46-48",
+          es: "46-48",
+        },
+        {
+          eu: "42",
+          uk: "50-52",
+          us: "50-52",
+          de: "50-52",
+          es: "50-52",
+        },
+      ]);
+    }
+    setMeasurementUnit(unit);
   };
 
   return (
@@ -427,10 +734,7 @@ const ProductDetailPage = ({ data }) => {
                 />
               </nav>
             </div>
-            <div
-              onClick={() => setDisplayTryOn(!displayTryOn)}
-              className="tryon-init"
-            >
+            <div onClick={() => toggleTryOn(true)} className="tryon-init">
               <img
                 src="/images/illustrations/driplynk-favicon.svg"
                 alt="heart"
@@ -480,7 +784,7 @@ const ProductDetailPage = ({ data }) => {
                 <strong>Sizes</strong>
               </div>
               <div>
-                <span>View sample</span>
+                <span onClick={toggleSizeSample}>View sample</span>
               </div>
             </div>
             <div className="object-sizes">
@@ -566,6 +870,104 @@ const ProductDetailPage = ({ data }) => {
                 <p>{product.description || "No description available."}</p>
                 <h4>Product Details</h4>
                 <p>{product.product_details || "No description available."}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className={`desc-div ${showSizeSample ? "show" : ""}`}>
+        <Backdrop />
+        <div className="modal-container">
+          <div className="modal">
+            <header>
+              <h3>Size Guide</h3>
+              <img
+                onClick={toggleSizeSample}
+                className="close"
+                src="/images/icons/close.svg"
+              />
+            </header>
+            <div className="content-wrapper">
+              <div className="body">
+                <h4>Body Measurements</h4>
+                <div className="size-header">
+                  <span>Men's Clothing</span>
+                  <div className="button-options">
+                    <button
+                      onClick={() => handleUnitChange("in")}
+                      className={`${measurementUnit === "in" ? "active" : ""}`}
+                    >
+                      IN
+                    </button>
+                    <button
+                      onClick={() => handleUnitChange("cm")}
+                      className={`${measurementUnit === "cm" ? "active" : ""}`}
+                    >
+                      CM
+                    </button>
+                  </div>
+                </div>
+                <table className="size-table">
+                  <thead>
+                    <tr>
+                      <th>Size</th>
+                      <th>Chest</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {sampleSizes.map((size, index) => (
+                      <tr key={index}>
+                        <td>{size.label}</td>
+                        <td>{size.chest}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <h5>International Size Conversions</h5>
+                <table className="size-table">
+                  <thead>
+                    <tr>
+                      <th>EU</th>
+                      <th>UK</th>
+                      <th>US</th>
+                      <th>DE</th>
+                      <th>ES</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {sampleSizesInternational.map((size, index) => (
+                      <tr key={index}>
+                        <td>Chest {size.eu}</td>
+                        <td>Chest {size.uk}</td>
+                        <td>Chest {size.us}</td>
+                        <td>Chest {size.de}</td>
+                        <td>Chest {size.es}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+
+                <div className="how-to-measure">
+                  <h5>How to measure</h5>
+                  <ol>
+                    <li>Neck - Measure around neck base where shirt fits.</li>
+                    <li>
+                      Chest - Measure around fullest part with arms lowered for
+                      the most accurate measurement. Make sure the tape is flat
+                      across the back.
+                    </li>
+                    <li>
+                      Waist - Measure around the narrowest point on the
+                      waistline.
+                    </li>
+                    <li>
+                      Hips - Feet together, measure around the fullest part.
+                    </li>
+                    <li>
+                      Inside Leg - Measure around neck base where shirt fits.
+                    </li>
+                  </ol>
+                </div>
               </div>
             </div>
           </div>
@@ -693,10 +1095,7 @@ const ProductDetailPage = ({ data }) => {
                 <span>Use photo with this orientation</span>
               </div>
               <div className="photo-section">
-                <img
-                  src="/images/illustrations/sample-photo.png"
-                  alt="sample-photo"
-                />
+                {previewUrl && <img src={previewUrl} alt="sample-photo" />}
               </div>
               <span onClick={() => toggleTryOn(false)} className="close">
                 <img src="/images/icons/close.svg" />

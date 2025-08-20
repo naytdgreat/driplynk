@@ -16,7 +16,7 @@ const ProfileEdit = () => {
       const response = await api.get("/user/profile");
       const retrievedInfo = response?.data?.data || [];
       setUserInfo(retrievedInfo.basic_profile);
-      setUserAvatar(retrievedInfo.avater);
+      setUserAvatar(retrievedInfo.basic_profile.avatar);
     } catch (error) {
       console.error("Failed to fetch protected data:", error);
       return error;

@@ -13,49 +13,6 @@ const OrderHistory = () => {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
-  // const orders = [
-  //   {
-  //     id: 9877655,
-  //     cartName: "Nike Products",
-  //     order_status: "Pending Order",
-  //     pieces: 2,
-  //     time: "12:45 PM",
-  //     date: "10-07-2025",
-  //   },
-  //   {
-  //     id: 9877656,
-  //     cartName: "Adidas Products",
-  //     order_status: "Completed",
-  //     pieces: 1,
-  //     time: "10:30 AM",
-  //     date: "10-07-2025",
-  //   },
-  //   {
-  //     id: 9877657,
-  //     cartName: "Puma Products",
-  //     order_status: "Cancelled",
-  //     pieces: 3,
-  //     time: "2:15 PM",
-  //     date: "09-07-2025",
-  //   },
-  //   {
-  //     id: 9877658,
-  //     cartName: "Reebok Products",
-  //     order_status: "Pending Order",
-  //     pieces: 4,
-  //     time: "1:00 PM",
-  //     date: "09-07-2025",
-  //   },
-  //   {
-  //     id: 9877659,
-  //     cartName: "Under Armour Products",
-  //     order_status: "Completed",
-  //     pieces: 5,
-  //     time: "3:45 PM",
-  //     date: "07-07-2025",
-  //   },
-  // ];
-
   const fetchOrders = async (more = false) => {
     try {
       setLoading(true);
