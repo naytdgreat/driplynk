@@ -150,7 +150,12 @@ const OrdersPage = () => {
   const toggleActions = () => {
     setActionOpen(!actionOpen);
   };
-  const [selectedValue, setSelectedValue] = useState("");
+  const handleSearch = (data) => {
+    setQueryParams((prevParams) => ({
+      ...prevParams,
+      search: data.search,
+    }));
+  };
 
   const [state, setState] = useState([
     {
@@ -175,6 +180,17 @@ const OrdersPage = () => {
     setSelectedOrderId(orderId);
     setOrderInfoDisplay(true);
   };
+  const [selectedStatus, setSelectedStatus] = useState(null);
+
+  useEffect(() => {
+    console.log(range);
+    setQueryParams((prevParams) => ({
+      ...prevParams,
+      status: selectedStatus,
+      date_from: range.startDate,
+      date_to: range.endDate,
+    }));
+  }, [selectedRole, selectedStatus, range]);
 
   return (
     <div className="admin">
@@ -188,9 +204,6 @@ const OrdersPage = () => {
                 <h2>Orders</h2>
                 <span>Manage and keep track of your sellers</span>
               </div>
-              <button>
-                <HiOutlinePlusSmall /> Add Seller
-              </button>
             </div>
             {statsLoading ? (
               <div>Loading stats...</div>
@@ -278,21 +291,8 @@ const OrdersPage = () => {
 
                     <CustomSelect
                       options={[
-                        { value: "all", label: "All levels" },
-                        { value: "low", label: "Low" },
-                        { value: "limited", label: "Limited" },
-                        { value: "high", label: "High" },
-                      ]}
-                      value={selectedValue}
-                      onChange={setSelectedValue}
-                      placeholder="Stock Level"
-                      searchable={false}
-                    />
-
-                    <CustomSelect
-                      options={[
-                        { value: "all", label: "All Statuses" },
-                        { value: "live", label: "Live" },
+                        { value: "pending", label: "Pending" },
+                        { value: "paid", label: "Paid" },
                         { value: "pending", label: "Pending" },
                         { value: "inactive", label: "Inactive" },
                       ]}

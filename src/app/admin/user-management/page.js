@@ -45,6 +45,7 @@ import { DateRange } from "react-date-range";
 import { format } from "date-fns";
 import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
+import { RxCross2 } from "react-icons/rx";
 
 import api from "@/api/api";
 import { current } from "@reduxjs/toolkit";
@@ -61,6 +62,7 @@ import AdminSidebar from "../../../../components/admin/sidebar/sidebar";
 import { IoWarning } from "react-icons/io5";
 import { MdError } from "react-icons/md";
 import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
 
 const UserManagement = () => {
   const router = useRouter();
@@ -100,16 +102,26 @@ const UserManagement = () => {
   }, []);
   console.log(userStatistics);
 
+  const [queryParams, setQueryParams] = useState({
+    page: 1,
+  });
+
   const fetchUsers = async () => {
     try {
       setLoading(true);
       const response = await api.get("/dashboard/users", {
-        params: {
-          page: currentPage,
-        },
+        params: queryParams,
       });
       const retrievedData = response?.data?.data || [];
-      setUsers(retrievedData.users);
+
+      // Add checked property directly to each product
+      const usersWithSelection = retrievedData.users.map((user) => ({
+        ...user,
+        checked: false,
+      }));
+
+      setUsers(usersWithSelection);
+
       const paginationData = {
         currentPage: retrievedData.pagination.current_page,
         total: retrievedData.pagination.total,
@@ -122,6 +134,9 @@ const UserManagement = () => {
       setPagination(paginationData);
     } catch (error) {
       console.error("Failed to fetch protected data:", error);
+      if (error.response.data.statusCode === 404) {
+        setUsers([]);
+      }
       return error;
     } finally {
       setLoading(false);
@@ -130,7 +145,7 @@ const UserManagement = () => {
 
   useEffect(() => {
     fetchUsers();
-  }, [currentPage]);
+  }, [queryParams]);
 
   const handleSort = () => {
     console.log("Sorting...");
@@ -139,24 +154,72 @@ const UserManagement = () => {
   const toggleActions = () => {
     setActionOpen(!actionOpen);
   };
-  const [selectedValue, setSelectedValue] = useState("");
 
-  const [state, setState] = useState([
+  const {
+    register,
+    watch,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    mode: "onChange", // Add this line
+  });
+
+  const handleSearch = (data) => {
+    setQueryParams((prevParams) => ({
+      ...prevParams,
+      search: data.search,
+    }));
+  };
+
+  const [range, setRange] = useState([
     {
-      startDate: new Date(),
-      endDate: new Date(),
+      startDate: null,
+      endDate: null,
       key: "selection",
     },
   ]);
-  const [showDateRangeCalendar, setShowDateRangeCalendar] = useState(false);
 
+  const [showDateRangeCalendar, setShowDateRangeCalendar] = useState(false);
   const handleDateRangeChange = (item) => {
-    setState([item.selection]);
+    setRange([item.selection]);
   };
 
   const toggleDateRangeCalendar = () => {
     setShowDateRangeCalendar(!showDateRangeCalendar);
   };
+
+  const resetDateRange = () => {
+    setRange([
+      {
+        startDate: null,
+        endDate: null,
+        key: "selection",
+      },
+    ]);
+    // Also update query params if needed
+    setQueryParams((prevParams) => ({
+      ...prevParams,
+      date_from: null,
+      date_to: null,
+    }));
+  };
+
+  const [selectedRole, setSelectedRole] = useState(null);
+  const [selectedStatus, setSelectedStatus] = useState(null);
+
+  useEffect(() => {
+    setQueryParams((prevParams) => ({
+      ...prevParams,
+      role: selectedRole,
+      status: selectedStatus,
+      date_from: range[0]?.startDate
+        ? format(range[0].startDate, "yyyy-MM-dd")
+        : null,
+      date_to: range[0]?.endDate
+        ? format(range[0].endDate, "yyyy-MM-dd")
+        : null,
+    }));
+  }, [selectedRole, selectedStatus, range]);
 
   return (
     <div className="admin">
@@ -198,49 +261,76 @@ const UserManagement = () => {
               <div style={{ border: "none", padding: "0" }} className={`full`}>
                 <div className="invent-filters">
                   <div className="table-filters">
-                    <form>
+                    <form onSubmit={handleSubmit(handleSearch)}>
                       <Input
                         margin="0 0 0 0"
                         inputThumbnail="/images/icons/search.svg"
                         placeholder="Search..."
+                        errors={errors.search}
+                        {...register("search", {})}
                       />
                     </form>
 
+                    <div className="date-range-container">
+                      <button
+                        className="date-range-button"
+                        onClick={toggleDateRangeCalendar}
+                      >
+                        {range[0]?.startDate ? (
+                          <>
+                            {`${format(
+                              range[0].startDate,
+                              "MMM dd, yyyy"
+                            )} - ${format(range[0].endDate, "MMM dd, yyyy")}`}
+                            <RxCross2
+                              className="cancel-icon"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                resetDateRange();
+                              }}
+                            />
+                          </>
+                        ) : (
+                          <>
+                            Date
+                            <CiCalendar />
+                          </>
+                        )}
+                      </button>
+                      {showDateRangeCalendar && (
+                        <div className="date-range-calendar">
+                          <DateRange
+                            editableDateInputs={true}
+                            onChange={handleDateRangeChange}
+                            moveRangeOnFirstSelection={false}
+                            ranges={range}
+                          />
+                        </div>
+                      )}
+                    </div>
+
                     <CustomSelect
                       options={[
-                        { value: "all", label: "All levels" },
-                        { value: "low", label: "Low" },
-                        { value: "limited", label: "Limited" },
-                        { value: "high", label: "High" },
+                        { value: "user", label: "User" },
+                        { value: "retailer", label: "Retailer" },
+                        { value: "sub_admin", label: "Sub Admin" },
+                        { value: "admin", label: "Admin" },
                       ]}
-                      value={selectedValue}
-                      onChange={setSelectedValue}
-                      placeholder="Stock Level"
+                      value={selectedRole}
+                      onChange={setSelectedRole}
+                      placeholder="Role"
                       searchable={false}
                     />
 
                     <CustomSelect
                       options={[
-                        { value: "all", label: "All Statuses" },
-                        { value: "live", label: "Live" },
+                        { value: "active", label: "Active" },
+                        { value: "suspended", label: "Suspended" },
                         { value: "pending", label: "Pending" },
-                        { value: "inactive", label: "Inactive" },
                       ]}
-                      value={selectedValue}
-                      onChange={setSelectedValue}
+                      value={selectedStatus}
+                      onChange={setSelectedStatus}
                       placeholder="Status"
-                      searchable={false}
-                    />
-                  </div>
-                  <div>
-                    <CustomSelect
-                      options={[
-                        { value: "select", label: "select" },
-                        { value: "select-all", label: "Select All" },
-                      ]}
-                      value={selectedValue}
-                      onChange={setSelectedValue}
-                      placeholder="Actions"
                       searchable={false}
                     />
                   </div>
@@ -401,7 +491,10 @@ const UserManagement = () => {
                 <Pagination
                   data={pagination}
                   onPageChange={(newPage) => {
-                    setCurrentPage(newPage);
+                    setQueryParams((prevParams) => ({
+                      ...prevParams,
+                      page: newPage,
+                    }));
                   }}
                 />
               </div>
