@@ -157,7 +157,7 @@ const OrdersPage = ({ params }) => {
   const fetchOrders = async () => {
     try {
       setLoading(true);
-      const response = await api.get("/dashboard/orders", {
+      const response = await api.get(`/dashboard/user-orders/${userId}`, {
         params: {
           page: currentPage,
         },

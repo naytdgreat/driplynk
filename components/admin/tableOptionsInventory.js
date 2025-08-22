@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { SlOptionsVertical } from "react-icons/sl";
 
-const TableOptionsInventory = ({ onSelect }) => {
+const TableOptionsInventory = ({
+  checked,
+  onOpen,
+  onSelect,
+  onDelete,
+  onFlag,
+}) => {
   const [actionOpen, setActionOpen] = useState(false);
   const toggleActions = () => {
     setActionOpen(!actionOpen);
@@ -25,8 +31,20 @@ const TableOptionsInventory = ({ onSelect }) => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const handleFlag = () => {
+  const handleOpen = () => {
+    onOpen();
+  };
+
+  const handleSelect = () => {
     onSelect();
+  };
+
+  const handleFlag = () => {
+    onFlag();
+  };
+
+  const handleDelete = () => {
+    onDelete();
   };
 
   return (
@@ -36,11 +54,20 @@ const TableOptionsInventory = ({ onSelect }) => {
       </span>
       {actionOpen && (
         <div ref={dropdownRef}>
-          <span>Open</span>
-          <span>Select</span>
-          <span onClick={handleFlag} className="red">
-            Flag Product
-          </span>
+          <span onClick={() => handleOpen()}>Open</span>
+          <span onClick={() => handleSelect()}>{`${
+            checked ? "Deselect" : "Select"
+          }`}</span>
+          {checked && (
+            <>
+              <span onClick={() => handleDelete()} className="red">
+                Delete Product
+              </span>
+              <span onClick={handleFlag} className="red">
+                Flag Product
+              </span>
+            </>
+          )}
         </div>
       )}
     </div>

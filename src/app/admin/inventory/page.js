@@ -54,6 +54,8 @@ import StockSettings from "../../../../components/admin/stockSettings";
 import ProductInfo from "../../../../components/admin/productInfo";
 import TableOptionsInventory from "../../../../components/admin/tableOptionsInventory";
 import Backdrop from "../../../../components/ui/common/backdrop";
+import { Toast, useToast } from "@/hooks/toast";
+import { useForm } from "react-hook-form";
 
 async function getCategories() {
   try {
@@ -71,12 +73,18 @@ async function getCategories() {
 }
 
 const Inventory = () => {
+  const { toasts, addToast, removeToast } = useToast();
+  const [selectedEndpoint, setSelectedEndpoint] = useState(
+    "/dashboard/products"
+  );
   const [loading, setLoading] = useState(false);
   const [categoryLoading, setCategoryLoading] = useState(false);
   const [products, setProducts] = useState([]);
   const [pagination, setPagination] = useState({});
   const [categories, setCategories] = useState([]);
-  const [currentPage, setCurrentPage] = useState(1);
+  const [params, setParams] = useState({
+    page: 1,
+  });
   const [showStockSettings, setShowStockSettings] = useState(false);
   const [selections, setSelections] = useState([]);
 
@@ -99,10 +107,8 @@ const Inventory = () => {
   const fetchProducts = async () => {
     try {
       setLoading(true);
-      const response = await api.get("/dashboard/products", {
-        params: {
-          page: currentPage,
-        },
+      const response = await api.get(selectedEndpoint, {
+        params: params,
       });
       const retrievedData = response?.data?.data || [];
 
@@ -127,6 +133,10 @@ const Inventory = () => {
       setPagination(paginationData);
     } catch (error) {
       console.error("Failed to fetch protected data:", error);
+      if (error.response.data.statusCode === 404) {
+        console.log("We have 404");
+        setProducts([]);
+      }
       return error;
     } finally {
       setLoading(false);
@@ -135,9 +145,7 @@ const Inventory = () => {
 
   useEffect(() => {
     fetchProducts();
-  }, [currentPage]);
-
-  console.log(products);
+  }, [params]);
 
   const handleSort = () => {
     console.log("Sorting...");
@@ -205,11 +213,62 @@ const Inventory = () => {
     setShowFlagProduct(true);
   };
 
-  const flagProduct = () => {};
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const handleShowDeleteModal = (productId) => {
+    setSelectedId(productId);
+    setShowDeleteModal(true);
+  };
+
+  const flagProduct = () => {
+    console.log("flag product with ID: " + selectedId);
+  };
+
+  const deleteProduct = async () => {
+    try {
+      if (multiSelect) {
+        const selectedIDs = () => {
+          return products
+            .filter((product) => product.checked)
+            .map((product) => product.id);
+        };
+        const data = { product_ids: selectedIDs };
+        const response = await api.delete(`/dashboard/batch-productsdd`, {
+          data: data,
+        });
+      } else {
+        const response = await api.delete(`/dashboard/productdd/${selectedId}`);
+      }
+      const retrievedCarts = response?.data?.data?.carts || [];
+      if (response.data.data.statusCode === 200) {
+        addToast("Product(s) deleted", { type: "success" });
+        setMultiSelect(null);
+        setSelectedId(null);
+        return true;
+      }
+    } catch (error) {
+      console.log(error.response.data.message);
+      addToast(error.response.data.message, {
+        type: "error",
+      });
+      //show login modal
+    }
+  };
 
   const [showFlagProduct, setShowFlagProduct] = useState(false);
   const [showCheckboxes, setShowCheckboxes] = useState(false);
   const [checkedProducts, setCheckedProducts] = useState();
+  const [multiSelect, setMultiSelect] = useState(false);
+
+  const [actions, setActions] = useState([
+    { value: "select", label: "select" },
+    {
+      value: "select-all",
+      label: "Select All",
+      color: "red",
+    },
+  ]);
+
+  const [selectAll, setSelectAll] = useState(false);
 
   const handleSelection = (productId) => {
     console.log(productId);
@@ -231,16 +290,16 @@ const Inventory = () => {
     });
   };
 
-  const [actions, setActions] = useState([
-    { value: "select", label: "select" },
-    {
-      value: "select-all",
-      label: "Select All",
-      color: "red",
-    },
-  ]);
+  const handleOpen = (productId) => {
+    setSelectedId(productId);
+    setShowProdDetails(true);
+  };
 
-  const [selectAll, setSelectAll] = useState(false);
+  const handleSelectProduct = (productId) => {
+    console.log("clicked");
+    setShowCheckboxes(true);
+    handleSelection(productId);
+  };
 
   const handleSelectAll = () => {
     if (selectAll) {
@@ -275,6 +334,11 @@ const Inventory = () => {
         }))
       );
       setSelectAll(true);
+    } else if (selectedAction === "delete-selected") {
+      setMultiSelect(true);
+
+      //show delete modal
+      setShowDeleteModal(true);
     } else {
       setShowCheckboxes(false);
       setProducts((prevProducts) =>
@@ -285,6 +349,56 @@ const Inventory = () => {
       );
     }
   }, [selectedAction]);
+
+  useEffect(() => {
+    if (products.some((product) => product.checked === true)) {
+      console.log("an item selected");
+      setActions([
+        { value: "select", label: "select" },
+        {
+          value: "select-all",
+          label: "Select All",
+          color: "red",
+        },
+        {
+          value: "delete-selected",
+          label: "Delete Selected",
+          color: "red",
+        },
+      ]);
+    } else {
+      setActions([
+        { value: "select", label: "select" },
+        {
+          value: "select-all",
+          label: "Select All",
+          color: "red",
+        },
+      ]);
+    }
+  }, [products]);
+
+  const {
+    register,
+    watch,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    mode: "onChange", // Add this line
+  });
+
+  const handleSearch = (data) => {
+    if (data.search !== "") {
+      setSelectedEndpoint("/dashboard/search-products");
+      setParams((prevParams) => ({
+        ...prevParams,
+        search: data.search,
+      }));
+    } else {
+      setSelectedEndpoint("/dashboard/products");
+      fetchProducts();
+    }
+  };
 
   return (
     <div className="admin">
@@ -307,11 +421,13 @@ const Inventory = () => {
               <div style={{ border: "none", padding: "0" }} className={`full`}>
                 <div className="invent-filters">
                   <div className="table-filters">
-                    <form>
+                    <form onSubmit={handleSubmit(handleSearch)}>
                       <Input
                         margin="0 0 0 0"
                         inputThumbnail="/images/icons/search.svg"
                         placeholder="Search..."
+                        errors={errors.search}
+                        {...register("search", {})}
                       />
                     </form>
 
@@ -580,7 +696,13 @@ const Inventory = () => {
                             <td>
                               <TableOptionsInventory
                                 productId={product.id}
-                                onSelect={() => handleShowFlagModal(product.id)}
+                                checked={product.checked}
+                                onOpen={() => handleOpen(product.id)}
+                                onSelect={() => handleSelectProduct(product.id)}
+                                onFlag={() => handleShowFlagModal(product.id)}
+                                onDelete={() =>
+                                  handleShowDeleteModal(product.id)
+                                }
                               />
                             </td>
                           </tr>
@@ -597,7 +719,10 @@ const Inventory = () => {
                 <Pagination
                   data={pagination}
                   onPageChange={(newPage) => {
-                    setCurrentPage(newPage);
+                    setParams((prevParams) => ({
+                      ...prevParams,
+                      page: newPage,
+                    }));
                   }}
                 />
               </div>
@@ -658,6 +783,41 @@ const Inventory = () => {
           </div>
         </div>
       )}
+      {showDeleteModal && (
+        <div className={`cart-remove show`}>
+          <Backdrop />
+          <div style={{ left: "0px" }} className="action-container">
+            <div className="action-modal">
+              <div className="body">
+                <div>
+                  <span className="orange">
+                    <IoWarning />
+                  </span>
+                </div>
+                <h4>Delete Product</h4>
+
+                <p
+                  style={{ color: "rgba(82, 88, 102, 1)", marginBottom: "5px" }}
+                >
+                  Are you sure you want to delete selected product(s)?
+                </p>
+              </div>
+              <div className="btn-group">
+                <button
+                  className="dcancel"
+                  onClick={() => setShowDeleteModal(false)}
+                >
+                  Cancel
+                </button>
+                <button className="dcommit" onClick={deleteProduct}>
+                  Confirm
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+      <Toast toasts={toasts} removeToast={removeToast} />
     </div>
   );
 };

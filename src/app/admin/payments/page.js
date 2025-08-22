@@ -188,9 +188,6 @@ const PaymentsPage = () => {
                 <h2>Payments</h2>
                 <span>View and track payment history</span>
               </div>
-              <button>
-                <HiOutlinePlusSmall /> Add Seller
-              </button>
             </div>
             {statsLoading ? (
               <div>Loading stats...</div>

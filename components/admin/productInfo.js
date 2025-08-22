@@ -16,7 +16,7 @@ import { cleanAndFormat, formatToNumber } from "@/common/commonFunctions";
 async function getProduct(slug) {
   try {
     const response = await fetch(
-      "https://driplynkapi.coderigi.co/v1" + `/product/show/${slug}`
+      "https://driplynkapi.coderigi.co/v1" + `/dashboard/product/${slug}`
     );
 
     if (!response.ok) {
@@ -43,34 +43,32 @@ const ProductInfo = ({ productId, onClose }) => {
   const [isLoading, setIsLoading] = useState(true);
 
   const fetchProduct = async () => {
-    setLoading(true); // Start loading
     try {
-      const response = await getProduct(productId);
-      console.log(response);
-      if (response.statusCode === 200) {
-        setProduct(response.data.product);
-        const variants = response.data.product.product_variants;
-        setVariants(variants);
-        setVariantSizes(Object.values(variants[0].available_sizes));
-        const allImages = variants.flatMap((variant) => [
-          variant.images.main_image,
-          ...variant.images.side_images,
-        ]);
-        setStyle(variants[0].style);
-        setImages(allImages);
-      }
+      setLoading(true);
+      const response = await api.get(`/dashboard/product/${productId}`, {});
+      const retrievedData = response?.data?.data || {};
+
+      setProduct(retrievedData.product);
+      const variants = retrievedData.product.product_variants;
+      setVariants(variants);
+      setVariantSizes(Object.values(variants[0].available_sizes));
+      const allImages = variants.flatMap((variant) => [
+        variant.images.main_image,
+        ...variant.images.side_images,
+      ]);
+      setStyle(variants[0].style);
+      setImages(allImages);
     } catch (error) {
-      console.error("Error fetching product:", error);
+      console.error("Failed to fetch protected data:", error);
+      return error;
     } finally {
-      setLoading(false); // Always stop loading
+      setLoading(false);
     }
   };
 
   useEffect(() => {
     fetchProduct();
   }, [productId]);
-  console.log(product);
-  console.log(images);
 
   const handleClose = () => {
     onClose();
