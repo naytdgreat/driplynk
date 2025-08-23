@@ -55,6 +55,7 @@ import {
   formatDate,
   formatToNumber,
   getStockLevel,
+  sortResult,
   trimString,
 } from "@/common/commonFunctions";
 import Pagination from "../../../../components/admin/pagination";
@@ -63,9 +64,13 @@ import { IoWarning } from "react-icons/io5";
 import { MdError } from "react-icons/md";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
+import { Toast, useToast } from "@/hooks/toast";
+import Backdrop from "../../../../components/ui/common/backdrop";
+import TableOptionsUsers from "../../../../components/admin/tableOptionsUsers";
 
 const UserManagement = () => {
   const router = useRouter();
+  const { toasts, addToast, removeToast } = useToast();
   const [loading, setLoading] = useState(false);
   const [statsLoading, setStatsLoading] = useState(false);
   const [users, setUsers] = useState([]);
@@ -106,6 +111,9 @@ const UserManagement = () => {
     page: 1,
   });
 
+  const [sortBy, setSortBy] = useState(null);
+  const [order, setOrder] = useState("asc");
+
   const fetchUsers = async () => {
     try {
       setLoading(true);
@@ -114,13 +122,17 @@ const UserManagement = () => {
       });
       const retrievedData = response?.data?.data || [];
 
-      // Add checked property directly to each product
+      // Add checked property directly to each users
       const usersWithSelection = retrievedData.users.map((user) => ({
         ...user,
         checked: false,
       }));
 
-      setUsers(usersWithSelection);
+      setUsers(
+        order
+          ? sortResult(usersWithSelection, sortBy, order)
+          : usersWithSelection
+      );
 
       const paginationData = {
         currentPage: retrievedData.pagination.current_page,
@@ -147,9 +159,19 @@ const UserManagement = () => {
     fetchUsers();
   }, [queryParams]);
 
-  const handleSort = () => {
-    console.log("Sorting...");
+  const handleSort = (selSortBy) => {
+    console.log(sortBy, selSortBy);
+    if (sortBy === selSortBy) {
+      setUsers(sortResult(users, selSortBy, order));
+      setSortBy(selSortBy);
+      setOrder(order === "asc" ? "desc" : "asc");
+    } else {
+      setUsers(sortResult(users, selSortBy, "asc"));
+      setSortBy(selSortBy);
+      setOrder("desc");
+    }
   };
+
   const [actionOpen, setActionOpen] = useState(false);
   const toggleActions = () => {
     setActionOpen(!actionOpen);
@@ -203,6 +225,197 @@ const UserManagement = () => {
       date_to: null,
     }));
   };
+
+  const [selectedId, setSelectedId] = useState(null);
+  const [showUserSuspend, setShowUserSuspend] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+
+  const [showCheckboxes, setShowCheckboxes] = useState(false);
+  const [checkedUsers, setCheckedUsers] = useState();
+  const [selectAll, setSelectAll] = useState(false);
+  const [selectedAction, setSelectedAction] = useState(null);
+  const [multiSelect, setMultiSelect] = useState(false);
+
+  const suspendUser = async () => {
+    try {
+      if (multiSelect) {
+        const selectedIDs = () => {
+          return users.filter((user) => user.checked).map((user) => user.id);
+        };
+        const data = { user_ids: selectedIDs };
+        const response = await api.delete(`/dashboard/batch-users`, {
+          data: data,
+        });
+      } else {
+        const response = await api.delete(`/dashboard/userss/${selectedId}`);
+      }
+      const retrievedCarts = response?.data?.data?.carts || [];
+      if (response.data.data.statusCode === 200) {
+        addToast("User(s) deleted", { type: "success" });
+        setMultiSelect(null);
+        setSelectedId(null);
+        return true;
+      }
+    } catch (error) {
+      console.log(error.response.data.message);
+      addToast(error.response.data.message, {
+        type: "error",
+      });
+    }
+  };
+
+  const deleteUser = async () => {
+    try {
+      if (multiSelect) {
+        const selectedIDs = () => {
+          return users.filter((user) => user.checked).map((user) => user.id);
+        };
+        const data = { user_ids: selectedIDs };
+        const response = await api.delete(`/dashboard/batch-users`, {
+          data: data,
+        });
+      } else {
+        const response = await api.delete(`/dashboard/userss/${selectedId}`);
+      }
+      const retrievedCarts = response?.data?.data?.carts || [];
+      if (response.data.data.statusCode === 200) {
+        addToast("User(s) deleted", { type: "success" });
+        setMultiSelect(null);
+        setSelectedId(null);
+        return true;
+      }
+    } catch (error) {
+      console.log(error.response.data.message);
+      addToast(error.response.data.message, {
+        type: "error",
+      });
+    }
+  };
+
+  const [actions, setActions] = useState([
+    { value: "select", label: "Select" },
+    {
+      value: "select-all",
+      label: "Select All",
+    },
+  ]);
+
+  const handleSelection = (productId) => {
+    console.log(productId);
+
+    setUsers((prevUsers) => {
+      const updatedUsers = prevUsers.map((user) =>
+        user.id === productId ? { ...user, checked: !user.checked } : user
+      );
+      // Get all checked users
+      const checked = updatedUsers.filter((user) => user.checked);
+      if (checked.length > 0) {
+      }
+      setCheckedUsers(checked);
+      //
+
+      return updatedUsers;
+    });
+  };
+
+  const handleOpen = (userId) => {
+    router.push(`/admin/user-management/${userId}`);
+  };
+
+  const handleSelectUser = (userId) => {
+    setShowCheckboxes(true);
+    handleSelection(userId);
+  };
+
+  const handleShowSuspend = (userId) => {
+    setSelectedId(userId);
+    setShowUserSuspend(true);
+  };
+
+  const handleShowDeleteModal = (userId) => {
+    setSelectedId(userId);
+    setShowDeleteModal(true);
+  };
+
+  const handleSelectAll = () => {
+    if (selectAll) {
+      setUsers((prevUsers) =>
+        prevUsers.map((users) => ({
+          ...users,
+          checked: false,
+        }))
+      );
+      setSelectAll(false);
+    } else {
+      setUsers((prevUsers) =>
+        prevUsers.map((users) => ({
+          ...users,
+          checked: true,
+        }))
+      );
+      setSelectAll(true);
+    }
+  };
+
+  useEffect(() => {
+    if (selectedAction === "select") {
+      setShowCheckboxes(true);
+    } else if (selectedAction === "select-all") {
+      setShowCheckboxes(true);
+      //mark all
+      setUsers((prevUsers) =>
+        prevUsers.map((user) => ({
+          ...user,
+          checked: true,
+        }))
+      );
+      setSelectAll(true);
+    } else if (selectedAction === "delete-selected") {
+      setMultiSelect(true);
+      setShowDeleteModal(true);
+    } else if (selectedAction === "suspend-selected") {
+      setMultiSelect(true);
+      setShowUserSuspend(true);
+    } else {
+      setShowCheckboxes(false);
+      setUsers((prevUsers) =>
+        prevUsers.map((user) => ({
+          ...user,
+          checked: false,
+        }))
+      );
+    }
+  }, [selectedAction]);
+
+  useEffect(() => {
+    if (users.some((user) => user.checked === true)) {
+      setActions([
+        { value: "select", label: "Select" },
+        {
+          value: "select-all",
+          label: "Select All",
+        },
+        {
+          value: "suspend-selected",
+          label: "Suspend Selected",
+          color: "red",
+        },
+        {
+          value: "delete-selected",
+          label: "Delete Selected",
+          color: "red",
+        },
+      ]);
+    } else {
+      setActions([
+        { value: "select", label: "Select" },
+        {
+          value: "select-all",
+          label: "Select All",
+        },
+      ]);
+    }
+  }, [users]);
 
   const [selectedRole, setSelectedRole] = useState(null);
   const [selectedStatus, setSelectedStatus] = useState(null);
@@ -334,6 +547,15 @@ const UserManagement = () => {
                       searchable={false}
                     />
                   </div>
+                  <div>
+                    <CustomSelect
+                      options={actions}
+                      value={selectedAction}
+                      onChange={setSelectedAction}
+                      placeholder="Actions"
+                      searchable={false}
+                    />
+                  </div>
                 </div>
 
                 <table className="admintable">
@@ -341,6 +563,14 @@ const UserManagement = () => {
                     <tr>
                       <th>
                         <div className="theader">
+                          <input
+                            onChange={() => handleSelectAll()}
+                            checked={selectAll}
+                            style={{
+                              display: `${!showCheckboxes ? "none" : ""}`,
+                            }}
+                            type="checkbox"
+                          />
                           <span>User ID</span>
                           <RiExpandUpDownLine
                             onClick={() => handleSort("id")}
@@ -359,7 +589,7 @@ const UserManagement = () => {
                         <div className="theader">
                           <span>Location</span>
                           <RiExpandUpDownLine
-                            onClick={() => handleSort("location")}
+                            onClick={() => handleSort("timezone")}
                           />
                         </div>
                       </th>
@@ -367,7 +597,7 @@ const UserManagement = () => {
                         <div className="theader">
                           <span>Date</span>
                           <RiExpandUpDownLine
-                            onClick={() => handleSort("date")}
+                            onClick={() => handleSort("created_at")}
                           />
                         </div>
                       </th>
@@ -375,7 +605,7 @@ const UserManagement = () => {
                         <div className="theader">
                           <span>Wishlist</span>
                           <RiExpandUpDownLine
-                            onClick={() => handleSort("wishlist")}
+                            onClick={() => handleSort("wishlist_count")}
                           />
                         </div>
                       </th>
@@ -391,7 +621,7 @@ const UserManagement = () => {
                         <div className="theader">
                           <span>Orders</span>
                           <RiExpandUpDownLine
-                            onClick={() => handleSort("status")}
+                            onClick={() => handleSort("order_count")}
                           />
                         </div>
                       </th>
@@ -411,7 +641,14 @@ const UserManagement = () => {
                           <tr key={user.id}>
                             <td>
                               <div className="t-checkbox">
-                                <input type="checkbox" />
+                                <input
+                                  onChange={() => handleSelection(user.id)}
+                                  checked={user.checked}
+                                  style={{
+                                    display: `${!showCheckboxes ? "none" : ""}`,
+                                  }}
+                                  type="checkbox"
+                                />
                                 <span>{user.id}</span>
                               </div>
                             </td>
@@ -475,7 +712,14 @@ const UserManagement = () => {
                             </td>
 
                             <td>
-                              <TableOptions productId={user.id} />
+                              <TableOptionsUsers
+                                userId={user.id}
+                                checked={user.checked}
+                                onOpen={() => handleOpen(user.id)}
+                                onSelect={() => handleSelectUser(user.id)}
+                                onSuspend={() => handleShowSuspend(user.id)}
+                                onDelete={() => handleShowDeleteModal(user.id)}
+                              />
                             </td>
                           </tr>
                         );
@@ -502,6 +746,74 @@ const UserManagement = () => {
           </>
         </div>
       </main>
+      {showUserSuspend && (
+        <div className={`cart-remove show`}>
+          <Backdrop />
+          <div style={{ left: "0px" }} className="action-container">
+            <div className="action-modal">
+              <div className="body">
+                <div>
+                  <span className="orange">
+                    <IoWarning />
+                  </span>
+                </div>
+                <h4>Suspend User</h4>
+                <span>
+                  This is restrict User from being able use core features like
+                  the Virtual Try-on, place orders and make payments on orders.
+                  Are you sure you want to suspend selected User?
+                </span>
+              </div>
+              <div className="btn-group">
+                <button
+                  className="dcancel"
+                  onClick={() => setShowUserSuspend(false)}
+                >
+                  Cancel
+                </button>
+                <button className="dcommit" onClick={suspendUser}>
+                  Confirm
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+      {showDeleteModal && (
+        <div className={`cart-remove show`}>
+          <Backdrop />
+          <div style={{ left: "0px" }} className="action-container">
+            <div className="action-modal">
+              <div className="body">
+                <div>
+                  <span className="orange">
+                    <IoWarning />
+                  </span>
+                </div>
+                <h4>Delete User</h4>
+
+                <p
+                  style={{ color: "rgba(82, 88, 102, 1)", marginBottom: "5px" }}
+                >
+                  Are you sure you want to delete selected users?
+                </p>
+              </div>
+              <div className="btn-group">
+                <button
+                  className="dcancel"
+                  onClick={() => setShowDeleteModal(false)}
+                >
+                  Cancel
+                </button>
+                <button className="dcommit" onClick={deleteUser}>
+                  Confirm
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+      <Toast toasts={toasts} removeToast={removeToast} />
     </div>
   );
 };

@@ -54,6 +54,7 @@ import {
   formatDate,
   formatToNumber,
   getStockLevel,
+  sortResult,
   trimString,
 } from "@/common/commonFunctions";
 import Pagination from "../../../../components/admin/pagination";
@@ -62,6 +63,7 @@ import { HiInformationCircle } from "react-icons/hi2";
 import { IoWarning } from "react-icons/io5";
 import { MdError } from "react-icons/md";
 import PaymentInfoSide from "../../../../components/admin/paymentInfo";
+import { useForm } from "react-hook-form";
 
 const PaymentsPage = () => {
   const [loading, setLoading] = useState(false);
@@ -111,16 +113,29 @@ const PaymentsPage = () => {
     fetchPaymentStatistics();
   }, []);
 
+  const [queryParams, setQueryParams] = useState({
+    page: 1,
+  });
+
+  const [sortBy, setSortBy] = useState(null);
+  const [order, setOrder] = useState("asc");
+
   const fetchOrders = async () => {
     try {
       setLoading(true);
       const response = await api.get("/dashboard/payments", {
-        params: {
-          page: currentPage,
-        },
+        params: queryParams,
       });
       const retrievedData = response?.data?.data || [];
+
+      setOrders(
+        order
+          ? sortResult(retrievedData.payments, sortBy, order)
+          : retrievedData.payments
+      );
+
       setOrders(retrievedData.payments);
+
       const paginationData = {
         currentPage: retrievedData.pagination.current_page,
         total: retrievedData.pagination.total,
@@ -141,11 +156,21 @@ const PaymentsPage = () => {
 
   useEffect(() => {
     fetchOrders();
-  }, [currentPage]);
+  }, [queryParams]);
 
-  const handleSort = () => {
-    console.log("Sorting...");
+  const handleSort = (selSortBy) => {
+    console.log(sortBy, selSortBy);
+    if (sortBy === selSortBy) {
+      setOrders(sortResult(orders, selSortBy, order));
+      setSortBy(selSortBy);
+      setOrder(order === "asc" ? "desc" : "asc");
+    } else {
+      setOrders(sortResult(orders, selSortBy, "asc"));
+      setSortBy(selSortBy);
+      setOrder("desc");
+    }
   };
+
   const [actionOpen, setActionOpen] = useState(false);
   const toggleActions = () => {
     setActionOpen(!actionOpen);
@@ -170,11 +195,41 @@ const PaymentsPage = () => {
   };
 
   const [selectedOrderId, setSelectedOrderId] = useState(null);
+  const [selectedStatus, setSelectedStatus] = useState(null);
+  const [selectedAmounts, setSelectedAmounts] = useState(null);
+  const [selectedDateRange, setSelectedDateRange] = useState(null);
+
   const [orderInfoDisplay, setOrderInfoDisplay] = useState(false);
   const handleOrderInfoDisplay = (orderId) => {
     setSelectedOrderId(orderId);
     setOrderInfoDisplay(true);
   };
+
+  const {
+    register,
+    watch,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    mode: "onChange", // Add this line
+  });
+
+  const handleSearch = (data) => {
+    setQueryParams((prevParams) => ({
+      ...prevParams,
+      search: data.search,
+    }));
+  };
+
+  useEffect(() => {
+    setQueryParams((prevParams) => ({
+      ...prevParams,
+      payment_status: selectedStatus,
+      amount_min: selectedAmounts ? selectedAmounts.split("-")[0] : null,
+      amount_max: selectedAmounts ? selectedAmounts.split("-")[1] : null,
+      date_range: selectedDateRange,
+    }));
+  }, [selectedDateRange, selectedAmounts, selectedStatus]);
 
   return (
     <div className="admin">
@@ -268,25 +323,26 @@ const PaymentsPage = () => {
               <div style={{ border: "none", padding: "0" }} className={`full`}>
                 <div className="invent-filters">
                   <div className="table-filters">
-                    <form>
+                    <form onSubmit={handleSubmit(handleSearch)}>
                       <Input
                         margin="0 0 0 0"
                         inputThumbnail="/images/icons/search.svg"
                         placeholder="Search..."
+                        errors={errors.search}
+                        {...register("search", {})}
                       />
                     </form>
 
                     <CustomSelect
                       options={[
-                        { value: "all", label: "All Amounts" },
                         { value: "0-100", label: "$0 - $100" },
                         { value: "100-500", label: "$100 - $500" },
                         { value: "500-1000", label: "$500 - $1000" },
                         { value: "1000-5000", label: "$1000 - $5000" },
                         { value: "5000+", label: "$5000 & Above" },
                       ]}
-                      value={selectedValue}
-                      onChange={setSelectedValue}
+                      value={selectedAmounts}
+                      onChange={setSelectedAmounts}
                       placeholder="Amount"
                       searchable={false}
                     />
@@ -299,33 +355,25 @@ const PaymentsPage = () => {
                         { value: "pending", label: "Pending" },
                         { value: "successful", label: "Successful" },
                       ]}
-                      value={selectedValue}
-                      onChange={setSelectedValue}
+                      value={selectedStatus}
+                      onChange={setSelectedStatus}
                       placeholder="Status"
                       searchable={false}
                     />
-                    <div className="date-range-container">
-                      <button
-                        className="date-range-button"
-                        onClick={toggleDateRangeCalendar}
-                      >
-                        {`${format(
-                          state[0].startDate,
-                          "MMM dd, yyyy"
-                        )} - ${format(state[0].endDate, "MMM dd, yyyy")}`}
-                        <CiCalendar />
-                      </button>
-                      {showDateRangeCalendar && (
-                        <div className="date-range-calendar">
-                          <DateRange
-                            editableDateInputs={true}
-                            onChange={handleDateRangeChange}
-                            moveRangeOnFirstSelection={false}
-                            ranges={state}
-                          />
-                        </div>
-                      )}
-                    </div>
+
+                    <CustomSelect
+                      options={[
+                        { value: "last_7_days", label: "Last 7 days" },
+                        { value: "last_30_days", label: "Last 30 days" },
+                        { value: "last_3_months", label: "Last 3 months" },
+                        { value: "last_12_months", label: "Last 12 months" },
+                        { value: "last_2_years", label: "Last 2 years" },
+                      ]}
+                      value={selectedDateRange}
+                      onChange={setSelectedDateRange}
+                      placeholder="Date Range"
+                      searchable={false}
+                    />
                   </div>
                   <div className="btn-grp">
                     <button>
@@ -349,7 +397,7 @@ const PaymentsPage = () => {
                         <div className="theader">
                           <span>Status</span>
                           <RiExpandUpDownLine
-                            onClick={() => handleSort("date")}
+                            onClick={() => handleSort("status")}
                           />
                         </div>
                       </th>
@@ -357,7 +405,7 @@ const PaymentsPage = () => {
                         <div className="theader">
                           <span>Date & Time</span>
                           <RiExpandUpDownLine
-                            onClick={() => handleSort("payment")}
+                            onClick={() => handleSort("date")}
                           />
                         </div>
                       </th>
@@ -373,7 +421,7 @@ const PaymentsPage = () => {
                         <div className="theader">
                           <span>Customer</span>
                           <RiExpandUpDownLine
-                            onClick={() => handleSort("status")}
+                            onClick={() => handleSort("customer_name")}
                           />
                         </div>
                       </th>
@@ -489,7 +537,7 @@ const PaymentsPage = () => {
                       })
                     ) : (
                       <tr key={1}>
-                        <td colSpan="6">No products found</td>
+                        <td colSpan="6">No payments found</td>
                       </tr>
                     )}
                   </tbody>
@@ -498,7 +546,10 @@ const PaymentsPage = () => {
                 <Pagination
                   data={pagination}
                   onPageChange={(newPage) => {
-                    setCurrentPage(newPage);
+                    setQueryParams((prevParams) => ({
+                      ...prevParams,
+                      page: newPage,
+                    }));
                   }}
                 />
               </div>
