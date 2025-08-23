@@ -36,6 +36,7 @@ import { DateRange } from "react-date-range";
 import { format } from "date-fns";
 import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
+import { RxCross2 } from "react-icons/rx";
 
 import api from "@/api/api";
 import { current } from "@reduxjs/toolkit";
@@ -44,6 +45,7 @@ import {
   cleanAndFormat,
   formatToNumber,
   getStockLevel,
+  sortResult,
   trimString,
 } from "@/common/commonFunctions";
 import Pagination from "../../../../components/admin/pagination";
@@ -82,11 +84,13 @@ const Inventory = () => {
   const [products, setProducts] = useState([]);
   const [pagination, setPagination] = useState({});
   const [categories, setCategories] = useState([]);
-  const [params, setParams] = useState({
+  const [queryParams, setQueryParams] = useState({
     page: 1,
   });
   const [showStockSettings, setShowStockSettings] = useState(false);
   const [selections, setSelections] = useState([]);
+  const [sortBy, setSortBy] = useState(null);
+  const [order, setOrder] = useState("asc");
 
   const fetchCategories = async () => {
     try {
@@ -108,7 +112,7 @@ const Inventory = () => {
     try {
       setLoading(true);
       const response = await api.get(selectedEndpoint, {
-        params: params,
+        params: queryParams,
       });
       const retrievedData = response?.data?.data || [];
 
@@ -118,7 +122,11 @@ const Inventory = () => {
         checked: false,
       }));
 
-      setProducts(productsWithSelection);
+      setProducts(
+        order
+          ? sortResult(productsWithSelection, sortBy, order)
+          : productsWithSelection
+      );
 
       const paginationData = {
         currentPage: retrievedData.pagination.current_page,
@@ -145,11 +153,21 @@ const Inventory = () => {
 
   useEffect(() => {
     fetchProducts();
-  }, [params]);
+  }, [queryParams]);
 
-  const handleSort = () => {
-    console.log("Sorting...");
+  const handleSort = (selSortBy) => {
+    console.log(sortBy, selSortBy);
+    if (sortBy === selSortBy) {
+      setProducts(sortResult(products, selSortBy, order));
+      setSortBy(selSortBy);
+      setOrder(order === "asc" ? "desc" : "asc");
+    } else {
+      setProducts(sortResult(products, selSortBy, "asc"));
+      setSortBy(selSortBy);
+      setOrder("desc");
+    }
   };
+
   const [actionOpen, setActionOpen] = useState(false);
   const toggleActions = () => {
     setActionOpen(!actionOpen);
@@ -161,21 +179,37 @@ const Inventory = () => {
   const [selectedStatus, setSelectedStatus] = useState(null);
   const [selectedAction, setSelectedAction] = useState(null);
 
-  const [state, setState] = useState([
+  const [range, setRange] = useState([
     {
-      startDate: new Date(),
-      endDate: new Date(),
+      startDate: null,
+      endDate: null,
       key: "selection",
     },
   ]);
-  const [showDateRangeCalendar, setShowDateRangeCalendar] = useState(false);
 
+  const [showDateRangeCalendar, setShowDateRangeCalendar] = useState(false);
   const handleDateRangeChange = (item) => {
-    setState([item.selection]);
+    setRange([item.selection]);
   };
 
   const toggleDateRangeCalendar = () => {
     setShowDateRangeCalendar(!showDateRangeCalendar);
+  };
+
+  const resetDateRange = () => {
+    setRange([
+      {
+        startDate: null,
+        endDate: null,
+        key: "selection",
+      },
+    ]);
+    // Also update query params if needed
+    setQueryParams((prevParams) => ({
+      ...prevParams,
+      date_from: null,
+      date_to: null,
+    }));
   };
 
   const shades = [
@@ -390,7 +424,7 @@ const Inventory = () => {
   const handleSearch = (data) => {
     if (data.search !== "") {
       setSelectedEndpoint("/dashboard/search-products");
-      setParams((prevParams) => ({
+      setQueryParams((prevParams) => ({
         ...prevParams,
         search: data.search,
       }));
@@ -455,16 +489,32 @@ const Inventory = () => {
                       placeholder="Stock Level"
                       searchable={false}
                     />
+
                     <div className="date-range-container">
                       <button
                         className="date-range-button"
                         onClick={toggleDateRangeCalendar}
                       >
-                        {`${format(
-                          state[0].startDate,
-                          "MMM dd, yyyy"
-                        )} - ${format(state[0].endDate, "MMM dd, yyyy")}`}
-                        <CiCalendar />
+                        {range[0]?.startDate ? (
+                          <>
+                            {`${format(
+                              range[0].startDate,
+                              "MMM dd, yyyy"
+                            )} - ${format(range[0].endDate, "MMM dd, yyyy")}`}
+                            <RxCross2
+                              className="cancel-icon"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                resetDateRange();
+                              }}
+                            />
+                          </>
+                        ) : (
+                          <>
+                            Date
+                            <CiCalendar />
+                          </>
+                        )}
                       </button>
                       {showDateRangeCalendar && (
                         <div className="date-range-calendar">
@@ -472,7 +522,7 @@ const Inventory = () => {
                             editableDateInputs={true}
                             onChange={handleDateRangeChange}
                             moveRangeOnFirstSelection={false}
-                            ranges={state}
+                            ranges={range}
                           />
                         </div>
                       )}
@@ -525,18 +575,18 @@ const Inventory = () => {
                         <div className="theader">
                           <span>Category</span>
                           <RiExpandUpDownLine
-                            onClick={() => handleSort("category")}
+                            onClick={() => handleSort("category_name")}
                           />
                         </div>
                       </th>
-                      <th>
+                      {/* <th>
                         <div className="theader">
                           <span>Date & Time</span>
                           <RiExpandUpDownLine
                             onClick={() => handleSort("date")}
                           />
                         </div>
-                      </th>
+                      </th> */}
                       <th>
                         <div className="theader">
                           <span>Status</span>
@@ -557,7 +607,7 @@ const Inventory = () => {
                         <div className="theader">
                           <span>Stock Level</span>
                           <RiExpandUpDownLine
-                            onClick={() => handleSort("stock")}
+                            onClick={() => handleSort("available_stocks")}
                           />
                         </div>
                       </th>
@@ -644,7 +694,7 @@ const Inventory = () => {
                                 bRadius="6px"
                               />
                             </td>
-                            <td>{product.date || "12 Sept, 2025 09:00AM"}</td>
+                            {/* <td>{product.date || "12 Sept, 2025 09:00AM"}</td> */}
                             <td>
                               {product.status === "out_of_stock" && (
                                 <BadgeWithIcon
@@ -719,7 +769,7 @@ const Inventory = () => {
                 <Pagination
                   data={pagination}
                   onPageChange={(newPage) => {
-                    setParams((prevParams) => ({
+                    setQueryParams((prevParams) => ({
                       ...prevParams,
                       page: newPage,
                     }));

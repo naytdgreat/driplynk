@@ -2880,7 +2880,7 @@ hr {
 
 .custom-select {
   position: relative;
-  min-width: 150px;
+  min-width: 100px;
   max-width: 300px;
   width: fit-content;
   font-family: Arial, sans-serif;
@@ -2897,6 +2897,7 @@ hr {
   background-color: white;
   gap: 5px;
   height: 45px;
+  width: -webkit-fill-available;
 }
 /* .select-header:focus {
   border: 1px solid #0e121b;

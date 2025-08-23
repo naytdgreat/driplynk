@@ -47,6 +47,7 @@ import {
   formatDate,
   formatDateTwo,
   formatToNumber,
+  getYearRange,
   trimString,
 } from "@/common/commonFunctions";
 import { useRouter } from "next/navigation";
@@ -55,6 +56,7 @@ import TableOptions from "../../../../components/admin/tableOptions";
 import { IoWarning } from "react-icons/io5";
 import { MdError } from "react-icons/md";
 import AddSeller from "../../../../components/admin/addSeller";
+import CustomSelect from "../../../../components/ui/forms/select";
 
 const Dashboard = () => {
   const router = useRouter();
@@ -95,6 +97,10 @@ const Dashboard = () => {
   const [users, setUsers] = useState([]);
   const [orders, setOrders] = useState([]);
   const [products, setProducts] = useState([]);
+  const [selectedYear, setSelectedYear] = useState(() => {
+    return new Date(Date.now()).getFullYear();
+  });
+  const [years, setYears] = useState(getYearRange(2024));
 
   const fetchSalesGrowth = async () => {
     try {
@@ -185,9 +191,8 @@ const Dashboard = () => {
   const fetchSalesOverview = async () => {
     try {
       setSalesOverviewLoading(true);
-      const year = new Date(Date.now()).getFullYear();
       const response = await api.get("/dashboard/sales-overview", {
-        params: { limit: 3, year: year },
+        params: { limit: 3, year: selectedYear },
       });
       const retrievedData = response?.data?.data || {};
       setSalesOverview(retrievedData);
@@ -280,12 +285,15 @@ const Dashboard = () => {
     fetchCustomerGrowth();
     fetchRetailerGrowth();
     fetchMostSellingProducts();
-    fetchSalesOverview();
     fetchSellers();
     fetchUsers();
     fetchOrders();
     fetchProducts();
   }, []);
+
+  useEffect(() => {
+    fetchSalesOverview();
+  }, [selectedYear]);
 
   const [hideNot, setHideNot] = useState(true);
   const handleSort = () => {
@@ -480,9 +488,17 @@ const Dashboard = () => {
                   <BsFileEarmarkBarGraph />
                   <h4>Sales Overview</h4>
                 </div>
-                <button onClick={() => router.push("/admin/orders")}>
-                  See All
-                </button>
+
+                <CustomSelect
+                  style={{ minWidth: "auto" }}
+                  options={years.map((year) => {
+                    return { value: year, label: year };
+                  })}
+                  value={selectedYear}
+                  onChange={setSelectedYear}
+                  placeholder="Year"
+                  searchable={false}
+                />
               </header>
               <div className="categories">
                 {salesOverview.map((item, index) => {

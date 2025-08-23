@@ -45,6 +45,7 @@ import { DateRange } from "react-date-range";
 import { format } from "date-fns";
 import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
+import { Toast, useToast } from "@/hooks/toast";
 
 import api from "@/api/api";
 import { current } from "@reduxjs/toolkit";
@@ -54,6 +55,7 @@ import {
   formatDate,
   formatToNumber,
   getStockLevel,
+  sortResult,
   trimString,
 } from "@/common/commonFunctions";
 import Pagination from "../../../../components/admin/pagination";
@@ -62,9 +64,12 @@ import { IoWarning } from "react-icons/io5";
 import { MdError } from "react-icons/md";
 import { useRouter } from "next/navigation";
 import AddSeller from "../../../../components/admin/addSeller";
+import TableOptionsSellers from "../../../../components/admin/tableOptionsSellers";
+import Backdrop from "../../../../components/ui/common/backdrop";
 
 const SellersListPage = () => {
   const router = useRouter();
+  const { toasts, addToast, removeToast } = useToast();
   const [loading, setLoading] = useState(false);
   const [statsLoading, setStatsLoading] = useState(false);
   const [sellers, setSellers] = useState([]);
@@ -76,6 +81,9 @@ const SellersListPage = () => {
     unverifiedSellers: 0,
     pendingSellers: 0,
   });
+
+  const [sortBy, setSortBy] = useState(null);
+  const [order, setOrder] = useState("asc");
 
   const fetchSellerStatistics = async () => {
     try {
@@ -99,7 +107,6 @@ const SellersListPage = () => {
   useEffect(() => {
     fetchSellerStatistics();
   }, []);
-  console.log(sellerStatistics);
 
   const fetchSellers = async () => {
     try {
@@ -110,7 +117,13 @@ const SellersListPage = () => {
         },
       });
       const retrievedData = response?.data?.data || [];
-      setSellers(retrievedData.sellers);
+
+      setSellers(
+        order
+          ? sortResult(retrievedData.sellers, sortBy, order)
+          : retrievedData.sellers
+      );
+
       const paginationData = {
         currentPage: retrievedData.pagination.current_page,
         total: retrievedData.pagination.total,
@@ -133,9 +146,19 @@ const SellersListPage = () => {
     fetchSellers();
   }, [currentPage]);
 
-  const handleSort = () => {
-    console.log("Sorting...");
+  const handleSort = (selSortBy) => {
+    console.log(sortBy, selSortBy);
+    if (sortBy === selSortBy) {
+      setSellers(sortResult(sellers, selSortBy, order));
+      setSortBy(selSortBy);
+      setOrder(order === "asc" ? "desc" : "asc");
+    } else {
+      setSellers(sortResult(sellers, selSortBy, "asc"));
+      setSortBy(selSortBy);
+      setOrder("desc");
+    }
   };
+
   const [actionOpen, setActionOpen] = useState(false);
   const toggleActions = () => {
     setActionOpen(!actionOpen);
@@ -160,6 +183,79 @@ const SellersListPage = () => {
   };
 
   const [addSellerDisplay, setAddSellerDisplay] = useState(false);
+  const [selectedId, setSelectedId] = useState(null);
+  const [showSellerSuspend, setShowSellerSuspend] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+
+  const [showCheckboxes, setShowCheckboxes] = useState(false);
+  const [checkedUsers, setCheckedUsers] = useState();
+  const [selectAll, setSelectAll] = useState(false);
+  const [selectedAction, setSelectedAction] = useState(null);
+  const [multiSelect, setMultiSelect] = useState(false);
+
+  const suspendSeller = async () => {
+    try {
+      const response = await api.delete(`/dashboard/userss/${selectedId}`);
+      const retrievedCarts = response?.data?.data?.carts || [];
+      if (response.data.data.statusCode === 200) {
+        addToast("User(s) deleted", { type: "success" });
+        setSelectedId(null);
+        return true;
+      }
+    } catch (error) {
+      console.log(error.response.data.message);
+      addToast(error.response.data.message, {
+        type: "error",
+      });
+    }
+  };
+
+  const deleteUser = async () => {
+    try {
+      if (multiSelect) {
+        const selectedIDs = () => {
+          return users.filter((user) => user.checked).map((user) => user.id);
+        };
+        const data = { user_ids: selectedIDs };
+        const response = await api.delete(`/dashboard/batch-users`, {
+          data: data,
+        });
+      } else {
+        const response = await api.delete(`/dashboard/userss/${selectedId}`);
+      }
+      const retrievedCarts = response?.data?.data?.carts || [];
+      if (response.data.data.statusCode === 200) {
+        addToast("User(s) deleted", { type: "success" });
+        setMultiSelect(null);
+        setSelectedId(null);
+        return true;
+      }
+    } catch (error) {
+      console.log(error.response.data.message);
+      addToast(error.response.data.message, {
+        type: "error",
+      });
+    }
+  };
+
+  const handleOpen = (sellerId) => {
+    router.push(`/admin/sellers-list/${sellerId}`);
+  };
+
+  const handleSelectUser = (sellerId) => {
+    setShowCheckboxes(true);
+    handleSelection(sellerId);
+  };
+
+  const handleShowSuspend = (sellerId) => {
+    setSelectedId(sellerId);
+    setShowSellerSuspend(true);
+  };
+
+  const handleShowDeleteModal = (sellerId) => {
+    setSelectedId(sellerId);
+    setShowDeleteModal(true);
+  };
 
   return (
     <div className="admin">
@@ -237,23 +333,19 @@ const SellersListPage = () => {
                       searchable={false}
                     />
                   </div>
-                  <div>
+                  {/* <div>
                     <CustomSelect
-                      options={[
-                        { value: "select", label: "select" },
-                        { value: "select-all", label: "Select All" },
-                      ]}
-                      value={selectedValue}
-                      onChange={setSelectedValue}
+                      options={actions}
+                      value={selectedAction}
+                      onChange={setSelectedAction}
                       placeholder="Actions"
                       searchable={false}
                     />
-                  </div>
+                  </div> */}
                 </div>
                 <table className="admintable">
                   <thead>
                     <tr>
-                      <td></td>
                       <th>
                         <div className="theader">
                           <span>Seller Name</span>
@@ -274,7 +366,7 @@ const SellersListPage = () => {
                         <div className="theader">
                           <span>KVK</span>
                           <RiExpandUpDownLine
-                            onClick={() => handleSort("kvk")}
+                            onClick={() => handleSort("kvk_number")}
                           />
                         </div>
                       </th>
@@ -282,7 +374,7 @@ const SellersListPage = () => {
                         <div className="theader">
                           <span>Date</span>
                           <RiExpandUpDownLine
-                            onClick={() => handleSort("date")}
+                            onClick={() => handleSort("created_at")}
                           />
                         </div>
                       </th>
@@ -297,9 +389,9 @@ const SellersListPage = () => {
                       <th>
                         <div className="theader">
                           <span>Sales & Products</span>
-                          <RiExpandUpDownLine
+                          {/* <RiExpandUpDownLine
                             onClick={() => handleSort("price")}
-                          />
+                          /> */}
                         </div>
                       </th>
                       <td></td>
@@ -316,9 +408,6 @@ const SellersListPage = () => {
                         const date = dateTime[0];
                         return (
                           <tr key={seller.id}>
-                            <td>
-                              <input type="checkbox" />
-                            </td>
                             <td width={"300px"}>
                               <div className="card-one">
                                 <img
@@ -413,7 +502,15 @@ const SellersListPage = () => {
                               </span>
                             </td>
                             <td>
-                              <TableOptions productId={seller.id} />
+                              <TableOptionsSellers
+                                sellerId={seller.id}
+                                onOpen={() => handleOpen(seller.id)}
+                                onSelect={() => handleSelectSeller(seller.id)}
+                                onSuspend={() => handleShowSuspend(seller.id)}
+                                onDelete={() =>
+                                  handleShowDeleteModal(seller.id)
+                                }
+                              />
                             </td>
                           </tr>
                         );
@@ -440,6 +537,74 @@ const SellersListPage = () => {
       {addSellerDisplay && (
         <AddSeller onClose={() => setAddSellerDisplay(false)} />
       )}
+      {showSellerSuspend && (
+        <div className={`cart-remove show`}>
+          <Backdrop />
+          <div style={{ left: "0px" }} className="action-container">
+            <div className="action-modal">
+              <div className="body">
+                <div>
+                  <span className="orange">
+                    <IoWarning />
+                  </span>
+                </div>
+                <h4>Suspend Seller</h4>
+                <span>
+                  This is restrict User from being able use core features like
+                  the Virtual Try-on, place orders and make payments on orders.
+                  Are you sure you want to suspend selected User?
+                </span>
+              </div>
+              <div className="btn-group">
+                <button
+                  className="dcancel"
+                  onClick={() => setShowSellerSuspend(false)}
+                >
+                  Cancel
+                </button>
+                <button className="dcommit" onClick={suspendSeller}>
+                  Confirm
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+      {showDeleteModal && (
+        <div className={`cart-remove show`}>
+          <Backdrop />
+          <div style={{ left: "0px" }} className="action-container">
+            <div className="action-modal">
+              <div className="body">
+                <div>
+                  <span className="orange">
+                    <IoWarning />
+                  </span>
+                </div>
+                <h4>Delete User</h4>
+
+                <p
+                  style={{ color: "rgba(82, 88, 102, 1)", marginBottom: "5px" }}
+                >
+                  Are you sure you want to delete selected users?
+                </p>
+              </div>
+              <div className="btn-group">
+                <button
+                  className="dcancel"
+                  onClick={() => setShowDeleteModal(false)}
+                >
+                  Cancel
+                </button>
+                <button className="dcommit" onClick={deleteUser}>
+                  Confirm
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+      <Toast toasts={toasts} removeToast={removeToast} />
     </div>
   );
 };

@@ -175,3 +175,78 @@ export function convertTime(timeString) {
   // Format the time string
   return `${newHours.toString().padStart(2, "0")}:${minutes} ${amPm}`;
 }
+
+export function sortResult(array, key, order = "asc") {
+  return [...array].sort((a, b) => {
+    let valueA = a[key];
+    let valueB = b[key];
+
+    // Handle null/undefined values
+    if (valueA === null || valueA === undefined) valueA = "";
+    if (valueB === null || valueB === undefined) valueB = "";
+
+    // Special handling for date-time strings in format "YYYY-MM-DD HH:MM:SS"
+    const isDateTimeFormat = (val) => {
+      if (typeof val !== "string") return false;
+      return /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(val);
+    };
+
+    const isDateTimeA = isDateTimeFormat(valueA);
+    const isDateTimeB = isDateTimeFormat(valueB);
+
+    // If both are date-time strings, convert to Date objects for comparison
+    if (isDateTimeA && isDateTimeB) {
+      const dateA = new Date(valueA.replace(" ", "T")); // Convert to ISO format
+      const dateB = new Date(valueB.replace(" ", "T")); // Convert to ISO format
+      const comparison = dateA - dateB;
+      return order.toLowerCase() === "desc" ? -comparison : comparison;
+    }
+
+    // If one is date-time and one isn't, date-time comes first (or last based on order)
+    if (isDateTimeA && !isDateTimeB)
+      return order.toLowerCase() === "desc" ? 1 : -1;
+    if (!isDateTimeA && isDateTimeB)
+      return order.toLowerCase() === "desc" ? -1 : 1;
+
+    // Determine if values are numeric
+    const isNumericA = typeof valueA === "number" || !isNaN(parseFloat(valueA));
+    const isNumericB = typeof valueB === "number" || !isNaN(parseFloat(valueB));
+
+    // If both values are numeric, compare as numbers
+    if (isNumericA && isNumericB) {
+      const numA = typeof valueA === "number" ? valueA : parseFloat(valueA);
+      const numB = typeof valueB === "number" ? valueB : parseFloat(valueB);
+      const comparison = numA - numB;
+      return order.toLowerCase() === "desc" ? -comparison : comparison;
+    }
+
+    // Mixed types handling for numeric vs non-numeric
+    if (isNumericA && !isNumericB)
+      return order.toLowerCase() === "desc" ? 1 : -1;
+    if (!isNumericA && isNumericB)
+      return order.toLowerCase() === "desc" ? -1 : 1;
+
+    // Both are non-numeric, non-date, compare as strings
+    const strA = typeof valueA === "string" ? valueA : String(valueA);
+    const strB = typeof valueB === "string" ? valueB : String(valueB);
+
+    const comparison = strA.toLowerCase().localeCompare(strB.toLowerCase());
+    return order.toLowerCase() === "desc" ? -comparison : comparison;
+  });
+}
+
+export function getYearRange(startYear = null) {
+  const currentYear = new Date().getFullYear();
+
+  // If no start year is specified, default to 3 years before current year
+  const start = startYear !== null ? startYear : currentYear - 3;
+
+  const years = [];
+
+  // Generate the range from start year to current year
+  for (let year = start; year <= currentYear; year++) {
+    years.push(year);
+  }
+
+  return years;
+}

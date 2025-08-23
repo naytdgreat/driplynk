@@ -54,6 +54,7 @@ import {
   formatDate,
   formatToNumber,
   getStockLevel,
+  sortResult,
   trimString,
 } from "@/common/commonFunctions";
 import Pagination from "../../../../components/admin/pagination";
@@ -62,6 +63,8 @@ import { HiInformationCircle } from "react-icons/hi2";
 import { IoWarning } from "react-icons/io5";
 import { MdError } from "react-icons/md";
 import OrderInfoSide from "../../../../components/admin/orderInfoSide";
+import { RxCross2 } from "react-icons/rx";
+import { useForm } from "react-hook-form";
 
 const OrdersPage = () => {
   const [loading, setLoading] = useState(false);
@@ -80,6 +83,9 @@ const OrdersPage = () => {
       delivered_orders: 0,
       total_customers: 0,
     },
+  });
+  const [queryParams, setQueryParams] = useState({
+    page: 1,
   });
 
   const fetchOrderStatistics = async () => {
@@ -111,16 +117,23 @@ const OrdersPage = () => {
     fetchOrderStatistics();
   }, []);
 
+  const [sortBy, setSortBy] = useState(null);
+  const [order, setOrder] = useState("asc");
+
   const fetchOrders = async () => {
     try {
       setLoading(true);
       const response = await api.get("/dashboard/orders", {
-        params: {
-          page: currentPage,
-        },
+        params: queryParams,
       });
       const retrievedData = response?.data?.data || [];
-      setOrders(retrievedData.orders);
+
+      setOrders(
+        order
+          ? sortResult(retrievedData.orders, sortBy, order)
+          : retrievedData.orders
+      );
+
       const paginationData = {
         currentPage: retrievedData.pagination.current_page,
         total: retrievedData.pagination.total,
@@ -133,6 +146,9 @@ const OrdersPage = () => {
       setPagination(paginationData);
     } catch (error) {
       console.error("Failed to fetch protected data:", error);
+      if (error.response.data.statusCode === 404) {
+        setOrders([]);
+      }
       return error;
     } finally {
       setLoading(false);
@@ -141,15 +157,35 @@ const OrdersPage = () => {
 
   useEffect(() => {
     fetchOrders();
-  }, [currentPage]);
+  }, [queryParams]);
 
-  const handleSort = () => {
-    console.log("Sorting...");
+  const handleSort = (selSortBy) => {
+    console.log(sortBy, selSortBy);
+    if (sortBy === selSortBy) {
+      setOrders(sortResult(orders, selSortBy, order));
+      setSortBy(selSortBy);
+      setOrder(order === "asc" ? "desc" : "asc");
+    } else {
+      setOrders(sortResult(orders, selSortBy, "asc"));
+      setSortBy(selSortBy);
+      setOrder("desc");
+    }
   };
+
   const [actionOpen, setActionOpen] = useState(false);
   const toggleActions = () => {
     setActionOpen(!actionOpen);
   };
+
+  const {
+    register,
+    watch,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    mode: "onChange", // Add this line
+  });
+
   const handleSearch = (data) => {
     setQueryParams((prevParams) => ({
       ...prevParams,
@@ -157,21 +193,37 @@ const OrdersPage = () => {
     }));
   };
 
-  const [state, setState] = useState([
+  const [range, setRange] = useState([
     {
-      startDate: new Date(),
-      endDate: new Date(),
+      startDate: null,
+      endDate: null,
       key: "selection",
     },
   ]);
-  const [showDateRangeCalendar, setShowDateRangeCalendar] = useState(false);
 
+  const [showDateRangeCalendar, setShowDateRangeCalendar] = useState(false);
   const handleDateRangeChange = (item) => {
-    setState([item.selection]);
+    setRange([item.selection]);
   };
 
   const toggleDateRangeCalendar = () => {
     setShowDateRangeCalendar(!showDateRangeCalendar);
+  };
+
+  const resetDateRange = () => {
+    setRange([
+      {
+        startDate: null,
+        endDate: null,
+        key: "selection",
+      },
+    ]);
+    // Also update query params if needed
+    setQueryParams((prevParams) => ({
+      ...prevParams,
+      date_from: null,
+      date_to: null,
+    }));
   };
 
   const [selectedOrderId, setSelectedOrderId] = useState(null);
@@ -183,14 +235,17 @@ const OrdersPage = () => {
   const [selectedStatus, setSelectedStatus] = useState(null);
 
   useEffect(() => {
-    console.log(range);
     setQueryParams((prevParams) => ({
       ...prevParams,
       status: selectedStatus,
-      date_from: range.startDate,
-      date_to: range.endDate,
+      date_from: range[0]?.startDate
+        ? format(range[0].startDate, "yyyy-MM-dd")
+        : null,
+      date_to: range[0]?.endDate
+        ? format(range[0].endDate, "yyyy-MM-dd")
+        : null,
     }));
-  }, [selectedRole, selectedStatus, range]);
+  }, [selectedStatus, range]);
 
   return (
     <div className="admin">
@@ -281,11 +336,13 @@ const OrdersPage = () => {
               <div style={{ border: "none", padding: "0" }} className={`full`}>
                 <div className="invent-filters">
                   <div className="table-filters">
-                    <form>
+                    <form onSubmit={handleSubmit(handleSearch)}>
                       <Input
                         margin="0 0 0 0"
                         inputThumbnail="/images/icons/search.svg"
                         placeholder="Search..."
+                        errors={errors.search}
+                        {...register("search", {})}
                       />
                     </form>
 
@@ -293,29 +350,55 @@ const OrdersPage = () => {
                       options={[
                         { value: "pending", label: "Pending" },
                         { value: "paid", label: "Paid" },
-                        { value: "pending", label: "Pending" },
-                        { value: "inactive", label: "Inactive" },
+                        { value: "failing", label: "Failed" },
+                        { value: "completed", label: "Completed" },
+                        { value: "cancelled", label: "Cancelled" },
                       ]}
-                      value={selectedValue}
-                      onChange={setSelectedValue}
+                      value={selectedStatus}
+                      onChange={setSelectedStatus}
                       placeholder="Status"
                       searchable={false}
                     />
-                  </div>
-                  <div>
-                    <CustomSelect
-                      options={[
-                        { value: "select", label: "select" },
-                        { value: "select-all", label: "Select All" },
-                      ]}
-                      value={selectedValue}
-                      onChange={setSelectedValue}
-                      placeholder="Actions"
-                      searchable={false}
-                    />
+
+                    <div className="date-range-container">
+                      <button
+                        className="date-range-button"
+                        onClick={toggleDateRangeCalendar}
+                      >
+                        {range[0]?.startDate ? (
+                          <>
+                            {`${format(
+                              range[0].startDate,
+                              "MMM dd, yyyy"
+                            )} - ${format(range[0].endDate, "MMM dd, yyyy")}`}
+                            <RxCross2
+                              className="cancel-icon"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                resetDateRange();
+                              }}
+                            />
+                          </>
+                        ) : (
+                          <>
+                            Date
+                            <CiCalendar />
+                          </>
+                        )}
+                      </button>
+                      {showDateRangeCalendar && (
+                        <div className="date-range-calendar">
+                          <DateRange
+                            editableDateInputs={true}
+                            onChange={handleDateRangeChange}
+                            moveRangeOnFirstSelection={false}
+                            ranges={range}
+                          />
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
-
                 <table className="admintable">
                   <thead>
                     <tr>
@@ -331,7 +414,7 @@ const OrdersPage = () => {
                         <div className="theader">
                           <span>Date & Time</span>
                           <RiExpandUpDownLine
-                            onClick={() => handleSort("date")}
+                            onClick={() => handleSort("created_at")}
                           />
                         </div>
                       </th>
@@ -339,7 +422,7 @@ const OrdersPage = () => {
                         <div className="theader">
                           <span>Payment</span>
                           <RiExpandUpDownLine
-                            onClick={() => handleSort("payment")}
+                            onClick={() => handleSort("payment_status")}
                           />
                         </div>
                       </th>
@@ -347,7 +430,7 @@ const OrdersPage = () => {
                         <div className="theader">
                           <span>Amount</span>
                           <RiExpandUpDownLine
-                            onClick={() => handleSort("amount")}
+                            onClick={() => handleSort("total_amount")}
                           />
                         </div>
                       </th>
@@ -355,7 +438,7 @@ const OrdersPage = () => {
                         <div className="theader">
                           <span>Status</span>
                           <RiExpandUpDownLine
-                            onClick={() => handleSort("status")}
+                            onClick={() => handleSort("order_status")}
                           />
                         </div>
                       </th>
@@ -503,7 +586,7 @@ const OrdersPage = () => {
                       })
                     ) : (
                       <tr>
-                        <td colSpan="8">No products found</td>
+                        <td colSpan="8">No orders found</td>
                       </tr>
                     )}
                   </tbody>
@@ -512,7 +595,10 @@ const OrdersPage = () => {
                 <Pagination
                   data={pagination}
                   onPageChange={(newPage) => {
-                    setCurrentPage(newPage);
+                    setQueryParams((prevParams) => ({
+                      ...prevParams,
+                      page: newPage,
+                    }));
                   }}
                 />
               </div>
