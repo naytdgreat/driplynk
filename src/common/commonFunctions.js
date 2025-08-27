@@ -250,3 +250,36 @@ export function getYearRange(startYear = null) {
 
   return years;
 }
+
+export function calculateDateProgress(
+  startDateStr,
+  endDateStr,
+  currentDateStr = null
+) {
+  // Parse dates and set appropriate times
+  const startDate = new Date(startDateStr);
+  startDate.setHours(0, 0, 0, 0);
+
+  const endDate = new Date(endDateStr);
+  endDate.setHours(23, 59, 59, 999);
+
+  // Use current date or today
+  const currentDate = currentDateStr ? new Date(currentDateStr) : new Date();
+  currentDate.setHours(0, 0, 0, 0);
+
+  // Convert to milliseconds
+  const startTime = startDate.getTime();
+  const endTime = endDate.getTime();
+  const currentTime = currentDate.getTime();
+
+  // Handle edge cases
+  if (currentTime < startTime) return 0.0;
+  if (currentTime > endTime) return 100.0;
+
+  // Calculate percentage
+  const totalDuration = endTime - startTime;
+  const elapsedDuration = currentTime - startTime;
+  const percentage = (elapsedDuration / totalDuration) * 100;
+
+  return Math.max(0.0, Math.min(100.0, Number(percentage.toFixed(2))));
+}

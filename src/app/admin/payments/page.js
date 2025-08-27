@@ -231,6 +231,52 @@ const PaymentsPage = () => {
     }));
   }, [selectedDateRange, selectedAmounts, selectedStatus]);
 
+  const getExportFile = async () => {
+    try {
+      setLoading(true);
+      const response = await api.get("/dashboard/export-payments", {
+        params: queryParams,
+        responseType: "blob", // This is crucial for file downloads
+      });
+
+      // Get filename from Content-Disposition header or use default
+      const contentDisposition = response.headers["content-disposition"];
+      let filename = "payments-export.xlsx";
+
+      if (contentDisposition) {
+        const filenameMatch = contentDisposition.match(/filename="?(.+)"?/);
+        if (filenameMatch && filenameMatch[1]) {
+          filename = filenameMatch[1];
+        }
+      }
+
+      // Create blob from response
+      const blob = new Blob([response.data]);
+
+      // Create download link and trigger download
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+
+      // Clean up
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(link);
+    } catch (error) {
+      console.error("Failed to fetch export file:", error);
+      // Optional: Show error message to user
+      return error;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const exportFile = () => {
+    getExportFile();
+  };
+
   return (
     <div className="admin">
       <AdminSidebar />
@@ -376,7 +422,7 @@ const PaymentsPage = () => {
                     />
                   </div>
                   <div className="btn-grp">
-                    <button>
+                    <button onClick={() => exportFile()}>
                       <HiOutlinePlusSmall /> Export
                     </button>
                   </div>

@@ -1,10 +1,17 @@
 import { TbPointFilled } from "react-icons/tb";
 
-const BulletWithBg = ({ pointColor, text, bgColor, bRadius }) => {
+const BulletWithBg = ({
+  pointColor,
+  text,
+  bgColor,
+  bRadius,
+  border = "none",
+}) => {
   return (
     <span
       className="bullet-point"
       style={{
+        border: border,
         color: pointColor,
         backgroundColor: `${bgColor}`,
         borderRadius: `${bRadius}`,

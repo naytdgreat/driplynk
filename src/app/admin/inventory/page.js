@@ -1,35 +1,20 @@
 "use client";
 import Link from "next/link";
 import "../../../styles/admin.css";
-import { PiCalendarBlank, PiCubeLight } from "react-icons/pi";
 
 import { RiCheckboxCircleFill } from "react-icons/ri";
-import { PiUsersThree } from "react-icons/pi";
-import { CgLock, CgNotes } from "react-icons/cg";
+
 import { HiOutlinePlusSmall } from "react-icons/hi2";
-import { RiStarSmileLine } from "react-icons/ri";
-import { BsFileEarmarkBarGraph } from "react-icons/bs";
+
 import { useEffect, useState } from "react";
-import Badge from "../../../../components/ui/common/badge";
-import BulletText from "../../../../components/ui/common/bullets";
-import { RiArrowRightUpFill } from "react-icons/ri";
-import { RiArrowLeftDownFill } from "react-icons/ri";
 
 import { RiExpandUpDownLine } from "react-icons/ri";
 import BulletWithBg from "../../../../components/ui/common/bulletWithBg";
 import BadgeWithIcon from "../../../../components/ui/common/badgeWithIcon";
-import { PiIntersectThreeLight } from "react-icons/pi";
-import { TbPointFilled } from "react-icons/tb";
-import { BsJournalText } from "react-icons/bs";
-import { FaRegCircle } from "react-icons/fa";
 import { CiCalendar } from "react-icons/ci";
-import { GoClock } from "react-icons/go";
-import { TbHanger } from "react-icons/tb";
+
 import AdminNavigation from "../../../../components/admin/navigation/adminNavigation";
 import Progress from "../../../../components/ui/common/progress";
-import { SlOptionsVertical } from "react-icons/sl";
-import TableOptions from "../../../../components/admin/tableOptions";
-import SelectOne from "../../../../components/ui/forms/select";
 import CustomSelect from "../../../../components/ui/forms/select";
 import Input from "../../../../components/ui/forms/input";
 import { DateRange } from "react-date-range";
@@ -39,8 +24,6 @@ import "react-date-range/dist/theme/default.css";
 import { RxCross2 } from "react-icons/rx";
 
 import api from "@/api/api";
-import { current } from "@reduxjs/toolkit";
-import { ca } from "date-fns/locale";
 import {
   cleanAndFormat,
   formatToNumber,
@@ -58,6 +41,7 @@ import TableOptionsInventory from "../../../../components/admin/tableOptionsInve
 import Backdrop from "../../../../components/ui/common/backdrop";
 import { Toast, useToast } from "@/hooks/toast";
 import { useForm } from "react-hook-form";
+import { BiTrash } from "react-icons/bi";
 
 async function getCategories() {
   try {
@@ -259,24 +243,33 @@ const Inventory = () => {
 
   const deleteProduct = async () => {
     try {
+      let response = null;
+
       if (multiSelect) {
         const selectedIDs = () => {
           return products
             .filter((product) => product.checked)
             .map((product) => product.id);
         };
-        const data = { product_ids: selectedIDs };
-        const response = await api.delete(`/dashboard/batch-productsdd`, {
+        //console.log(selectedIDs);
+        const data = { product_ids: selectedIDs() };
+        response = await api.delete(`/dashboard/batch-products`, {
           data: data,
         });
       } else {
-        const response = await api.delete(`/dashboard/productdd/${selectedId}`);
+        response = await api.delete(`/dashboard/product/${selectedId}`);
       }
-      const retrievedCarts = response?.data?.data?.carts || [];
-      if (response.data.data.statusCode === 200) {
+
+      console.log(response);
+      if (response.data.statusCode === 200) {
         addToast("Product(s) deleted", { type: "success" });
         setMultiSelect(null);
         setSelectedId(null);
+        setTimeout(() => {
+          setShowDeleteModal(false);
+          fetchProducts();
+        }, 1000);
+
         return true;
       }
     } catch (error) {
@@ -534,6 +527,7 @@ const Inventory = () => {
                         { value: "live", label: "Live" },
                         { value: "pending", label: "Pending" },
                         { value: "inactive", label: "Inactive" },
+                        { value: "deleted", label: "Deleted" },
                       ]}
                       value={selectedStatus}
                       onChange={setSelectedStatus}
@@ -717,6 +711,17 @@ const Inventory = () => {
                                     <RiCheckboxCircleFill
                                       style={{ fontSize: "16px" }}
                                     />
+                                  }
+                                />
+                              )}
+                              {product.status === "deleted" && (
+                                <BadgeWithIcon
+                                  text={cleanAndFormat(product.status)}
+                                  type="error"
+                                  color="rgba(251, 55, 72, 1)"
+                                  bRadius="6px"
+                                  icon={
+                                    <BiTrash style={{ fontSize: "16px" }} />
                                   }
                                 />
                               )}

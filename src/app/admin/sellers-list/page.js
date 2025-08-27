@@ -210,14 +210,14 @@ const SellersListPage = () => {
     }
   };
 
-  const deleteUser = async () => {
+  const deleteSeller = async () => {
     try {
       if (multiSelect) {
         const selectedIDs = () => {
           return users.filter((user) => user.checked).map((user) => user.id);
         };
         const data = { user_ids: selectedIDs };
-        const response = await api.delete(`/dashboard/batch-users`, {
+        const response = await api.delete(`/dashboard/batch-sellers`, {
           data: data,
         });
       } else {
@@ -549,11 +549,7 @@ const SellersListPage = () => {
                   </span>
                 </div>
                 <h4>Suspend Seller</h4>
-                <span>
-                  This is restrict User from being able use core features like
-                  the Virtual Try-on, place orders and make payments on orders.
-                  Are you sure you want to suspend selected User?
-                </span>
+                <span>Are you sure you want to suspend seller?</span>
               </div>
               <div className="btn-group">
                 <button
@@ -581,12 +577,12 @@ const SellersListPage = () => {
                     <IoWarning />
                   </span>
                 </div>
-                <h4>Delete User</h4>
+                <h4>Delete Seller</h4>
 
                 <p
                   style={{ color: "rgba(82, 88, 102, 1)", marginBottom: "5px" }}
                 >
-                  Are you sure you want to delete selected users?
+                  Are you sure you want to delete selected sellers?
                 </p>
               </div>
               <div className="btn-group">
@@ -596,7 +592,7 @@ const SellersListPage = () => {
                 >
                   Cancel
                 </button>
-                <button className="dcommit" onClick={deleteUser}>
+                <button className="dcommit" onClick={deleteSeller}>
                   Confirm
                 </button>
               </div>

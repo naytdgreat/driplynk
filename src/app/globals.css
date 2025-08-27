@@ -259,3 +259,7 @@ html.dark h6 {
   background-color: rgba(255, 241, 235, 1);
   color: rgb(136, 46, 0);
 }
+.sky {
+  background-color: rgba(192, 213, 255, 1);
+  color: rgba(18, 35, 104, 1);
+}

@@ -1576,6 +1576,32 @@
   justify-content: space-between;
   z-index: 2001;
 }
+
+.side-filter > .filter-container > .categories {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+  height: 60px;
+}
+
+.side-filter > .filter-container > .categories > button {
+  padding: 0px 10px;
+  color: rgba(14, 18, 27, 1);
+  border-radius: 10px;
+  display: inline-flex;
+  border: 1px solid rgba(225, 228, 234, 1);
+  cursor: pointer;
+  height: 35px;
+  display: inline-flex;
+  align-items: center;
+  background-color: transparent;
+}
+
+.side-filter > .filter-container > .categories > button.active {
+  background-color: #0e121b;
+  color: white;
+}
+
 .side-filter > .filter-container.order {
   width: 550px;
 }
@@ -1651,6 +1677,18 @@
   background-color: #f5f7fa;
   color: #cacfd8;
   border: 1px solid #e1e4ea;
+}
+
+.side-filter > .filter-container > .buttons.more {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+.side-filter > .filter-container > .buttons.more > button:first-child {
+  background-color: transparent;
+  border: 1px solid rgba(225, 228, 234, 1);
+  color: rgba(82, 88, 102, 1);
 }
 
 .cart-list {
@@ -2272,17 +2310,30 @@ hr {
   margin: 0px 8.33%;
   border-bottom: 1px solid #eeeeee;
 }
+.profile-tabs.admin {
+  justify-content: left;
+  margin: 0px 0px 30px 0px;
+}
+
 .profile-tabs > .container {
   width: 900px;
   max-width: 900px;
   display: flex;
   justify-content: space-between;
 }
+.profile-tabs.admin > .container {
+  gap: 20px;
+  justify-content: flex-start;
+}
+
 .profile-tabs > .container > div {
   width: 33.3%;
   text-align: center;
   padding: 10px 0px;
   cursor: pointer;
+}
+.profile-tabs.admin > .container > div {
+  width: auto;
 }
 .profile-tabs > .container > div.active {
   border-bottom: 2px solid #0e121b;
@@ -2341,6 +2392,15 @@ hr {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+}
+.pro-content > .sidebar-stage > aside > div > svg {
+  font-size: 20px;
+}
+.pro-content > .sidebar-stage > aside > div > div > svg {
+  font-size: 20px;
+}
+.pro-content > .sidebar-stage > aside > div > div > svg.red {
+  color: #b3261e;
 }
 .pro-content > .sidebar-stage > aside > div > div > div {
   display: flex;
@@ -2880,7 +2940,7 @@ hr {
 
 .custom-select {
   position: relative;
-  min-width: 100px;
+  min-width: 150px;
   max-width: 300px;
   width: fit-content;
   font-family: Arial, sans-serif;
@@ -2985,4 +3045,289 @@ hr {
   padding: 8px 12px;
   color: #999;
   font-style: italic;
+}
+
+.campaign-list {
+  display: flex;
+  gap: 2%;
+  flex-flow: wrap;
+  margin-bottom: 30px;
+}
+.campaign {
+  border: 1px solid #eeeeee;
+  border-radius: 12px;
+  width: 32%;
+  margin-bottom: 20px;
+}
+.campaign > .illustration > img {
+  width: 100%;
+  height: 130px;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+  object-fit: cover;
+}
+.campaign > .body {
+  padding: 16px;
+}
+.campaign > .body > .toggle {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.campaign > .body > .toggle > svg {
+  font-size: 24px;
+}
+.campaign > .body > .toggle > svg.on {
+  color: rgba(51, 92, 255, 1);
+}
+.campaign > .body > .toggle > svg.off {
+  color: rgba(225, 228, 234, 1);
+  font-size: 28px;
+}
+.campaign > .body > .title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+.campaign > .body > .title > .link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: rgba(51, 92, 255, 1);
+}
+.campaign > .body > p {
+  color: rgba(82, 88, 102, 1);
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+.campaign > .body > .date {
+  margin-bottom: 12px;
+}
+.campaign > .body > .keynotes {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.campaign > .body > .use-count {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.campaign > .body > .use-count > span {
+  font-size: 14px;
+}
+
+.campaign > .body > .use-count > span:first-child {
+  color: rgba(82, 88, 102, 1);
+}
+.campaign > .body > .use-count > span:first-child {
+  color: rgba(14, 18, 27, 1);
+}
+
+.create-process {
+  display: flex;
+  gap: 100px;
+}
+
+.create-process > aside {
+  min-width: 185px;
+}
+.create-process > aside > div {
+  margin-bottom: 20px;
+}
+.create-process > aside > div > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: rgba(242, 245, 248, 1);
+  color: rgba(113, 119, 132, 1);
+  width: 24px;
+  height: 24px;
+  margin-right: 8px;
+  font-size: 14px;
+}
+.create-process > aside > div > span.active {
+  color: white;
+  background-color: rgba(14, 18, 27, 1);
+}
+.create-process > aside > div > span.completed {
+  color: white;
+  background-color: rgba(52, 199, 89, 1);
+}
+.create-process > main {
+  flex-grow: 1;
+}
+
+.create-process > main > h4 {
+  margin-bottom: 20px;
+}
+
+.create-process > main > section {
+  display: flex;
+  gap: 24px;
+  padding-bottom: 24px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid #eeeeee;
+  flex-flow: wrap;
+}
+.create-process > main > section > div {
+  position: relative;
+  width: 48%;
+  margin-bottom: 0px;
+}
+.create-process > main > section > div > .date-range-calendar {
+  position: absolute;
+  z-index: 2;
+}
+
+.create-process > main > section > .custom {
+  width: calc(50% - 12px);
+}
+.create-process > main > section > .custom > label {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 4px;
+  color: #0e121b;
+}
+.create-process > main > section > .custom > .custom-select {
+  width: 100%;
+  max-width: 100%;
+}
+.create-process > main > section > .custom > .custom-select > .select-header {
+  height: 42px;
+}
+
+.create-process > main > section > .date-range-container > label {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 4px;
+  color: #0e121b;
+}
+.create-process > main > section > .date-range-container > button {
+  font-size: 14px;
+  color: #0e121b;
+  width: 100%;
+  height: 42px;
+  border-radius: 10px;
+  border: 1px solid #e1e4ea;
+  background-color: transparent;
+}
+
+.cal-display {
+  display: inline-flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 0px 20px;
+}
+
+.input-textarea {
+  font-size: 14px;
+  color: #0e121b;
+  width: 100%;
+  height: 42px;
+  border-radius: 10px;
+  border: 1px solid #e1e4ea;
+  padding: 15px;
+}
+.input-textarea:focus {
+  border: 1px solid #0e121b;
+  outline: 1px solid #e1e4ea;
+  outline-offset: 2px;
+}
+.languages > h4 {
+  margin-bottom: 10px;
+}
+.languages > .list > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 15px;
+}
+.languages > .list > div > div {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+.languages > .list > div > div > img {
+  height: 32px;
+  width: 32px;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.about {
+  max-width: 500px;
+}
+.about > h4 {
+  margin-bottom: 10px;
+  border-bottom: 1px solid #eeeeee;
+  padding-bottom: 10px;
+}
+.about > div.links {
+  margin-bottom: 15px;
+}
+
+.about > div.links > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #eeeeee;
+  height: 50px;
+  cursor: pointer;
+  padding: 0px 10px;
+}
+.about > div.links > div:hover {
+  background-color: rgba(245, 247, 250, 1);
+}
+.about > div.links > div > svg {
+  font-size: 24px;
+}
+.about > div.socials-follow > span {
+  margin-bottom: 15px;
+  display: block;
+}
+.about > div.socials-follow > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0px 10px;
+}
+.about > div.socials-follow > div > svg {
+  font-size: 26px;
+}
+
+.about-info {
+}
+.about-info > .backlink {
+  margin-bottom: 10px;
+}
+.about-info > h3 {
+  padding: 10px 0px;
+  border-bottom: 1px solid #eeeeee;
+  margin-bottom: 10px;
+}
+.about-info > h4 {
+  margin-bottom: 10px;
+}
+.about-info > p {
+  margin-bottom: 15px;
+  color: rgba(82, 88, 102, 1);
+}
+.about-info > ul {
+  margin-bottom: 10px;
+  padding-left: 25px;
+}
+.about-info > ul > li > strong {
+  color: rgba(14, 18, 27, 1);
+}
+.about-info > ul > li {
+  margin-bottom: 5px;
+  color: rgba(82, 88, 102, 1);
 }
