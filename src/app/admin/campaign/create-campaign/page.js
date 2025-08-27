@@ -101,7 +101,7 @@ async function getCategories() {
   }
 }
 
-const createCampaignPage = ({ params }) => {
+const CreateCampaignPage = ({ params }) => {
   const removePhoto = () => {
     setPreviewUrl(null);
     setSelectedFile(null);
@@ -855,4 +855,4 @@ const createCampaignPage = ({ params }) => {
   );
 };
 
-export default createCampaignPage;
+export default CreateCampaignPage;
