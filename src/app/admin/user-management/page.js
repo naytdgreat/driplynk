@@ -28,7 +28,7 @@ import { RiExpandUpDownLine } from "react-icons/ri";
 import BulletWithBg from "../../../../components/ui/common/bulletWithBg";
 import BadgeWithIcon from "../../../../components/ui/common/badgeWithIcon";
 import { PiIntersectThreeLight } from "react-icons/pi";
-import { TbPointFilled } from "react-icons/tb";
+import { TbPointFilled, TbTrash } from "react-icons/tb";
 import { BsJournalText } from "react-icons/bs";
 import { FaRegCircle } from "react-icons/fa";
 import { CiCalendar } from "react-icons/ci";
@@ -242,18 +242,24 @@ const UserManagement = () => {
         const selectedIDs = () => {
           return users.filter((user) => user.checked).map((user) => user.id);
         };
-        const data = { user_ids: selectedIDs };
-        const response = await api.delete(`/dashboard/batch-users`, {
+        const data = { user_ids: selectedIDs(), status: "suspended" };
+        const response = await api.patch(`/dashboard/user-status`, {
           data: data,
         });
       } else {
-        const response = await api.delete(`/dashboard/userss/${selectedId}`);
+        const data = { user_ids: [selectedId], status: "suspended" };
+        const response = await api.patch(`/dashboard/user-status`, {
+          data: data,
+        });
       }
-      const retrievedCarts = response?.data?.data?.carts || [];
-      if (response.data.data.statusCode === 200) {
+      if (response.data.statusCode === 200) {
         addToast("User(s) deleted", { type: "success" });
         setMultiSelect(null);
         setSelectedId(null);
+        setTimeout(() => {
+          setShowUserSuspend(false);
+          fetchUsers();
+        }, 1000);
         return true;
       }
     } catch (error) {
@@ -270,18 +276,25 @@ const UserManagement = () => {
         const selectedIDs = () => {
           return users.filter((user) => user.checked).map((user) => user.id);
         };
-        const data = { user_ids: selectedIDs };
-        const response = await api.delete(`/dashboard/batch-users`, {
+        const data = { user_ids: selectedIDs(), status: "deleted" };
+        const response = await api.patch(`/dashboard/user-status`, {
           data: data,
         });
       } else {
-        const response = await api.delete(`/dashboard/userss/${selectedId}`);
+        const data = { user_ids: [selectedId], status: "deleted" };
+        const response = await api.patch(`/dashboard/user-status`, {
+          data: data,
+        });
       }
-      const retrievedCarts = response?.data?.data?.carts || [];
-      if (response.data.data.statusCode === 200) {
+
+      if (response.data.statusCode === 200) {
         addToast("User(s) deleted", { type: "success" });
         setMultiSelect(null);
         setSelectedId(null);
+        setTimeout(() => {
+          setShowDeleteModal(false);
+          fetchUsers();
+        }, 1000);
         return true;
       }
     } catch (error) {
@@ -540,6 +553,7 @@ const UserManagement = () => {
                         { value: "active", label: "Active" },
                         { value: "suspended", label: "Suspended" },
                         { value: "pending", label: "Pending" },
+                        { value: "deleted", label: "Deleted" },
                       ]}
                       value={selectedStatus}
                       onChange={setSelectedStatus}
@@ -703,6 +717,28 @@ const UserManagement = () => {
                                   bRadius="6px"
                                   icon={
                                     <IoWarning style={{ fontSize: "16px" }} />
+                                  }
+                                />
+                              )}
+                              {user.status === "suspended" && (
+                                <BadgeWithIcon
+                                  text={cleanAndFormat(user.status)}
+                                  type="warning"
+                                  color="rgba(255, 132, 71, 1)"
+                                  bRadius="6px"
+                                  icon={
+                                    <IoWarning style={{ fontSize: "16px" }} />
+                                  }
+                                />
+                              )}
+                              {user.status === "deleted" && (
+                                <BadgeWithIcon
+                                  text={cleanAndFormat(user.status)}
+                                  type="error"
+                                  color="rgba(251, 55, 72, 1)"
+                                  bRadius="6px"
+                                  icon={
+                                    <TbTrash style={{ fontSize: "16px" }} />
                                   }
                                 />
                               )}
