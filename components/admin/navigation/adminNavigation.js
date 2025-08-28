@@ -2,10 +2,40 @@ import Input from "../../../components/ui/forms/input";
 import { TbNotification } from "react-icons/tb";
 import { FaCaretDown } from "react-icons/fa";
 import "../../../src/styles/admin.css";
-import { use, useState } from "react";
+import { use, useEffect, useRef, useState } from "react";
+import { BiLogOut } from "react-icons/bi";
+import { CiSettings } from "react-icons/ci";
+import { GrLanguage } from "react-icons/gr";
+import { IoLanguage } from "react-icons/io5";
+import { RiHeadphoneLine } from "react-icons/ri";
+import { CgDarkMode } from "react-icons/cg";
+import { BsToggleOff } from "react-icons/bs";
+import { useRouter } from "next/navigation";
+import { PiToggleRightFill, PiToggleRightLight } from "react-icons/pi";
 
 const AdminNavigation = () => {
+  const router = useRouter();
   const [hideNot, setHideNot] = useState(true);
+  const [showDropdown, setShowDropdown] = useState(false);
+
+  const dropdownRef = useRef(null);
+  const buttonRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target) &&
+        buttonRef.current &&
+        !buttonRef.current.contains(event.target)
+      ) {
+        setShowDropdown(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   return (
     <header>
@@ -128,12 +158,60 @@ const AdminNavigation = () => {
           </div>
         </div>
         <div className="user-card">
-          <div className="top">
+          <div
+            ref={buttonRef}
+            className="top"
+            onClick={() => setShowDropdown(!showDropdown)}
+          >
             <img src="/images/illustrations/avatar.png" alt="user avatar" />
             <span>Juma Omondi</span>
             <FaCaretDown />
           </div>
-          <div className="drpdown"></div>
+          {showDropdown && (
+            <div ref={dropdownRef} className="drpdown">
+              <header>
+                <img src="/images/illustrations/avatar.png" />
+                <div>
+                  <h4>Juma Omondi</h4>
+                  <span>Super Admin</span>
+                </div>
+              </header>
+              <div className="links">
+                <div>
+                  <div>
+                    <CgDarkMode /> <span>Dark Mode</span>
+                  </div>
+                  <PiToggleRightLight />
+                </div>
+              </div>
+              <div className="links">
+                <div onClick={() => router.push("/admin/settings")}>
+                  <div>
+                    <CiSettings /> <span>Settings</span>
+                  </div>
+                </div>
+                <div
+                  onClick={() =>
+                    router.push("admin/settings/account/language/")
+                  }
+                >
+                  <div>
+                    <IoLanguage /> <span>Language</span>
+                  </div>
+                </div>
+                <div onClick={() => router.push("/admin/settings")}>
+                  <div>
+                    <RiHeadphoneLine /> <span>Help</span>
+                  </div>
+                </div>
+              </div>
+              <footer>
+                <div>
+                  <BiLogOut /> <span>Log out</span>
+                </div>
+              </footer>
+            </div>
+          )}
         </div>
       </div>
     </header>
