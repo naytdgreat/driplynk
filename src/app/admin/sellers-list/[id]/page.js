@@ -60,6 +60,7 @@ import { FaInstagramSquare } from "react-icons/fa";
 import { FaTiktok } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 import { FaYoutube } from "react-icons/fa";
+import { Toast, useToast } from "@/hooks/toast";
 
 async function getCategories() {
   try {
@@ -78,6 +79,7 @@ async function getCategories() {
 
 const SellerProfilePage = ({ params }) => {
   const { id } = use(params);
+  const { toasts, addToast, removeToast } = useToast();
   const sellerId = id;
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -200,6 +202,27 @@ const SellerProfilePage = ({ params }) => {
     }
   };
 
+  const verifySeller = async () => {
+    try {
+      const data = { user_ids: [sellerId], status: "verified" };
+      const response = await api.patch(
+        `/dashboard/sellers-verification-status`,
+        {
+          data: data,
+        }
+      );
+      if (response.data.data.statusCode === 200) {
+        addToast("Seller Verified", { type: "success" });
+        return true;
+      }
+    } catch (error) {
+      //console.log(error);
+      addToast(error.message, {
+        type: "error",
+      });
+    }
+  };
+
   const handleSort = () => {
     console.log("Sorting...");
   };
@@ -279,7 +302,7 @@ const SellerProfilePage = ({ params }) => {
                   placeholder="Actions"
                   searchable={false}
                 />
-                <button className="primary">
+                <button className="primary" onClick={() => verifySeller()}>
                   <HiCheckBadge /> Verify Seller
                 </button>
               </div>
@@ -668,6 +691,7 @@ const SellerProfilePage = ({ params }) => {
           </>
         </div>
       </main>
+      <Toast toasts={toasts} removeToast={removeToast} />
     </div>
   );
 };
