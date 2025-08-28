@@ -61,6 +61,7 @@ import { FaTiktok } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 import { FaYoutube } from "react-icons/fa";
 import { Toast, useToast } from "@/hooks/toast";
+import Backdrop from "../../../../../components/ui/common/backdrop";
 
 async function getCategories() {
   try {
@@ -89,6 +90,7 @@ const SellerProfilePage = ({ params }) => {
   const [pagination, setPagination] = useState({});
   const [categories, setCategories] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
+  const [selectAction, setSelectAction] = useState(null);
 
   const fetchCategories = async () => {
     try {
@@ -156,18 +158,21 @@ const SellerProfilePage = ({ params }) => {
     fetchSeller();
   }, []);
 
+  const [showSuspendModal, setShowSuspendModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+
   const suspendSeller = async () => {
     try {
-      const data = { user_ids: [userId], status: "suspended" };
-      const response = await api.patch(`/dashboard/user-status`, {
+      const data = { seller_ids: [sellerId], status: "suspended" };
+      const response = await api.patch(`/dashboard/seller-status`, {
         data: data,
       });
 
       if (response.data.statusCode === 200) {
-        addToast("User deleted", { type: "success" });
+        addToast("Seller deleted", { type: "success" });
         setTimeout(() => {
-          setShowUserSuspend(false);
-          fetchUserDetails();
+          setShowSuspendModal(false);
+          fetchSeller();
         }, 1000);
         return true;
       }
@@ -181,8 +186,8 @@ const SellerProfilePage = ({ params }) => {
 
   const deleteSeller = async () => {
     try {
-      const data = { user_ids: [userId], status: "deleted" };
-      const response = await api.patch(`/dashboard/user-status`, {
+      const data = { seller_ids: [sellerId], status: "deleted" };
+      const response = await api.patch(`/dashboard/seller-status`, {
         data: data,
       });
 
@@ -190,7 +195,7 @@ const SellerProfilePage = ({ params }) => {
         addToast("Seller deleted", { type: "success" });
         setTimeout(() => {
           setShowDeleteModal(false);
-          fetchUserDetails();
+          fetchSeller();
         }, 1000);
         return true;
       }
@@ -201,6 +206,16 @@ const SellerProfilePage = ({ params }) => {
       // });
     }
   };
+
+  useEffect(() => {
+    if (selectAction === "delete") {
+      //showDeletePrompt
+      setShowDeleteModal(true);
+    } else if (selectAction === "suspend") {
+      //showSuspendPrompt
+      setShowSuspendModal(true);
+    }
+  }, [selectAction]);
 
   const verifySeller = async () => {
     try {
@@ -297,8 +312,8 @@ const SellerProfilePage = ({ params }) => {
                     { value: "suspend", label: "Suspend Seller" },
                     { value: "delete", label: "Delete Seller" },
                   ]}
-                  value={selectedValue}
-                  onChange={setSelectedValue}
+                  value={selectAction}
+                  onChange={setSelectAction}
                   placeholder="Actions"
                   searchable={false}
                 />
@@ -691,6 +706,69 @@ const SellerProfilePage = ({ params }) => {
           </>
         </div>
       </main>
+      {showSuspendModal && (
+        <div className={`cart-remove show`}>
+          <Backdrop />
+          <div style={{ left: "0px" }} className="action-container">
+            <div className="action-modal">
+              <div className="body">
+                <div>
+                  <span className="orange">
+                    <IoWarning />
+                  </span>
+                </div>
+                <h4>Suspend Seller</h4>
+                <span>Are you sure you want to suspend seller?</span>
+              </div>
+              <div className="btn-group">
+                <button
+                  className="dcancel"
+                  onClick={() => setShowSuspendModal(false)}
+                >
+                  Cancel
+                </button>
+                <button className="dcommit" onClick={() => suspendSeller()}>
+                  Confirm
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+      {showDeleteModal && (
+        <div className={`cart-remove show`}>
+          <Backdrop />
+          <div style={{ left: "0px" }} className="action-container">
+            <div className="action-modal">
+              <div className="body">
+                <div>
+                  <span className="orange">
+                    <IoWarning />
+                  </span>
+                </div>
+                <h4>Delete Seller</h4>
+
+                <p
+                  style={{ color: "rgba(82, 88, 102, 1)", marginBottom: "5px" }}
+                >
+                  Are you sure you want to delete seller?
+                </p>
+              </div>
+              <div className="btn-group">
+                <button
+                  className="dcancel"
+                  onClick={() => setShowDeleteModal(false)}
+                >
+                  Cancel
+                </button>
+                <button className="dcommit" onClick={() => deleteSeller()}>
+                  Confirm
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
       <Toast toasts={toasts} removeToast={removeToast} />
     </div>
   );
