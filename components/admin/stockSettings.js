@@ -80,6 +80,7 @@ const StockSettings = ({ onClose }) => {
           id: stock.id,
           min_value: formData[`${stockName}Start`],
           max_value: formData[`${stockName}Stop`],
+          description: `Stock is ${stockName}`,
         };
       });
 
@@ -87,7 +88,7 @@ const StockSettings = ({ onClose }) => {
       const results = [];
       for (const item of updateData) {
         try {
-          const response = await api.patch(`/dashboard/threshold`, item);
+          const response = await api.put(`/dashboard/threshold`, item);
           results.push({
             success: true,
             data: response.data,
@@ -201,10 +202,6 @@ const StockSettings = ({ onClose }) => {
               <form className="signup-form">
                 {stockSettings.map((stock) => {
                   const stockName = stock.name.toLowerCase();
-                  const progressWidth = calculateProgressWidth(
-                    stock.min_value,
-                    stock.max_value
-                  );
 
                   return (
                     <div key={stock.id} className="stockset">
@@ -221,7 +218,7 @@ const StockSettings = ({ onClose }) => {
                       <Progress
                         progressBg="rgba(225, 228, 234, 1)"
                         progressColor={getProgressColor(stockName)}
-                        width={progressWidth.toString()}
+                        width={stock.max_value ? stock.max_value : 100}
                       />
                       <div className="inputs">
                         <InputTwo

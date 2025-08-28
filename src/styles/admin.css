@@ -113,6 +113,9 @@
   color: rgba(82, 88, 102, 1);
   font-size: 35px;
 }
+.admin > main > header > .nav-right > .user-card {
+  position: relative;
+}
 .admin > main > header > .nav-right > .user-card > .top {
   display: flex;
   align-items: center;
@@ -120,12 +123,76 @@
   border: 1px solid rgba(225, 228, 234, 1);
   border-radius: 16px;
   padding: 6px 16px 6px 6px;
+  cursor: pointer;
 }
 .admin > main > header > .nav-right > .user-card > .top > img {
   width: 40px;
   height: 40px;
   object-fit: cover;
   border-radius: 50%;
+}
+.user-card > .drpdown {
+  /* display: none; */
+  margin-top: 5px;
+  right: 0px;
+  z-index: 1000;
+  position: absolute;
+  border-radius: 16px;
+  border: 1px solid rgba(225, 228, 234, 1);
+  padding: 10px;
+  width: 250px;
+  background-color: white;
+}
+.user-card > .drpdown > header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 60px;
+  border-bottom: 1px solid rgba(225, 228, 234, 1);
+}
+.user-card > .drpdown > header > h4 {
+  margin-bottom: 8px;
+}
+.user-card > .drpdown > header > span {
+  color: rgba(82, 88, 102, 1);
+  font-size: 12px;
+}
+
+.user-card > .drpdown > .links {
+  border-bottom: 1px solid rgba(225, 228, 234, 1);
+}
+
+.user-card > .drpdown > .links > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 5px;
+  cursor: pointer;
+}
+.user-card > .drpdown > .links > div > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.user-card > .drpdown > .links > div > svg {
+  font-size: 26px;
+}
+.user-card > .drpdown > .links > div > div > svg {
+  font-size: 20px;
+}
+.user-card > .drpdown > footer {
+  padding: 12px 5px;
+  display: flex;
+  align-items: center;
+}
+.user-card > .drpdown > footer > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: red;
+}
+.user-card > .drpdown > footer > div > svg {
+  font-size: 20px;
 }
 .admin > main > .content {
   padding: 20px 0px;

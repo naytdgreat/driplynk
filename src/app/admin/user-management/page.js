@@ -243,13 +243,13 @@ const UserManagement = () => {
           return users.filter((user) => user.checked).map((user) => user.id);
         };
         const data = { user_ids: selectedIDs(), status: "suspended" };
-        const response = await api.patch(`/dashboard/user-status`, {
-          data: data,
+        const response = await api.patch(`/dashboard/users-status`, {
+          data,
         });
       } else {
         const data = { user_ids: [selectedId], status: "suspended" };
-        const response = await api.patch(`/dashboard/user-status`, {
-          data: data,
+        const response = await api.patch(`/dashboard/users-status`, {
+          data,
         });
       }
       if (response.data.statusCode === 200) {
@@ -277,13 +277,13 @@ const UserManagement = () => {
           return users.filter((user) => user.checked).map((user) => user.id);
         };
         const data = { user_ids: selectedIDs(), status: "deleted" };
-        const response = await api.patch(`/dashboard/user-status`, {
-          data: data,
+        const response = await api.patch(`/dashboard/users-status`, {
+          data,
         });
       } else {
         const data = { user_ids: [selectedId], status: "deleted" };
-        const response = await api.patch(`/dashboard/user-status`, {
-          data: data,
+        const response = await api.patch(`/dashboard/users-status`, {
+          data,
         });
       }
 
