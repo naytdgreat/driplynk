@@ -1,5 +1,6 @@
 import api from "@/api/api";
 import { useEffect, useState } from "react";
+import { CiBellOn } from "react-icons/ci";
 
 const AdminNotifications = () => {
   const [notifications, setNotifications] = useState([]);
@@ -94,7 +95,7 @@ const AdminNotifications = () => {
       case "price_drop":
         return "/images/icons/price-tag.svg";
       default:
-        return "/images/icons/bell.svg";
+        return <CiBellOn />;
     }
   };
 
