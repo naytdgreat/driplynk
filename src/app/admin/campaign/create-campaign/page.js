@@ -19,18 +19,6 @@ import { HiOutlinePlusSmall } from "react-icons/hi2";
 import { RiStarSmileLine } from "react-icons/ri";
 import { BsFileEarmarkBarGraph } from "react-icons/bs";
 import { use, useEffect, useState } from "react";
-import Badge from "../../../../../components/ui/common/badge";
-import BulletText from "../../../../../components/ui/common/bullets";
-import { RiArrowRightUpFill } from "react-icons/ri";
-import { RiArrowLeftDownFill } from "react-icons/ri";
-import { RiStore2Line } from "react-icons/ri";
-import { RiExpandUpDownLine } from "react-icons/ri";
-import BulletWithBg from "../../../../../components/ui/common/bulletWithBg";
-import BadgeWithIcon from "../../../../../components/ui/common/badgeWithIcon";
-import { PiIntersectThreeLight } from "react-icons/pi";
-import { TbPointFilled } from "react-icons/tb";
-import { BsJournalText } from "react-icons/bs";
-import { FaRegCircle } from "react-icons/fa";
 import { CiCalendar } from "react-icons/ci";
 import { GoClock } from "react-icons/go";
 import { TbHanger } from "react-icons/tb";
@@ -49,14 +37,7 @@ import "react-date-range/dist/theme/default.css";
 import api from "@/api/api";
 import { current } from "@reduxjs/toolkit";
 import { ca } from "date-fns/locale";
-import {
-  cleanAndFormat,
-  formatDate,
-  formatToNumber,
-  getStockLevel,
-  sortResult,
-  trimString,
-} from "@/common/commonFunctions";
+import { cleanAndFormat } from "@/common/commonFunctions";
 import Pagination from "../../../../../components/admin/pagination";
 import AdminSidebar from "../../../../../components/admin/sidebar/sidebar";
 import { HiInformationCircle } from "react-icons/hi2";
@@ -66,15 +47,6 @@ import OrderInfoSide from "../../../../../components/admin/orderInfoSide";
 
 import { BsArrowLeft } from "react-icons/bs";
 import { useRouter } from "next/navigation";
-import { HiCheckBadge } from "react-icons/hi2";
-import { RiUser6Line } from "react-icons/ri";
-import { HiOutlineEnvelope } from "react-icons/hi2";
-import { FaBarcode } from "react-icons/fa6";
-import { FaInstagramSquare } from "react-icons/fa";
-import { FaTiktok } from "react-icons/fa";
-import { FaXTwitter } from "react-icons/fa6";
-import { FaYoutube } from "react-icons/fa";
-import { RiUserForbidLine } from "react-icons/ri";
 import { RiDeleteBinLine } from "react-icons/ri";
 import Backdrop from "../../../../../components/ui/common/backdrop";
 import { Toast, useToast } from "@/hooks/toast";
