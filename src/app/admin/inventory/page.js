@@ -237,8 +237,71 @@ const Inventory = () => {
     setShowDeleteModal(true);
   };
 
-  const flagProduct = () => {
-    console.log("flag product with ID: " + selectedId);
+  const {
+    register,
+    watch,
+    handleSubmit,
+    getValues,
+    formState: { errors },
+  } = useForm({
+    mode: "onChange", // Add this line
+  });
+
+  // const flagProduct = () => {
+  //   console.log("flag product with ID: " + selectedId);
+  // };
+
+  const flagProduct = async () => {
+    try {
+      const note = getValues("note");
+      let response = null;
+
+      if (multiSelect) {
+        const selectedIDs = () => {
+          return products
+            .filter((product) => product.checked)
+            .map((product) => product.id);
+        };
+        //console.log(selectedIDs);
+        const data = {
+          product_ids: selectedIDs(),
+          status: "flagged_for_deletion",
+          note: note,
+        };
+        response = await api.patch(`/dashboard/products-status`, {
+          data: data,
+        });
+      } else {
+        const data = {
+          product_ids: [selectedId],
+          status: "flagged_for_deletion",
+          note: note,
+        };
+        response = await api.patch(`/dashboard/products-status`, {
+          data: data,
+        });
+        response = await api.patch(`/dashboard/product/${selectedId}`);
+      }
+
+      console.log(response);
+      if (response.data.statusCode === 200) {
+        addToast("Product(s) deleted", { type: "success" });
+        setMultiSelect(null);
+        setSelectedId(null);
+        setTimeout(() => {
+          setShowFlagProduct(false);
+          fetchProducts();
+        }, 1000);
+
+        return true;
+      }
+    } catch (error) {
+      console.log(error);
+      // addToast(error.response.data.message, {
+      //   type: "error",
+      // });
+      //show login modal
+    }
   };
 
   const deleteProduct = async () => {
@@ -366,6 +429,11 @@ const Inventory = () => {
 
       //show delete modal
       setShowDeleteModal(true);
+    } else if (selectedAction === "flag-selected") {
+      setMultiSelect(true);
+
+      //show delete modal
+      setShowFlagProduct(true);
     } else {
       setShowCheckboxes(false);
       setProducts((prevProducts) =>
@@ -392,6 +460,11 @@ const Inventory = () => {
           label: "Delete Selected",
           color: "red",
         },
+        {
+          value: "flag-selected",
+          label: "Flag Selected",
+          color: "red",
+        },
       ]);
     } else {
       setActions([
@@ -404,15 +477,6 @@ const Inventory = () => {
       ]);
     }
   }, [products]);
-
-  const {
-    register,
-    watch,
-    handleSubmit,
-    formState: { errors },
-  } = useForm({
-    mode: "onChange", // Add this line
-  });
 
   const handleSearch = (data) => {
     if (data.search !== "") {
@@ -725,6 +789,17 @@ const Inventory = () => {
                                   }
                                 />
                               )}
+                              {product.status === "flagged_for_deletion" && (
+                                <BadgeWithIcon
+                                  text={cleanAndFormat(product.status)}
+                                  type="error"
+                                  color="rgba(251, 55, 72, 1)"
+                                  bRadius="6px"
+                                  icon={
+                                    <BiTrash style={{ fontSize: "16px" }} />
+                                  }
+                                />
+                              )}
                             </td>
                             <td>
                               <span>${formatToNumber(product.price)}</span>
@@ -821,6 +896,9 @@ const Inventory = () => {
                 <textarea
                   className="modal-textarea"
                   placeholder="Drop note"
+                  {...register("note", {
+                    required: "note is required",
+                  })}
                 ></textarea>
               </div>
               <div className="btn-group">

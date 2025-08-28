@@ -9,7 +9,7 @@ import { CgLock, CgNotes } from "react-icons/cg";
 import { HiOutlinePlusSmall } from "react-icons/hi2";
 import { RiStarSmileLine } from "react-icons/ri";
 import { BsFileEarmarkBarGraph } from "react-icons/bs";
-import { useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import Badge from "../../../../../components/ui/common/badge";
 import BulletText from "../../../../../components/ui/common/bullets";
 import { RiArrowRightUpFill } from "react-icons/ri";
@@ -76,11 +76,14 @@ async function getCategories() {
   }
 }
 
-const SellerProfilePage = () => {
+const SellerProfilePage = ({ params }) => {
+  const { id } = use(params);
+  const sellerId = id;
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [categoryLoading, setCategoryLoading] = useState(false);
   const [products, setProducts] = useState([]);
+  const [seller, setSeller] = useState(null);
   const [pagination, setPagination] = useState({});
   const [categories, setCategories] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
@@ -132,6 +135,70 @@ const SellerProfilePage = () => {
   useEffect(() => {
     fetchProducts();
   }, [currentPage]);
+
+  const fetchSeller = async () => {
+    try {
+      setLoading(true);
+      const response = await api.get(`/dashboard/sellers/${sellerId}`, {});
+      const retrievedData = response?.data?.data || [];
+      setSeller(retrievedData.seller);
+    } catch (error) {
+      console.error("Failed to fetch protected data:", error);
+      return error;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchSeller();
+  }, []);
+
+  const suspendSeller = async () => {
+    try {
+      const data = { user_ids: [userId], status: "suspended" };
+      const response = await api.patch(`/dashboard/user-status`, {
+        data: data,
+      });
+
+      if (response.data.statusCode === 200) {
+        addToast("User deleted", { type: "success" });
+        setTimeout(() => {
+          setShowUserSuspend(false);
+          fetchUserDetails();
+        }, 1000);
+        return true;
+      }
+    } catch (error) {
+      console.log(error.response.data.message);
+      addToast(error.response.data.message, {
+        type: "error",
+      });
+    }
+  };
+
+  const deleteSeller = async () => {
+    try {
+      const data = { user_ids: [userId], status: "deleted" };
+      const response = await api.patch(`/dashboard/user-status`, {
+        data: data,
+      });
+
+      if (response.data.statusCode === 200) {
+        addToast("Seller deleted", { type: "success" });
+        setTimeout(() => {
+          setShowDeleteModal(false);
+          fetchUserDetails();
+        }, 1000);
+        return true;
+      }
+    } catch (error) {
+      console.log(error);
+      // addToast(error.response.data.message, {
+      //   type: "error",
+      // });
+    }
+  };
 
   const handleSort = () => {
     console.log("Sorting...");
