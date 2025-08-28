@@ -84,7 +84,7 @@ import { RxCross2 } from "react-icons/rx";
 const OrdersPage = ({ params }) => {
   const { toasts, addToast, removeToast } = useToast();
   const { id } = use(params);
-  const userId = id;
+  const userId = parseInt(id);
   const router = useRouter();
   const [userLoading, setUserLoading] = useState(false);
   const [userInfo, setUserInfo] = useState(null);
@@ -111,25 +111,51 @@ const OrdersPage = ({ params }) => {
     fetchUserDetails();
   }, []);
 
-  const [showUserSuspend, setShowUserSuspend] = useState(false);
-  const suspendUser = () => {
-    console.log("User Suspended");
-  };
-
   const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const deleteUser = async () => {
+  const [showUserSuspend, setShowUserSuspend] = useState(false);
+  const suspendSeller = async () => {
     try {
-      const response = await api.delete(`/dashboard/userss/${userId}`);
-      if (response.data.data.statusCode === 200) {
-        addToast("User(s) deleted", { type: "success" });
-        setMultiSelect(null);
-        setSelectedId(null);
+      const data = { user_ids: [userId], status: "suspended" };
+      const response = await api.patch(`/dashboard/user-status`, {
+        data: data,
+      });
+
+      if (response.data.statusCode === 200) {
+        addToast("User deleted", { type: "success" });
+        setTimeout(() => {
+          setShowUserSuspend(false);
+          fetchUserDetails();
+        }, 1000);
         return true;
       }
     } catch (error) {
+      console.log(error.response.data.message);
       addToast(error.response.data.message, {
         type: "error",
       });
+    }
+  };
+
+  const deleteSeller = async () => {
+    try {
+      const data = { user_ids: [userId], status: "deleted" };
+      const response = await api.patch(`/dashboard/user-status`, {
+        data: data,
+      });
+
+      if (response.data.statusCode === 200) {
+        addToast("User(s) deleted", { type: "success" });
+        setTimeout(() => {
+          setShowDeleteModal(false);
+          fetchUserDetails();
+        }, 1000);
+        return true;
+      }
+    } catch (error) {
+      console.log(error);
+      // addToast(error.response.data.message, {
+      //   type: "error",
+      // });
     }
   };
 

@@ -278,12 +278,14 @@ const UserManagement = () => {
             .filter((campaign) => campaign.checked)
             .map((campaign) => campaign.id);
         };
-        const data = { user_ids: selectedIDs };
-        const response = await api.delete(`/dashboard/batch-campaigns`, {
+        const data = { user_ids: selectedIDs() };
+        const response = await api.patch(`/patch/update-campaign-status`, {
           data: data,
         });
       } else {
-        const response = await api.delete(`/dashboard/userss/${selectedId}`);
+        const response = await api.patch(
+          `/patch/update-campaign-status/${selectedId}`
+        );
       }
       const retrievedCarts = response?.data?.data?.carts || [];
       if (response.data.data.statusCode === 200) {

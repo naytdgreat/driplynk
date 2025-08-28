@@ -195,11 +195,27 @@ const SellersListPage = () => {
 
   const suspendSeller = async () => {
     try {
-      const response = await api.delete(`/dashboard/userss/${selectedId}`);
-      const retrievedCarts = response?.data?.data?.carts || [];
-      if (response.data.data.statusCode === 200) {
-        addToast("User(s) deleted", { type: "success" });
+      if (multiSelect) {
+        const selectedIDs = () => {
+          return users.filter((user) => user.checked).map((user) => user.id);
+        };
+        const data = { user_ids: selectedIDs(), status: "suspended" };
+        const response = await api.patch(`/dashboard/users-status`, {
+          data: data,
+        });
+      } else {
+        const data = { user_ids: [selectedId], status: "suspended" };
+        const response = await api.patch(`/dashboard/users-status`, {
+          data: data,
+        });
+      }
+      if (response.data.statusCode === 200) {
+        addToast("Seller(s) deleted", { type: "success" });
+        setMultiSelect(null);
         setSelectedId(null);
+        setTimeout(() => {
+          setShowDeleteModal(false);
+        }, 1000);
         return true;
       }
     } catch (error) {
@@ -216,18 +232,23 @@ const SellersListPage = () => {
         const selectedIDs = () => {
           return users.filter((user) => user.checked).map((user) => user.id);
         };
-        const data = { user_ids: selectedIDs };
-        const response = await api.delete(`/dashboard/batch-sellers`, {
+        const data = { user_ids: selectedIDs(), status: "deleted" };
+        const response = await api.patch(`/dashboard/users-status`, {
           data: data,
         });
       } else {
-        const response = await api.delete(`/dashboard/userss/${selectedId}`);
+        const data = { user_ids: [selectedId], status: "deleted" };
+        const response = await api.patch(`/dashboard/users-status`, {
+          data: data,
+        });
       }
-      const retrievedCarts = response?.data?.data?.carts || [];
-      if (response.data.data.statusCode === 200) {
-        addToast("User(s) deleted", { type: "success" });
+      if (response.data.statusCode === 200) {
+        addToast("Seller(s) deleted", { type: "success" });
         setMultiSelect(null);
         setSelectedId(null);
+        setTimeout(() => {
+          setShowDeleteModal(false);
+        }, 1000);
         return true;
       }
     } catch (error) {
