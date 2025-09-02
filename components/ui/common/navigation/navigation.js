@@ -12,6 +12,9 @@ import Link from "next/link";
 import Input from "../../forms/input";
 import { useForm } from "react-hook-form";
 import { trimString } from "@/common/commonFunctions";
+import { logoutUser } from "@/redux/actions/authActions";
+import Backdrop from "../backdrop";
+import { IoWarning } from "react-icons/io5";
 
 async function search(params = {}) {
   try {
@@ -161,6 +164,20 @@ const Navigation = () => {
     setSearchHistory(updatedQueries);
   };
 
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [shouldRedirect, setShouldRedirect] = useState(false);
+
+  const handleLogout = () => {
+    dispatch(logoutUser());
+    setShouldRedirect(true);
+  };
+
+  useEffect(() => {
+    if (shouldRedirect) {
+      router.push("/login");
+    }
+  }, [shouldRedirect, router]);
+
   return (
     <>
       <div className="navigation">
@@ -226,7 +243,7 @@ const Navigation = () => {
               {/* <sup>4</sup> */}
             </div>
 
-            <AccountDropdown />
+            <AccountDropdown onLogout={() => setShowLogoutModal(true)} />
           </div>
         </div>
       </div>
@@ -311,12 +328,49 @@ const Navigation = () => {
           <span onClick={() => setShowSearch(false)}>Close</span>
         </div>
       )}
-
       {showLoginModal && (
         <LoginModal
           currentPath={currentPath}
           onToggle={() => setShowLoginModal(!showLoginModal)}
         />
+      )}
+      {showLogoutModal && (
+        <div style={{ position: "absolute" }} className={`cart-remove show`}>
+          <Backdrop />
+          <div style={{ left: "0px" }} className="action-container">
+            <div className="action-modal">
+              <div className="body">
+                <div>
+                  <span className="orange">
+                    <IoWarning />
+                  </span>
+                </div>
+                <h4>Log out</h4>
+
+                <p
+                  style={{ color: "rgba(82, 88, 102, 1)", marginBottom: "5px" }}
+                >
+                  Are you sure you want to log out of your account??
+                </p>
+              </div>
+              <div className="btn-group">
+                <button
+                  className="dcommit"
+                  onClick={() => setShowLogoutModal(false)}
+                >
+                  Cancel
+                </button>
+                <button
+                  style={{ border: "none" }}
+                  className="dcancel"
+                  onClick={() => handleLogout()}
+                >
+                  Confirm
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
     </>
   );

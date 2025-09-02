@@ -52,7 +52,7 @@ const Product = ({ onWishlist, product, onWishlistChange }) => {
     getSortedSizes(variants[0]?.available_sizes)
   );
 
-  const [selectedSize, setSelectedSize] = useState(sizes[0].value);
+  const [selectedSize, setSelectedSize] = useState(sizes[0]);
   const handleSelectedSize = (selection) => {
     setSelectedSize(selection);
   };
@@ -73,8 +73,8 @@ const Product = ({ onWishlist, product, onWishlistChange }) => {
 
   const getMainImage = () => {
     const variantWithImage = product.product_variants.find(
-      (variant) =>
-        variant.images && variant.images.main_image && variant.status === "live"
+      (variant) => variant.images && variant.images.main_image
+      // variant.images && variant.images.main_image && variant.status === "live"
     );
     return variantWithImage && variantWithImage.images.main_image
       ? variantWithImage.images.main_image

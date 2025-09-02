@@ -84,6 +84,7 @@ const SellerProfilePage = ({ params }) => {
   const sellerId = id;
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [sellerLoading, setSellerLoading] = useState(false);
   const [categoryLoading, setCategoryLoading] = useState(false);
   const [products, setProducts] = useState([]);
   const [seller, setSeller] = useState(null);
@@ -142,21 +143,23 @@ const SellerProfilePage = ({ params }) => {
 
   const fetchSeller = async () => {
     try {
-      setLoading(true);
-      const response = await api.get(`/dashboard/sellers/${sellerId}`, {});
+      setSellerLoading(true);
+      const response = await api.get(`/dashboard/seller/${sellerId}`, {});
       const retrievedData = response?.data?.data || [];
-      setSeller(retrievedData.seller);
+      setSeller(retrievedData);
     } catch (error) {
       console.error("Failed to fetch protected data:", error);
       return error;
     } finally {
-      setLoading(false);
+      setSellerLoading(false);
     }
   };
 
   useEffect(() => {
     fetchSeller();
   }, []);
+
+  console.log(seller);
 
   const [showSuspendModal, setShowSuspendModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -322,113 +325,121 @@ const SellerProfilePage = ({ params }) => {
                 </button>
               </div>
             </div>
-            <div className="seller-profile">
-              <h3>General Information</h3>
-              <div>
-                <div className="badge-verify">
-                  <header>
-                    <RiStarSmileLine />
-                    <h4>Verification Status</h4>
-                  </header>
-                  <div className="verified">
-                    <h4>Nike</h4>
-                    <span>Verified</span>
-                    <div className="badge-container">
-                      <img
-                        className="verified-badge"
-                        src="/images/illustrations/verified-badge.png"
-                      />
-                      <div>
-                        <span>
-                          <img
-                            className="retailer-logo"
-                            src="/images/illustrations/nike-logo.png"
-                          />
-                        </span>
+            {sellerLoading ? (
+              <div>Loading...</div>
+            ) : (
+              <div className="seller-profile">
+                <h3>General Information</h3>
+                <div>
+                  <div className="badge-verify">
+                    <header>
+                      <RiStarSmileLine />
+                      <h4>Verification Status</h4>
+                    </header>
+                    <div className="verified">
+                      {/* <h4>{seller.name}</h4> */}
+                      <span>Verified</span>
+                      <div className="badge-container">
+                        <img
+                          className="verified-badge"
+                          src="/images/illustrations/verified-badge.png"
+                        />
+                        <div>
+                          <span>
+                            {/* <img
+                              className="retailer-logo"
+                              src={
+                                seller.avatar
+                                  ? seller.avatar
+                                  : "/images/illustrations/nike-logo.png"
+                              }
+                            /> */}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="socials">
+                        <FaInstagramSquare />
+                        <FaTiktok />
+                        <FaXTwitter />
+                        <FaYoutube />
                       </div>
                     </div>
-                    <div className="socials">
-                      <FaInstagramSquare />
-                      <FaTiktok />
-                      <FaXTwitter />
-                      <FaYoutube />
-                    </div>
-                  </div>
-                  {/* <div className="unverified">
+                    {/* <div className="unverified">
                     <img src="/images/illustrations/unverified.png" />
                     <span>Verify brand</span>
                   </div> */}
-                </div>
-                <div className="details">
-                  <header>
-                    <img
-                      src="/images/illustrations/nike-logo.png"
-                      alt="seller logo"
-                    />
-                    <div>
-                      <h3>Nike</h3>
-                      <BulletWithBg
-                        bRadius={"4px"}
-                        pointColor={"rgba(51, 92, 255, 1)"}
-                        bgColor={"rgba(235, 241, 255, 1)"}
-                        text={"Self-Registered (SR)"}
+                  </div>
+                  <div className="details">
+                    <header>
+                      <img
+                        src="/images/illustrations/nike-logo.png"
+                        alt="seller logo"
                       />
-                    </div>
-                  </header>
-                  <div className="saved-info">
-                    <div>
-                      <label>Name</label>
                       <div>
-                        <RiUser6Line />
-                        <span>Nike</span>
+                        <h3>Nike</h3>
+                        <BulletWithBg
+                          bRadius={"4px"}
+                          pointColor={"rgba(51, 92, 255, 1)"}
+                          bgColor={"rgba(235, 241, 255, 1)"}
+                          text={"Self-Registered (SR)"}
+                        />
                       </div>
-                    </div>
-                    <div>
-                      <label>Email</label>
+                    </header>
+                    <div className="saved-info">
                       <div>
-                        <HiOutlineEnvelope />
-                        <span>nayt.dgreat@gmail.com</span>
+                        <label>Name</label>
+                        <div>
+                          <RiUser6Line />
+                          <span>Nike</span>
+                        </div>
                       </div>
-                    </div>
-                    <div>
-                      <label>KVK Code</label>
                       <div>
-                        <FaBarcode />
-                        <span>12345678</span>
+                        <label>Email</label>
+                        <div>
+                          <HiOutlineEnvelope />
+                          <span>nayt.dgreat@gmail.com</span>
+                        </div>
                       </div>
-                    </div>
-                    <div>
-                      <label>Instagram</label>
                       <div>
-                        <span className="link">https://</span>
-                        <span>www.instagram.com/nike/</span>
+                        <label>KVK Code</label>
+                        <div>
+                          <FaBarcode />
+                          <span>12345678</span>
+                        </div>
                       </div>
-                    </div>
-                    <div>
-                      <label>Tiktok</label>
                       <div>
-                        <span className="link">https://</span>
-                        <span>www.tiktok.com/nike/</span>
+                        <label>Instagram</label>
+                        <div>
+                          <span className="link">https://</span>
+                          <span>www.instagram.com/nike/</span>
+                        </div>
                       </div>
-                    </div>
-                    <div>
-                      <label>X</label>
                       <div>
-                        <span className="link">https://</span>
-                        <span>www.x.com/nike/</span>
+                        <label>Tiktok</label>
+                        <div>
+                          <span className="link">https://</span>
+                          <span>www.tiktok.com/nike/</span>
+                        </div>
                       </div>
-                    </div>
-                    <div>
-                      <label>Youtube</label>
                       <div>
-                        <span className="link">https://</span>
-                        <span>www.youtube.com/nike/</span>
+                        <label>X</label>
+                        <div>
+                          <span className="link">https://</span>
+                          <span>www.x.com/nike/</span>
+                        </div>
+                      </div>
+                      <div>
+                        <label>Youtube</label>
+                        <div>
+                          <span className="link">https://</span>
+                          <span>www.youtube.com/nike/</span>
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
+            )}
 
             <div className="overview">
               <div style={{ border: "none", padding: "0" }} className={`full`}>

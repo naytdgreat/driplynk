@@ -2,11 +2,9 @@ import { useRouter } from "next/navigation";
 import { useState, useRef, useEffect } from "react";
 import { selectActiveNav } from "@/redux/selectors/uiSelectors";
 import { useDispatch, useSelector } from "react-redux";
-import { logoutUser } from "@/redux/actions/authActions";
 import { useAuth } from "@/hooks/useAuth";
-import Link from "next/link";
 
-const AccountDropdown = (props) => {
+const AccountDropdown = ({ onLogout }) => {
   const { isAuthenticated, user } = useAuth();
   const router = useRouter();
   const [display, setDisplay] = useState(false);
@@ -41,18 +39,9 @@ const AccountDropdown = (props) => {
     };
   }, []);
 
-  const [shouldRedirect, setShouldRedirect] = useState(false);
-
   const handleLogout = () => {
-    dispatch(logoutUser());
-    setShouldRedirect(true);
+    onLogout();
   };
-
-  useEffect(() => {
-    if (shouldRedirect) {
-      router.push("/login");
-    }
-  }, [shouldRedirect, router]);
 
   return (
     <div className={activeNav === "profile" ? "active" : ""}>
