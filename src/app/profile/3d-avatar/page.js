@@ -21,9 +21,11 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import Link from "next/link";
 import ProfileTabs from "../../../../components/ui/profile/profileTabs";
+import api from "@/api/api";
 
-const EditProfile = () => {
+const ThreeDAvatarPage = () => {
   const router = useRouter();
+  const [loading, setLoading] = useState(false);
   const { isAuthenticated, user } = useAuth();
   useEffect(() => {
     if (!isAuthenticated) {
@@ -38,6 +40,25 @@ const EditProfile = () => {
     dispatch(setActiveProfileTab(selected));
   };
 
+  const [bodyData, setBodyData] = useState(null);
+
+  const fetchUserInfo = async (more = false) => {
+    try {
+      setLoading(true);
+      const response = await api.get("/user/profile");
+      const retrievedInfo = response?.data?.data || [];
+      setBodyData(retrievedInfo.body_data);
+    } catch (error) {
+      console.error("Failed to fetch protected data:", error);
+      return error;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchUserInfo();
+  }, []);
   // Rest of your code...
 
   return (
@@ -61,14 +82,18 @@ const EditProfile = () => {
       <ProfileTabs activeTab={"profile"} />
       <div className="pro-content">
         <div className="sidebar-stage">
-          <ProfileSidebar />x
+          <ProfileSidebar />
         </div>
         <div className="content-stage">
-          <ThreeDAvatar />
+          {loading ? (
+            <div>Loading...</div>
+          ) : (
+            <ThreeDAvatar bodyData={bodyData} />
+          )}
         </div>
       </div>
     </div>
   );
 };
 
-export default EditProfile;
+export default ThreeDAvatarPage;

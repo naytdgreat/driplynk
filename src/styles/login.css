@@ -28,7 +28,8 @@
   color: #525866;
   text-align: right;
 }
-.log-sign-page .content > .header > div > button {
+
+log-sign-page .content > .header > div > button {
   background-color: transparent;
   border: 1px solid #e1e4ea;
   padding: 10px;
@@ -328,6 +329,7 @@
 }
 .sample-frame > .photo-section > img {
   max-width: 100%;
+  height: 450px;
 }
 .otp-inputs {
   display: flex;
