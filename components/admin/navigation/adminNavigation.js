@@ -6,14 +6,18 @@ import { use, useEffect, useRef, useState } from "react";
 import { BiLogOut } from "react-icons/bi";
 import { CiSettings } from "react-icons/ci";
 import { GrLanguage } from "react-icons/gr";
-import { IoLanguage } from "react-icons/io5";
+import { IoLanguage, IoWarning } from "react-icons/io5";
 import { RiHeadphoneLine } from "react-icons/ri";
 import { CgDarkMode } from "react-icons/cg";
 import { BsToggleOff } from "react-icons/bs";
 import { useRouter } from "next/navigation";
 import { PiToggleRightFill, PiToggleRightLight } from "react-icons/pi";
+import Backdrop from "../../ui/common/backdrop";
+import { logoutUser } from "@/redux/actions/authActions";
+import { useDispatch } from "react-redux";
 
 const AdminNavigation = () => {
+  const dispatch = useDispatch();
   const router = useRouter();
   const [hideNot, setHideNot] = useState(true);
   const [showDropdown, setShowDropdown] = useState(false);
@@ -36,6 +40,21 @@ const AdminNavigation = () => {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
+
+  const [shouldRedirect, setShouldRedirect] = useState(false);
+
+  const handleLogout = () => {
+    dispatch(logoutUser());
+    setShouldRedirect(true);
+  };
+
+  useEffect(() => {
+    if (shouldRedirect) {
+      router.push("/login");
+    }
+  }, [shouldRedirect, router]);
 
   return (
     <header>
@@ -192,7 +211,7 @@ const AdminNavigation = () => {
                 </div>
                 <div
                   onClick={() =>
-                    router.push("admin/settings/account/language/")
+                    router.push("/admin/settings/account/language/")
                   }
                 >
                   <div>
@@ -206,7 +225,7 @@ const AdminNavigation = () => {
                 </div>
               </div>
               <footer>
-                <div>
+                <div onClick={() => setShowLogoutModal(true)}>
                   <BiLogOut /> <span>Log out</span>
                 </div>
               </footer>
@@ -214,6 +233,40 @@ const AdminNavigation = () => {
           )}
         </div>
       </div>
+      {showLogoutModal && (
+        <div style={{ position: "absolute" }} className={`cart-remove show`}>
+          <Backdrop />
+          <div style={{ left: "0px" }} className="action-container">
+            <div className="action-modal">
+              <div className="body">
+                <div>
+                  <span className="orange">
+                    <IoWarning />
+                  </span>
+                </div>
+                <h4>Log out</h4>
+
+                <p
+                  style={{ color: "rgba(82, 88, 102, 1)", marginBottom: "5px" }}
+                >
+                  Are you sure you want to log out of your account??
+                </p>
+              </div>
+              <div className="btn-group">
+                <button
+                  className="dcancel"
+                  onClick={() => setShowLogoutModal(false)}
+                >
+                  Cancel
+                </button>
+                <button className="dcommit" onClick={() => handleLogout()}>
+                  Confirm
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </header>
   );
 };
