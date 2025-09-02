@@ -166,9 +166,11 @@ const ProductDetailPage = ({ data }) => {
   };
 
   // In your component
-  const variants =
-    product?.product_variants?.filter((variant) => variant.status === "live") ||
-    [];
+  // const variants =
+  //   product?.product_variants?.filter((variant) => variant.status === "live") ||
+  //   [];
+
+  const variants = product?.product_variants || [];
 
   console.log(variants);
 
