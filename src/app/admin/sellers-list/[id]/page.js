@@ -584,7 +584,9 @@ const SellerProfilePage = ({ params }) => {
                   </thead>
                   <tbody>
                     {loading ? (
-                      <div>Loading...</div>
+                      <tr>
+                        <td colSpan="8">Loading...</td>
+                      </tr>
                     ) : products.length > 0 ? (
                       products.map((product) => {
                         const categoryIndex = categories.findIndex(
