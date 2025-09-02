@@ -3,13 +3,13 @@ import "../../../../src/styles/styles.css";
 import "../../../../src/styles/login.css";
 import { useForm } from "react-hook-form";
 import SubmitButton from "../../forms/submitButton";
-import { useState } from "react";
+import { useState, useEffect } from "react"; // Added useEffect
 import { usePathname, useRouter } from "next/navigation";
 import { Toast, useToast } from "@/hooks/toast";
 import api from "@/api/api";
 
-const ThreeDAvatar = () => {
-  const pathname = usePathname(); // e.g., "/products"
+const ThreeDAvatar = ({ bodyData }) => {
+  const pathname = usePathname();
   const { toasts, addToast, removeToast } = useToast();
   const router = useRouter();
   const [selectedFile, setSelectedFile] = useState(null);
@@ -22,6 +22,26 @@ const ThreeDAvatar = () => {
   const [dressSize, setDressSize] = useState(null);
   const [bodyType, setbodyType] = useState(null);
   const [loading, setLoading] = useState(false);
+
+  // Initialize form with bodyData when component mounts or bodyData changes
+  useEffect(() => {
+    if (bodyData) {
+      setGender(bodyData.gender || "male");
+      setShoeSize(parseInt(bodyData.shoe_size) || 0);
+      setClotheSize(bodyData.shirt_size || null);
+      setPantSize(bodyData.pant_size || null);
+      setDressSize(bodyData.dress_size || null);
+      setbodyType(bodyData.body_type || null);
+
+      // Set preview URL if image exists
+      if (bodyData.vto_image) {
+        setPreviewUrl(bodyData.vto_image);
+      }
+
+      // Set appropriate body types based on gender
+      setBodyTypes((bodyData.gender || "male") === "male" ? maleBT : femaleBT);
+    }
+  }, [bodyData]);
 
   const selectBodyType = (selection) => {
     setbodyType(selection);
@@ -49,8 +69,55 @@ const ThreeDAvatar = () => {
     setPantSize(selection);
   };
 
+  const maleBT = [
+    {
+      id: 1,
+      name: "ectomorph",
+      image: "/images/illustrations/ectomorph.png",
+    },
+    { id: 2, name: "mesomorph", image: "/images/illustrations/mesomorph.png" },
+    {
+      id: 3,
+      name: "rectangle",
+      image: "/images/illustrations/rectangle-male.png",
+    },
+    { id: 4, name: "endomorph", image: "/images/illustrations/endomorph.png" },
+    {
+      id: 5,
+      name: "inverted triange",
+      image: "/images/illustrations/inverted-triangle.png",
+    },
+  ];
+
+  const femaleBT = [
+    {
+      id: 1,
+      name: "hourglass",
+      image: "/images/illustrations/hourglass.png",
+    },
+    { id: 2, name: "pear", image: "/images/illustrations/pear.png" },
+    {
+      id: 3,
+      name: "apple",
+      image: "/images/illustrations/apple.png",
+    },
+    {
+      id: 4,
+      name: "rectangle ",
+      image: "/images/illustrations/rectangle-female.png",
+    },
+    {
+      id: 5,
+      name: "inverted triangle",
+      image: "/images/illustrations/inverted-triangle-female.png",
+    },
+  ];
+
+  const [bodyTypes, setBodyTypes] = useState(maleBT);
+
   const handleGender = (selectedGender) => {
     setGender(selectedGender);
+    setBodyTypes(selectedGender === "male" ? maleBT : femaleBT);
   };
 
   const removePhoto = () => {
@@ -69,19 +136,17 @@ const ThreeDAvatar = () => {
     handleSubmit,
     formState: { errors },
   } = useForm({
-    mode: "onChange", // Add this line
+    mode: "onChange",
   });
 
   const onSubmit = async (formData) => {
-    // Renamed parameter to avoid shadowing
     try {
-      const formDataToSend = new FormData(); // Create FormData object
+      const formDataToSend = new FormData();
 
-      // Append the file if it exists
       if (selectedFile) {
         formDataToSend.append("body_data[vto_image]", selectedFile);
       }
-      //Append other data as JSON string
+
       formDataToSend.append("body_data[gender]", gender);
       formDataToSend.append("body_data[shoe_size]", shoeSize);
       formDataToSend.append("body_data[shirt_size]", clotheSize);
@@ -89,10 +154,9 @@ const ThreeDAvatar = () => {
       formDataToSend.append("body_data[dress_size]", dressSize);
       formDataToSend.append("body_data[body_type]", bodyType);
 
-      const response = await updateData(formDataToSend); // Properly await the response
+      const response = await updateData(formDataToSend);
       console.log(response);
 
-      // Show success message
       addToast("Profile updated successfully", {
         type: "success",
         heading: "Success",
@@ -106,20 +170,19 @@ const ThreeDAvatar = () => {
     }
   };
 
-  // Also update your updateData function to handle FormData:
   const updateData = async (formData) => {
     try {
       setLoading(true);
       const response = await api.post(`/user/profile`, formData, {
         headers: {
-          "Content-Type": "multipart/form-data", // Important for file uploads
+          "Content-Type": "multipart/form-data",
         },
       });
       setLoading(false);
       return response.data;
     } catch (error) {
       setLoading(false);
-      throw error; // Throw error to be caught in onSubmit
+      throw error;
     }
   };
 
@@ -127,7 +190,6 @@ const ThreeDAvatar = () => {
     const file = event.target.files[0];
     if (!file) return;
 
-    // Check file type
     const allowedTypes = ["image/jpeg", "image/png", "application/pdf"];
     if (!allowedTypes.includes(file.type)) {
       addToast("Only JPG, PNG, and PDF files are allowed", {
@@ -137,8 +199,7 @@ const ThreeDAvatar = () => {
       return;
     }
 
-    // Check file size (40MB in bytes)
-    const maxSize = 40 * 1024 * 1024; // 40MB
+    const maxSize = 40 * 1024 * 1024;
     if (file.size > maxSize) {
       addToast("File size exceeds 40MB limit", {
         type: "error",
@@ -147,13 +208,10 @@ const ThreeDAvatar = () => {
       return;
     }
 
-    // For images, check resolution
     if (file.type.includes("image")) {
       const img = new Image();
       const objectUrl = URL.createObjectURL(file);
       img.onload = () => {
-        //URL.revokeObjectURL(objectUrl);
-
         if (img.width > 800 || img.height > 400) {
           addToast(
             `Image resolution (${img.width}x${img.height}) exceeds maximum allowed (800x400)`,
@@ -164,15 +222,8 @@ const ThreeDAvatar = () => {
           );
           return;
         } else {
-          //URL.revokeObjectURL(objectUrl);
-          // All checks passed - add to FormData
-          //const formData = new FormData()
-
           setSelectedFile(file);
           setPreviewUrl(objectUrl);
-          // Here you would typically send the formData to your server
-          console.log("File added to FormData:", file.name);
-          // Example: axios.post('/upload', formData);
         }
       };
 
@@ -185,14 +236,9 @@ const ThreeDAvatar = () => {
       };
 
       img.src = objectUrl;
-      //setPreviewUrl(objectUrl);
     } else {
-      // For PDFs (no resolution check needed)
-      //const formData = new FormData();
-      //formData.append("file", file);
       setSelectedFile(file);
       console.log("PDF added to FormData:", file.name);
-      // Example: axios.post('/upload', formData);
     }
   };
 
@@ -457,7 +503,7 @@ const ThreeDAvatar = () => {
             10
           </span>
           <span
-            className={dressSize === `12"` ? "active" : ""}
+            className={dressSize === `12` ? "active" : ""}
             onClick={() => selectDressSize(`12`)}
           >
             12
@@ -487,7 +533,7 @@ const ThreeDAvatar = () => {
             20
           </span>
           <span
-            className={dressSize === `22"` ? "active" : ""}
+            className={dressSize === `22` ? "active" : ""}
             onClick={() => selectDressSize(`22`)}
           >
             22
@@ -511,36 +557,15 @@ const ThreeDAvatar = () => {
           </div>
         </div>
         <div className="object-type">
-          <div
-            className={bodyType === `hourglass` ? "active" : ""}
-            onClick={() => selectBodyType(`hourglass`)}
-          >
-            <img src="/images/illustrations/bodytype-hourglass.png" />
-          </div>
-          <div
-            className={bodyType === `pear` ? "active" : ""}
-            onClick={() => selectBodyType(`pear`)}
-          >
-            <img src="/images/illustrations/bodytype-pear.png" />
-          </div>
-          <div
-            className={bodyType === `apple` ? "active" : ""}
-            onClick={() => selectBodyType(`apple`)}
-          >
-            <img src="/images/illustrations/bodytype-apple.png" />
-          </div>
-          <div
-            className={bodyType === `rectangle` ? "active" : ""}
-            onClick={() => selectBodyType(`rectangle`)}
-          >
-            <img src="/images/illustrations/bodytype-rectangle.png" />
-          </div>
-          <div
-            className={bodyType === `inverted_rectangle` ? "active" : ""}
-            onClick={() => selectBodyType(`inverted_rectangle`)}
-          >
-            <img src="/images/illustrations/bodytype-inverted-rectangle.png" />
-          </div>
+          {bodyTypes.map((type) => (
+            <div
+              key={type.id}
+              className={bodyType === type.name ? "active" : ""}
+              onClick={() => selectBodyType(type.name)}
+            >
+              <img src={type.image} alt={type.name} />
+            </div>
+          ))}
         </div>
 
         <div className="sec-header">
@@ -554,11 +579,11 @@ const ThreeDAvatar = () => {
         </div>
         <div className="inc-dec">
           <span onClick={() => updateShoeCount("dec")}>
-            <img src="/images/icons/minus.svg" />
+            <img src="/images/icons/minus.svg" alt="Decrease" />
           </span>
           <span>{shoeSize}</span>
           <span onClick={() => updateShoeCount("inc")}>
-            <img src="/images/icons/add.svg" />
+            <img src="/images/icons/add.svg" alt="Increase" />
           </span>
         </div>
 
@@ -568,7 +593,7 @@ const ThreeDAvatar = () => {
           disabled={
             loading ||
             Object.keys(errors).length > 0 ||
-            !previewUrl ||
+            (!previewUrl && !bodyData?.vto_image) || // Allow submission if we have existing image
             shoeSize === 0 ||
             !clotheSize ||
             !pantSize ||
@@ -586,12 +611,16 @@ const ThreeDAvatar = () => {
               </div>
               <div className="photo-section">
                 <img
-                  src="/images/illustrations/sample-photo.png"
+                  src={
+                    gender == "male"
+                      ? "/images/illustrations/sample-photo.png"
+                      : "/images/illustrations/sample-photo-female.png"
+                  }
                   alt="sample-photo"
                 />
               </div>
               <span onClick={toggleClose}>
-                <img src="/images/icons/close.svg" />
+                <img src="/images/icons/close.svg" alt="Close" />
               </span>
             </div>
           </div>
