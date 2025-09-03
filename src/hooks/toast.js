@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from "react";
 
-const Toast = ({ toasts, removeToast }) => {
+const Toast = ({ toasts, removeToast, position = "fixed" }) => {
   return (
-    <div className="toast-list">
+    <div style={{ position: position }} className="toast-list">
       {toasts.map((toast) => (
         <div key={toast.id} className={`toast toast-${toast.type}`}>
           <img

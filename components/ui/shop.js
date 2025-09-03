@@ -7,6 +7,29 @@ import Sort from "../../components/ui/products/sort";
 import "../../src/styles/styles.css";
 import { useAuth } from "@/hooks/useAuth";
 import api from "@/api/api";
+import { Swiper, SwiperSlide } from "swiper/react";
+import "swiper/css";
+import "swiper/css/navigation";
+import "swiper/css/pagination";
+import {
+  Navigation as SwiperNavigation,
+  Pagination,
+  Mousewheel,
+  Keyboard,
+  Autoplay,
+} from "swiper/modules";
+import {
+  calculateDateProgress,
+  cleanAndFormat,
+  formatDate,
+  trimString,
+} from "@/common/commonFunctions";
+import Progress from "./common/progress";
+import BulletWithBg from "./common/bulletWithBg";
+import Badge from "./common/badge";
+import Link from "next/link";
+import { CgClose } from "react-icons/cg";
+import CampaignInfo from "../campaignInfo";
 
 function useScreenSize() {
   // Initialize state with undefined to handle SSR
@@ -73,6 +96,28 @@ async function getFilteredProducts(params = {}) {
     return await response.json();
   } catch (error) {
     console.error("Error fetching product:", error);
+    throw error;
+  }
+}
+
+async function getCampaigns(params = {}) {
+  try {
+    const queryString = Object.keys(params)
+      .map(
+        (key) => `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`
+      )
+      .join("&");
+    const response = await fetch(
+      "https://driplynkapi.coderigi.co/v1" +
+        `/campaign${queryString ? `?${queryString}` : ""}`
+    );
+
+    if (!response.ok) {
+      throw new Error("Failed to fetch campaigns");
+    }
+    return await response.json();
+  } catch (error) {
+    // console.error("Error fetching product:", error);
     throw error;
   }
 }
@@ -147,10 +192,39 @@ export default function Shop({ gender }) {
     if (gender !== "unisex") fetchFilteredProducts();
   }, [filterParams]);
 
+  const [campaignLoading, setCampaignLoading] = useState(false);
+  const [campaigns, setCampaigns] = useState([]);
+  const [campaignParams, setCampaignParams] = useState({
+    page: 1,
+    per_page: 4,
+    limit: 4,
+    gender: gender,
+  });
+
+  const fetchCampaigns = async () => {
+    try {
+      setCampaignLoading(true);
+      const data = await getCampaigns(campaignParams);
+      const retrievedCampaigns = data?.data?.campaigns || [];
+      setCampaigns(retrievedCampaigns);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setCampaignLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (campaignParams) {
+      fetchCampaigns();
+    }
+  }, [campaignParams]);
+
   const toggleFilter = () => {
     setFilter((prev) => !prev);
     setFour((prev) => prev && width > 1300);
   };
+
   const handleSort = (data, arrayType = "products") => {
     // Make a copy of the original array to avoid mutating the original
     const sortedArray = arrayType === "brands" ? [...brands] : [...products];
@@ -306,6 +380,54 @@ export default function Shop({ gender }) {
   return (
     <div className="homepage">
       <Navigation />
+      <section>
+        {campaignLoading ? (
+          <div>Loading campaigns...</div>
+        ) : campaigns.length > 0 ? (
+          <Swiper
+            cssMode={true}
+            navigation={true}
+            pagination={true}
+            mousewheel={true}
+            keyboard={true}
+            loop={true} // enables looping
+            // autoplay={{
+            //   delay: 3000, // time between slides (ms)
+            //   disableOnInteraction: true, // stops autoplay after user interacts
+            //   pauseOnMouseEnter: true,
+            // }}
+            modules={[
+              SwiperNavigation,
+              Pagination,
+              Mousewheel,
+              Keyboard,
+              Autoplay,
+            ]}
+            className="campaignSwiper"
+          >
+            {campaigns.map((campaign) => {
+              let pgColor = null;
+              if (campaign.status === "active") {
+                pgColor = "rgba(31, 193, 107, 1)";
+              } else if (campaign.status == "ended") {
+                pgColor = "rgba(251, 55, 72, 1)";
+              } else {
+                pgColor = "rgba(225, 228, 234, 1)";
+              }
+              return (
+                <SwiperSlide key={campaign.id} className="campaign-slide">
+                  <CampaignInfo campaign={campaign} pgColor={pgColor} />
+                  <div className="illustration">
+                    <img src={campaign.media[0]} />
+                  </div>
+                </SwiperSlide>
+              );
+            })}
+          </Swiper>
+        ) : (
+          <div>No campaigns</div>
+        )}
+      </section>
       <div className="shop-header">
         <h2>{tempHead()}</h2>
         <div>
