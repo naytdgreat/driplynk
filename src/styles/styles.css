@@ -3331,3 +3331,117 @@ hr {
   margin-bottom: 5px;
   color: rgba(82, 88, 102, 1);
 }
+
+.campaignSwiper {
+}
+
+.campaignSwiper > .swiper-button-prev,
+.campaignSwiper > .swiper-button-next {
+  background: white;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 44px;
+  border-radius: 50%;
+  font-size: 16px;
+  color: rgba(14, 18, 27, 1);
+  font-weight: 700;
+}
+.campaignSwiper > .swiper-button-prev:after,
+.campaignSwiper > .swiper-button-next:after {
+  font-size: 14px;
+}
+
+.campaignSwiper > .swiper-button-prev {
+  left: 10%;
+}
+
+.campaignSwiper > .swiper-button-next {
+  right: 10%;
+}
+
+.campaign-slide {
+  position: relative;
+}
+.campaign-slide > .overview-container {
+  position: absolute;
+  margin-top: -5px;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  z-index: 3000;
+}
+
+.campaign-slide .campaign {
+  background-color: white;
+  position: fixed;
+  z-index: 3000;
+  overflow: visible;
+}
+.campaign-slide .campaign > .body > .date > .stock-level {
+  margin-bottom: 5px;
+  font-size: 12px;
+  display: flex;
+  justify-content: space-between;
+}
+.campaign-slide .campaign > .close {
+  text-align: right;
+  padding: 10px 10px 0px 0px;
+  margin-bottom: -15px;
+}
+.campaign-slide .campaign > .close > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.campaign-slide .campaign > .close > span:hover {
+  background-color: aliceblue;
+}
+.campaign-slide .campaign > .body > .explore {
+  text-align: center;
+  padding: 15px 0px 0px 0px;
+  border-top: 1px solid #eeeeee;
+  color: #4d90fe;
+}
+.campaign-slide .campaign > .body > .title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.campaign-slide .campaign > .body > .title > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.campaign-slide .campaign > .body > .title > div > span {
+  color: #0e121b;
+}
+.campaign-slide .campaign > .body > .title > div > span.copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 13px;
+  color: #4d90fe;
+  cursor: pointer;
+}
+.campaign-slide > span {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: rgba(14, 18, 27, 1);
+  text-decoration: underline;
+  height: 40px;
+  cursor: pointer;
+}
+.campaign-slide > .illustration {
+  height: 240px;
+}
+.campaign-slide > .illustration > img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
