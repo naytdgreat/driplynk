@@ -391,11 +391,11 @@ export default function Shop({ gender }) {
             mousewheel={true}
             keyboard={true}
             loop={true} // enables looping
-            // autoplay={{
-            //   delay: 3000, // time between slides (ms)
-            //   disableOnInteraction: true, // stops autoplay after user interacts
-            //   pauseOnMouseEnter: true,
-            // }}
+            autoplay={{
+              delay: 3000, // time between slides (ms)
+              disableOnInteraction: true, // stops autoplay after user interacts
+              pauseOnMouseEnter: true,
+            }}
             modules={[
               SwiperNavigation,
               Pagination,
