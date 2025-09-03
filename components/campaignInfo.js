@@ -1,5 +1,6 @@
 import {
   calculateDateProgress,
+  cleanAndFormat,
   formatDate,
   trimString,
 } from "@/common/commonFunctions";
@@ -42,9 +43,6 @@ const CampaignInfo = ({ campaign, pgColor }) => {
           // Optional: You can add a toast notification or visual feedback here
           console.log("Campaign code copied to clipboard:", campaign.code);
           addToast("Campaign code copied to clipboard", { type: "success" });
-          // Optional: You could add state to show a temporary "Copied!" message
-          // setShowCopiedFeedback(true);
-          // setTimeout(() => setShowCopiedFeedback(false), 2000);
         })
         .catch((err) => {
           addToast("Failed to copy campaign code", { type: "error" });
@@ -67,7 +65,7 @@ const CampaignInfo = ({ campaign, pgColor }) => {
   return (
     <>
       <span ref={buttonRef} onClick={() => setShowInfo(!showInfo)}>
-        {campaign.title}
+        {cleanAndFormat(campaign.title)}: {trimString(campaign.description, 60)}
       </span>
       {showInfo && (
         <div ref={dropdownRef} className="overview-container">
@@ -78,11 +76,8 @@ const CampaignInfo = ({ campaign, pgColor }) => {
               </span>
             </div>
             {/* <div className="illustration">
-                      <img
-                        src={campaign.media[0]}
-                        alt="Campaign illustration"
-                      />
-                    </div> */}
+              <img src={campaign.media[0]} alt="Campaign illustration" />
+            </div> */}
             <div className="body">
               <div className="title">
                 <h4>{trimString(campaign.title, 60)}</h4>
