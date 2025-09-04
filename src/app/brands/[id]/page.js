@@ -8,6 +8,7 @@ import "../../../../src/styles/styles.css";
 import { useAuth } from "@/hooks/useAuth";
 import api from "@/api/api";
 import Link from "next/link";
+import { BsFacebook, BsInstagram, BsTwitterX, BsYoutube } from "react-icons/bs";
 
 function useScreenSize() {
   // Initialize state with undefined to handle SSR
@@ -33,7 +34,6 @@ function useScreenSize() {
       return () => window.removeEventListener("resize", handleResize);
     }
   }, []);
-
   return screenSize;
 }
 
@@ -78,6 +78,22 @@ async function getFilteredProducts(params = {}) {
   }
 }
 
+async function getBrandDetails(brandId) {
+  try {
+    const response = await fetch(
+      "https://driplynkapi.coderigi.co/v1" + `/product/brand-details/${brandId}`
+    );
+
+    if (!response.ok) {
+      throw new Error("Failed to fetch brand details");
+    }
+    return await response.json();
+  } catch (error) {
+    // console.error("Error fetching product:", error);
+    throw error;
+  }
+}
+
 export default function Brand({ gender, params }) {
   const { id } = use(params);
   const brandId = id;
@@ -103,6 +119,29 @@ export default function Brand({ gender, params }) {
   });
 
   const { isAuthenticated, user } = useAuth();
+
+  const [loadingInfo, setLoadingInfo] = useState(false);
+  const [brandInfo, setBrandInfo] = useState({});
+  const [socials, setSocials] = useState([]);
+
+  const fetchBrandInfo = async (more = false) => {
+    try {
+      setLoadingInfo(true);
+      const data = await getBrandDetails(brandId);
+      const retrieved = data?.data || {};
+      setBrandInfo(retrieved);
+      const parsed = JSON.parse(retrieved.socials.trim());
+      setSocials(parsed instanceof Array ? parsed : []); //if its an array return or return empty
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoadingInfo(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchBrandInfo();
+  }, []);
 
   const fetchProducts = async (more = false) => {
     try {
@@ -265,39 +304,69 @@ export default function Brand({ gender, params }) {
   return (
     <div className="homepage">
       <Navigation />
-      <section className="brand">
-        <div
-          className="cover"
-          style={{
-            backgroundImage: "url('/images/illustrations/signup-banner.png')",
-          }}
-        >
-          <span>
-            <img src="/images/icons/heart-line.svg" />
-          </span>
-        </div>
-        <div className="info">
-          <img src="/images/illustrations/nike-logo.png" />
-          <div className="name">
-            <h4> Nike Logo</h4>
-            <img src="/images/icons/green-check-flower.svg" />
+      {loadingInfo ? (
+        <div>Loading...</div>
+      ) : (
+        <section className="brand">
+          <div
+            className="cover"
+            style={{
+              backgroundImage: `url(${
+                brandInfo.cover_image
+                  ? brandInfo.cover_image
+                  : "/images/illustrations/signup-banner.png"
+              })`,
+            }}
+          >
+            {/* <span>
+              <img src="/images/icons/heart-line.svg" />
+            </span> */}
           </div>
-          <div className="socials">
-            <Link href="/">
-              <img src="/images/icons/instagram.svg" />
-            </Link>
-            <Link href="/">
-              <img src="/images/icons/tiktok.svg" />
-            </Link>
-            <Link href="/">
-              <img src="/images/icons/x.svg" />
-            </Link>
-            <Link href="/">
-              <img src="/images/icons/youtube.svg" />
-            </Link>
+          <div className="info">
+            <img
+              src={
+                brandInfo.avatar
+                  ? brandInfo.avatar
+                  : "/images/illustrations/avatar.png"
+              }
+            />
+            <div className="name">
+              <h4>{brandInfo.name}</h4>
+              <img src="/images/icons/green-check-flower.svg" />
+            </div>
+            <div className="socials">
+              {socials.length > 0 &&
+                socials.map((media) => {
+                  if (media.platform === "facebook")
+                    return (
+                      <Link key={media.platform} href={media.link}>
+                        <BsFacebook />
+                      </Link>
+                    );
+                  else if (media.platform === "instagram")
+                    return (
+                      <Link key={media.platform} href={media.link}>
+                        <BsInstagram />
+                      </Link>
+                    );
+                  else if (media.platform === "x")
+                    return (
+                      <Link key={media.platform} href={media.link}>
+                        <BsTwitterX />
+                      </Link>
+                    );
+                  else if (media.platform === "youtube")
+                    return (
+                      <Link key={media.platform} href={media.link}>
+                        <BsYoutube />
+                      </Link>
+                    );
+                })}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
+
       <div className="shop-header">
         {/* <h2>New Arrivals (1234)</h2> */}
         <div>
@@ -334,7 +403,7 @@ export default function Brand({ gender, params }) {
         </aside>
         <div className="content">
           {loading && <div>Loading </div>}
-          {error && <div>{error} </div>}
+          {error && <div> No products </div>}
           {!loading && !error && (
             <div className={`product-list ${four ? "setfour" : ""}`}>
               {products.length > 0 ? (

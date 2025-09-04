@@ -14,6 +14,8 @@ import api from "@/api/api";
 import { Toast, useToast } from "@/hooks/toast";
 import AddAddress from "../../../../components/ui/profile/contents/addAddress";
 import { useAuth } from "@/hooks/useAuth";
+import Link from "next/link";
+import { BsArrowRight, BsChevronRight } from "react-icons/bs";
 
 export default function CartPage({ params }) {
   const { toasts, addToast, removeToast } = useToast();
@@ -24,6 +26,17 @@ export default function CartPage({ params }) {
       router.push("/login"); //if not logged in redirect to login page
     }
   }, [isAuthenticated, router]);
+
+  const {
+    register: register1,
+    watch: watch1,
+    handleSubmit: handleSubmit1,
+    formState: { errors: errors1 },
+  } = useForm({
+    mode: "onChange",
+  });
+
+  const campaignCode = watch1("campaign_code");
 
   const { id } = use(params);
   const cartId = id;
@@ -68,13 +81,16 @@ export default function CartPage({ params }) {
       cart_id: parseInt(cartId),
       address_name: selectedAddress,
       redirect_url: "https://driplynk.vercel.app/payment-status",
+      campaign_code: campaignCode ? campaignCode : null,
     };
-    try {
-      const response = await api.post(`/user/checkout`, data);
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    console.log(data);
+
+    // try {
+    //   const response = await api.post(`/user/checkout`, data);
+    //   return response.data;
+    // } catch (error) {
+    //   throw error;
+    // }
   };
 
   const updateCartItemInfo = async (data) => {
@@ -269,15 +285,6 @@ export default function CartPage({ params }) {
     fetchAddresses();
   };
 
-  const {
-    register: register1,
-    watch: watch1,
-    handleSubmit: handleSubmit1,
-    formState: { errors: errors1 },
-  } = useForm({
-    mode: "onChange",
-  });
-
   const { countries, countriesLoading, countriesError } = useCountries();
   const [selectedAddress, setSelectedAddress] = useState(null);
   const [addresses, setAddresses] = useState([]);
@@ -316,18 +323,34 @@ export default function CartPage({ params }) {
     setSelectedAddress(address_name);
   };
 
+  const applyCouponCode = async () => {
+    console.log(campaignCode);
+    try {
+      const response = await api.get(`/user/calculate-order-amount`, {
+        params: {
+          cart_id: cartId,
+          campaign_code: campaignCode,
+        },
+      });
+      console.log(response);
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  };
+
   return (
     <div>
       <Navigation />
       <div className="bread-crumbs">
         <div>
-          <div>
-            <span onClick={() => router.push("/carts")}>Carts</span>
-            <img src="/images/icons/arrow-right.svg" />
-          </div>
-          <div>
+          <Link href={`/carts`}>
+            <span>Carts</span>
+            <BsChevronRight />
+          </Link>
+          <Link href={`/carts`}>
             <span>{cartName}</span>
-          </div>
+          </Link>
         </div>
       </div>
       <div className="process-flow">
@@ -527,14 +550,16 @@ export default function CartPage({ params }) {
               <input
                 type="text"
                 placeholder="Add promo code (optional)"
-                onChange={(e) => {
-                  if (e.target.value === "SAVE10") setDiscount(10);
-                  else setDiscount(0);
-                }}
+                {...register1("campaign_code", {})}
               />
               <img src="/images/icons/tag.svg" />
             </div>
-            <button>Apply</button>
+            <button
+              onClick={() => applyCouponCode()}
+              disabled={!watch1("campaign_code")}
+            >
+              Apply
+            </button>
           </div>
           <button
             disabled={cartItems.length < 1 || isCheckingOut}

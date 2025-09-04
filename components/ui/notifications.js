@@ -1,5 +1,8 @@
 import api from "@/api/api";
 import { useEffect, useState } from "react";
+import { BiSolidShoppingBag } from "react-icons/bi";
+import { MdOutlineNewLabel } from "react-icons/md";
+import { RiDeleteBin2Line, RiShoppingCart2Line } from "react-icons/ri";
 
 const Notifications = () => {
   const [notifications, setNotifications] = useState([]);
@@ -86,15 +89,17 @@ const Notifications = () => {
   const getNotificationIcon = (type) => {
     switch (type) {
       case "order":
-        return "/images/icons/shopping-cart.svg";
+        return <RiShoppingCart2Line />;
       case "arrival":
-        return "/images/icons/box.svg";
+        return <MdOutlineNewLabel />;
       case "discount":
-        return "/images/icons/discount.svg";
+        return <MdOutlineNewLabel />;
       case "price_drop":
-        return "/images/icons/price-tag.svg";
+        return <MdOutlineNewLabel />;
+      case "product_deletion_request":
+        return <RiDeleteBin2Line />;
       default:
-        return "/images/icons/bell.svg";
+        return <MdOutlineNewLabel />;
     }
   };
 
@@ -156,7 +161,7 @@ const Notifications = () => {
                     <div className="notifications">
                       {groupNotifications.map((notification) => (
                         <div key={notification.id}>
-                          <img src={getNotificationIcon(notification.type)} />
+                          <span>{getNotificationIcon(notification.type)}</span>
                           <div>
                             <div className="timing">
                               <span>

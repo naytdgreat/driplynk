@@ -183,11 +183,18 @@ html.dark h6 {
   padding: 12px 0px;
   border-bottom: 1px solid #eeeeee;
 }
-.notifications > div > img {
+
+.notifications > div > span {
   display: inline-flex;
-  border-radius: 50%;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  min-width: 36px;
   border: 1px solid #eeeeee;
-  padding: 8px;
+  border-radius: 50%;
+}
+.notifications > div > span > svg {
+  font-size: 24px;
 }
 .notifications > div > div {
   flex-grow: 1;

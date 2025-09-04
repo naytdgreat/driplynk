@@ -7,6 +7,8 @@ import { useForm } from "react-hook-form";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import BrandSort from "../../../components/ui/products/brandSort.js";
+import BrandItem from "../../../components/ui/products/brandItem";
+import { useAuth } from "@/hooks/useAuth";
 
 async function getBrands(params = {}) {
   try {
@@ -20,12 +22,8 @@ async function getBrands(params = {}) {
         `/product/brands${queryString ? `?${queryString}` : ""}`
     );
 
-    // if (!response.ok) {
-    //   throw new Error("Failed to fetch products");
-    // }
     return await response.json();
   } catch (error) {
-    // console.error("Error fetching product:", error);
     throw error;
   }
 }
@@ -38,11 +36,16 @@ const Brands = () => {
     handleSubmit,
     formState: { errors },
   } = useForm({
-    mode: "onChange", // Add this line
+    mode: "onChange",
   });
+  const { isAuthenticated } = useAuth();
+  const [brands, setBrands] = useState([]);
+  const [error, setError] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [pagination, setPagination] = useState(null);
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
 
   const handleSort = (data) => {
-    // Make a copy of the original brands array to avoid mutating the original
     const sortedBrands = [...brands];
 
     if (data.sort === "name") {
@@ -55,16 +58,11 @@ const Brands = () => {
         } else if (data.order === "DESC") {
           return nameB.localeCompare(nameA);
         }
-        return 0; // default no sort if order is invalid
+        return 0;
       });
     }
     setBrands(sortedBrands);
   };
-
-  const [brands, setBrands] = useState([]);
-  const [error, setError] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [pagination, setPagination] = useState(null);
 
   const fetchBrands = async (more = false) => {
     try {
@@ -87,15 +85,18 @@ const Brands = () => {
 
   useEffect(() => {
     fetchBrands();
-  }, [params]);
+  }, [params, refreshTrigger]);
 
   const handleSearch = (data) => {
-    console.log(data);
     setParams((prev) => ({
       ...prev,
       search: data.search,
     }));
-    getBrands(data);
+  };
+
+  const handleFavoriteChange = () => {
+    // Trigger a refresh to update the favorite status of all brands
+    setRefreshTrigger((prev) => prev + 1);
   };
 
   return (
@@ -129,20 +130,11 @@ const Brands = () => {
           !error &&
           (brands.length > 0 ? (
             brands.map((brand) => (
-              <div key={brand.id} className="brand-item">
-                <div
-                  className="thumbnail"
-                  style={{
-                    backgroundImage:
-                      "url('/images/illustrations/puma-logo.png')",
-                  }}
-                >
-                  <span>
-                    <img src="/images/icons/shopping-bag-favorite.svg"></img>
-                  </span>
-                </div>
-                <Link href={`/brands/${brand.id}`}>{brand.name}</Link>
-              </div>
+              <BrandItem
+                brand={brand}
+                key={brand.id}
+                onFavoriteChange={handleFavoriteChange}
+              />
             ))
           ) : (
             <div>No brands found</div>

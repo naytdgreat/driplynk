@@ -179,7 +179,7 @@ const Product = ({ onWishlist, product, onWishlistChange }) => {
     const data = {
       cart_id: cart_id,
       variant_id: selectedVariant.variant_id,
-      size: selectedSize,
+      size: selectedSize.value,
       quantity: 1,
     };
     addItemToCart(data);

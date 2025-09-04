@@ -1006,8 +1006,8 @@
 .bread-crumbs > div > a {
   display: flex;
   align-items: center;
-  margin-right: 12px;
-  gap: 5px;
+  margin-right: 10px;
+  gap: 10px;
 }
 
 @media (max-width: 767px) {
@@ -1024,7 +1024,7 @@
   }
   .bread-crumbs > div {
     flex-flow: wrap;
-    gap: 5px;
+    gap: 0px;
   }
 }
 
@@ -2107,6 +2107,11 @@ hr {
   color: white;
   border: none;
 }
+.cart-div > .summary > .promo-code > button:disabled {
+  background-color: #f5f7fa;
+  color: #c2cbdc;
+  border: 1px solid #e1e4ea;
+}
 .cart-div > .summary > .promo-code > div {
   position: relative;
   flex-grow: 1;
@@ -2767,7 +2772,10 @@ hr {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 15px;
+  gap: 25px;
+}
+.brand > .info > .socials > a > svg {
+  font-size: 24px;
 }
 
 @media (max-width: 500px) {
@@ -2846,9 +2854,17 @@ hr {
   height: 30px;
   display: inline-flex;
 }
+.brand-item > div > span.favorite {
+  background-color: #0e121b;
+  color: white;
+}
 .brand-item > div > span > img {
   width: 20px;
   height: 20px;
+}
+
+.brand-item > div > span > svg {
+  font-size: 20px;
 }
 
 .progress-percent {
