@@ -213,7 +213,7 @@ const ThreeDAvatar = ({ bodyData }) => {
       const img = new Image();
       const objectUrl = URL.createObjectURL(file);
       img.onload = () => {
-        if (img.width > 800 || img.height > 400) {
+        if (img.width > 400 || img.height > 800) {
           addToast(
             `Image resolution (${img.width}x${img.height}) exceeds maximum allowed (800x400)`,
             {
