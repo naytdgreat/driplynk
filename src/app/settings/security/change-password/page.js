@@ -92,7 +92,7 @@ const ChangePasswordPage = () => {
           </Link>
         </div>
       </div>
-      <ProfileTabs />
+      <ProfileTabs activeTab={"settings"} />
       <div className="pro-content">
         <div className="sidebar-stage">
           <SettingsSidebar />
