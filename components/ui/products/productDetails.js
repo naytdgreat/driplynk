@@ -384,22 +384,21 @@ const ProductDetailPage = ({ data }) => {
 
   const [displayTryOn, setDisplayTryOn] = useState(false);
   const [previewUrl, setPreviewUrl] = useState(null);
-  const toggleTryOn = async (value) => {
+
+  const handleTryOn = async () => {
     const data = {
       product_id: product.id,
       product_image: selectedVariant.images.main_image,
+      ...(isAuthenticated && { user_id: user.id }),
     };
-    console.log(data);
-    if (isAuthenticated) data.user_id = user.id;
-    if (value === true) {
-      // Trigger any additional logic when Try-On is displayed
-      const response = await getVirtualTryOnImage(data);
-      if (response.statusCode === 200) {
-        setPreviewUrl(response.data.preview_url || null);
-        setDisplayTryOn(value);
-      } else {
-        addToast(response.message, { type: "error" });
-      }
+
+    // Trigger any additional logic when Try-On is displayed
+    const response = await getVirtualTryOnImage(data);
+    if (response.statusCode === 200) {
+      setPreviewUrl(response.data.preview_url || null);
+      setDisplayTryOn(true);
+    } else {
+      addToast(response.message, { type: "error" });
     }
   };
 
@@ -736,7 +735,7 @@ const ProductDetailPage = ({ data }) => {
                 />
               </nav>
             </div>
-            <div onClick={() => toggleTryOn(true)} className="tryon-init">
+            <div onClick={() => handleTryOn()} className="tryon-init">
               <img
                 src="/images/illustrations/driplynk-favicon.svg"
                 alt="heart"
@@ -1093,13 +1092,12 @@ const ProductDetailPage = ({ data }) => {
           <div className="modal-container">
             <div className="sample-frame">
               <div className="header">
-                <h5>Front View</h5>
-                <span>Use photo with this orientation</span>
+                <h5 style={{ textAlign: "center" }}>Virtual Tryon</h5>
               </div>
               <div className="photo-section">
                 {previewUrl && <img src={previewUrl} alt="sample-photo" />}
               </div>
-              <span onClick={() => toggleTryOn(false)} className="close">
+              <span onClick={() => setDisplayTryOn(false)} className="close">
                 <img src="/images/icons/close.svg" />
               </span>
             </div>
