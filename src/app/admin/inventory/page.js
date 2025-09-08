@@ -42,6 +42,8 @@ import Backdrop from "../../../../components/ui/common/backdrop";
 import { Toast, useToast } from "@/hooks/toast";
 import { useForm } from "react-hook-form";
 import { BiTrash } from "react-icons/bi";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/hooks/useAuth";
 
 async function getCategories() {
   try {
@@ -59,10 +61,14 @@ async function getCategories() {
 }
 
 const Inventory = () => {
+  const { isAuthenticated, user } = useAuth();
+  const router = useRouter();
+  useEffect(() => {
+    if (!isAuthenticated) router.push("/login"); //redirect to login
+    if (!user.roles.includes("admin")) router.push("/"); //redirect to user page
+  }, [router]);
+
   const { toasts, addToast, removeToast } = useToast();
-  const [selectedEndpoint, setSelectedEndpoint] = useState(
-    "/dashboard/products"
-  );
   const [loading, setLoading] = useState(false);
   const [categoryLoading, setCategoryLoading] = useState(false);
   const [products, setProducts] = useState([]);
@@ -95,7 +101,7 @@ const Inventory = () => {
   const fetchProducts = async () => {
     try {
       setLoading(true);
-      const response = await api.get(selectedEndpoint, {
+      const response = await api.get("/dashboard/products", {
         params: queryParams,
       });
       const retrievedData = response?.data?.data || [];
@@ -159,9 +165,11 @@ const Inventory = () => {
   const [selectedValue, setSelectedValue] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [selectedStockLevel, setSelectedStockLevel] = useState(null);
+  const [availability, setAvailability] = useState(null);
   const [selectedDateRange, setSelectedDateRange] = useState(null);
   const [selectedStatus, setSelectedStatus] = useState(null);
   const [selectedAction, setSelectedAction] = useState(null);
+  const [gender, setGender] = useState(null);
 
   const [range, setRange] = useState([
     {
@@ -170,31 +178,6 @@ const Inventory = () => {
       key: "selection",
     },
   ]);
-
-  const [showDateRangeCalendar, setShowDateRangeCalendar] = useState(false);
-  const handleDateRangeChange = (item) => {
-    setRange([item.selection]);
-  };
-
-  const toggleDateRangeCalendar = () => {
-    setShowDateRangeCalendar(!showDateRangeCalendar);
-  };
-
-  const resetDateRange = () => {
-    setRange([
-      {
-        startDate: null,
-        endDate: null,
-        key: "selection",
-      },
-    ]);
-    // Also update query params if needed
-    setQueryParams((prevParams) => ({
-      ...prevParams,
-      date_from: null,
-      date_to: null,
-    }));
-  };
 
   const shades = [
     { id: 1, dark: "rgba(51, 92, 255, 1)", light: "rgba(235, 241, 255, 1)" }, // Blue
@@ -268,8 +251,10 @@ const Inventory = () => {
           status: "flagged_for_deletion",
           note: note,
         };
-        response = await api.patch(`/dashboard/products-status`, {
-          data: data,
+        response = await api.patch(`/dashboard/products-status`, data, {
+          headers: {
+            "Content-Type": "application/json",
+          },
         });
       } else {
         const data = {
@@ -277,10 +262,12 @@ const Inventory = () => {
           status: "flagged_for_deletion",
           note: note,
         };
-        response = await api.patch(`/dashboard/products-status`, {
-          data: data,
+        response = await api.patch(`/dashboard/products-status`, data, {
+          headers: {
+            "Content-Type": "application/json",
+          },
         });
-        response = await api.patch(`/dashboard/product/${selectedId}`);
+        //response = await api.patch(`/dashboard/product/${selectedId}`);
       }
 
       console.log(response);
@@ -479,17 +466,61 @@ const Inventory = () => {
   }, [products]);
 
   const handleSearch = (data) => {
-    if (data.search !== "") {
-      setSelectedEndpoint("/dashboard/search-products");
-      setQueryParams((prevParams) => ({
-        ...prevParams,
-        search: data.search,
-      }));
-    } else {
-      setSelectedEndpoint("/dashboard/products");
-      fetchProducts();
-    }
+    setQueryParams((prevParams) => ({
+      ...prevParams,
+      search: data.search,
+      page: 1,
+    }));
   };
+
+  const [showDateRangeCalendar, setShowDateRangeCalendar] = useState(false);
+  const handleDateRangeChange = (item) => {
+    setRange([item.selection]);
+  };
+
+  const toggleDateRangeCalendar = () => {
+    setShowDateRangeCalendar(!showDateRangeCalendar);
+  };
+
+  const resetDateRange = () => {
+    setRange([
+      {
+        startDate: null,
+        endDate: null,
+        key: "selection",
+      },
+    ]);
+    // Also update query params if needed
+    setQueryParams((prevParams) => ({
+      ...prevParams,
+      date_from: null,
+      date_to: null,
+    }));
+  };
+
+  useEffect(() => {
+    setQueryParams((prevParams) => ({
+      ...prevParams,
+      gender: gender,
+      availability: availability,
+      category_id: selectedCategory,
+      // stock_level: selectedStockLevel,
+      status: selectedStatus,
+      date_min: range[0]?.startDate
+        ? format(range[0].startDate, "yyyy-MM-dd")
+        : null,
+      date_max: range[0]?.endDate
+        ? format(range[0].endDate, "yyyy-MM-dd")
+        : null,
+    }));
+  }, [
+    selectedCategory,
+    gender,
+    availability,
+    selectedStockLevel,
+    selectedStatus,
+    range,
+  ]);
 
   return (
     <div className="admin">
@@ -525,16 +556,28 @@ const Inventory = () => {
                     {!categoryLoading && categories.length > 0 && (
                       <CustomSelect
                         options={categories.map((category) => ({
-                          value: category.name,
+                          value: category.id,
                           label: category.name,
                         }))}
                         value={selectedCategory}
                         onChange={setSelectedCategory}
-                        placeholder="category"
+                        placeholder="Category"
                         searchable={false}
                       />
                     )}
                     <CustomSelect
+                      options={[
+                        { value: "unisex", label: "Unisex" },
+                        { value: "male", label: "Male" },
+                        { value: "female", label: "Female" },
+                        { value: "kids", label: "Kids" },
+                      ]}
+                      value={gender}
+                      onChange={setGender}
+                      placeholder="Gender"
+                      searchable={false}
+                    />
+                    {/* <CustomSelect
                       options={[
                         { value: "all", label: "All levels" },
                         { value: "low", label: "Low" },
@@ -543,7 +586,21 @@ const Inventory = () => {
                       ]}
                       value={selectedStockLevel}
                       onChange={setSelectedStockLevel}
-                      placeholder="Stock Level"
+                      placeholder="Availability"
+                      searchable={false}
+                    /> */}
+                    <CustomSelect
+                      options={[
+                        { value: "", label: "All" },
+                        { value: "just_in", label: "Just In" },
+                        { value: "restocked", label: "Restocked" },
+                        { value: "limited_stock", label: "Limited Stock" },
+                        { value: "out_of_stock", label: "Out of Stock" },
+                        { value: "in_stock", label: "In Stock" },
+                      ]}
+                      value={availability}
+                      onChange={setAvailability}
+                      placeholder="Availability"
                       searchable={false}
                     />
 

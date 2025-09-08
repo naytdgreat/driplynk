@@ -4,9 +4,6 @@ import Navigation from "../../../../components/ui/common/navigation/navigation";
 import "../../../../src/styles/styles.css";
 import Backdrop from "../../../../components/ui/common/backdrop";
 import { useForm } from "react-hook-form";
-import Input from "../../../../components/ui/forms/input";
-import CheckboxWithLabel from "../../../../components/ui/forms/checkboxWithLabel";
-import SubmitButton from "../../../../components/ui/forms/submitButton";
 import InputTwo from "../../../../components/ui/forms/inputTwo";
 import useCountries from "@/hooks/useCountries";
 import { redirect, useRouter } from "next/navigation";
@@ -21,6 +18,7 @@ export default function CartPage({ params }) {
   const { toasts, addToast, removeToast } = useToast();
   const router = useRouter();
   const { isAuthenticated, user } = useAuth();
+
   useEffect(() => {
     if (!isAuthenticated) {
       router.push("/login"); //if not logged in redirect to login page
@@ -83,14 +81,13 @@ export default function CartPage({ params }) {
       redirect_url: "https://driplynk.vercel.app/payment-status",
       campaign_code: campaignCode ? campaignCode : null,
     };
-    console.log(data);
 
-    // try {
-    //   const response = await api.post(`/user/checkout`, data);
-    //   return response.data;
-    // } catch (error) {
-    //   throw error;
-    // }
+    try {
+      const response = await api.post(`/user/checkout`, data);
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
   };
 
   const updateCartItemInfo = async (data) => {

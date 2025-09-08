@@ -57,9 +57,15 @@ import { IoWarning } from "react-icons/io5";
 import { MdError } from "react-icons/md";
 import AddSeller from "../../../../components/admin/addSeller";
 import CustomSelect from "../../../../components/ui/forms/select";
+import { useAuth } from "@/hooks/useAuth";
 
 const Dashboard = () => {
   const router = useRouter();
+  const { isAuthenticated, user } = useAuth();
+  useEffect(() => {
+    if (!isAuthenticated) router.push("/login"); //redirect to login
+    if (!user.roles.includes("admin")) router.push("/"); //redirect to user page
+  }, [router]);
   const [loading, setLoading] = useState(false);
   const [salesGrowthLoading, setSalesGrowthLoading] = useState(false);
   const [orderGrowthLoading, setOrderGrowthLoading] = useState(false);

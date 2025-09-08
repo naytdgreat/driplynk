@@ -3,8 +3,12 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import Backdrop from "../../common/backdrop";
-import { IoWarning } from "react-icons/io5";
+import { IoDocumentTextOutline, IoWarning } from "react-icons/io5";
 import { logoutUser } from "@/redux/actions/authActions";
+import { IoIosInformationCircleOutline } from "react-icons/io";
+import { GoChevronRight } from "react-icons/go";
+import { MdOutlineEmail } from "react-icons/md";
+import { RiLogoutCircleRLine } from "react-icons/ri";
 
 const InformationSidebar = () => {
   const router = useRouter();
@@ -32,29 +36,29 @@ const InformationSidebar = () => {
       <aside>
         <div>
           <div>
-            <img src="/images/icons/information-square.svg" />
+            <IoIosInformationCircleOutline />
             <span>About DripLynk</span>
           </div>
-          <img src="/images/icons/arrow-right.svg" />
+          <GoChevronRight />
         </div>
         <div>
           <div>
-            <img src="/images/icons/file.svg" />
+            <IoDocumentTextOutline />
             <span>Help Documents</span>
           </div>
-          <img src="/images/icons/arrow-right.svg" />
+          <GoChevronRight />
         </div>
 
         <div>
           <div>
-            <img src="/images/icons/mail-at-sign.svg" />
+            <MdOutlineEmail />
             <span>Email Us</span>
           </div>
-          <img src="/images/icons/arrow-right.svg" />
+          <GoChevronRight />
         </div>
         <div>
           <div onClick={() => setShowLogoutModal(true)}>
-            <img src="/images/icons/logout.svg" />
+            <RiLogoutCircleRLine className="red" />
             <span style={{ color: "rgba(179, 38, 30, 1)" }}>Log out</span>
           </div>
         </div>

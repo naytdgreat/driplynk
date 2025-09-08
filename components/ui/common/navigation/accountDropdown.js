@@ -3,6 +3,8 @@ import { useState, useRef, useEffect } from "react";
 import { selectActiveNav } from "@/redux/selectors/uiSelectors";
 import { useDispatch, useSelector } from "react-redux";
 import { useAuth } from "@/hooks/useAuth";
+import { cleanAndFormat } from "@/common/commonFunctions";
+import { HiOutlineUser } from "react-icons/hi2";
 
 const AccountDropdown = ({ onLogout }) => {
   const { isAuthenticated, user } = useAuth();
@@ -45,12 +47,7 @@ const AccountDropdown = ({ onLogout }) => {
 
   return (
     <div className={activeNav === "profile" ? "active" : ""}>
-      <img
-        ref={buttonRef}
-        onClick={toggleDisplay}
-        src="/images/icons/user-nav.svg"
-        alt=""
-      />
+      <HiOutlineUser ref={buttonRef} onClick={toggleDisplay} />
       {isAuthenticated ? (
         <div
           ref={dropdownRef}
@@ -66,7 +63,7 @@ const AccountDropdown = ({ onLogout }) => {
               alt="avatar"
             />
             <div>
-              <h4>{user.name}</h4>
+              <h4>{cleanAndFormat(user.name)}</h4>
               <span>{user.email}</span>
             </div>
           </div>

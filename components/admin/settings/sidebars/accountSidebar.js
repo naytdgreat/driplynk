@@ -1,55 +1,115 @@
-import { setActiveProfileContent } from "@/redux/actions/uiActions";
+import { setActiveTheme } from "@/redux/actions/uiActions";
+import { selectActiveTheme } from "@/redux/selectors/uiSelectors";
 import { useRouter } from "next/navigation";
-import { useDispatch } from "react-redux";
-import { TbUserEdit } from "react-icons/tb";
-import { GrLocation } from "react-icons/gr";
+import { useDispatch, useSelector } from "react-redux";
 import { RiLogoutCircleRLine } from "react-icons/ri";
 import { GoChevronRight } from "react-icons/go";
-import { IoNotificationsOutline } from "react-icons/io5";
+import { IoNotificationsOutline, IoWarning } from "react-icons/io5";
 import { GrShieldSecurity } from "react-icons/gr";
 import { IoLanguage } from "react-icons/io5";
 import { CgDarkMode } from "react-icons/cg";
+import Backdrop from "../../../ui/common/backdrop";
+import { logoutUser } from "@/redux/actions/authActions";
+import { useEffect, useState } from "react";
 
 const AdminAccountSidebar = () => {
   const router = useRouter();
   const dispatch = useDispatch();
+  const activeTheme = useSelector(selectActiveTheme);
+  const toggleTheme = () => {
+    dispatch(setActiveTheme(activeTheme === "dark" ? "light" : "dark"));
+    console.log(activeTheme);
+  };
+
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [shouldRedirect, setShouldRedirect] = useState(false);
+
+  const handleLogout = () => {
+    dispatch(logoutUser());
+    setShouldRedirect(true);
+  };
+
+  useEffect(() => {
+    if (shouldRedirect) {
+      router.push("/login");
+    }
+  }, [shouldRedirect, router]);
+
   return (
-    <aside>
-      <div onClick={() => router.push("/admin/settings/account/notifications")}>
-        <div>
-          <IoNotificationsOutline />
-          <span>Notifications</span>
+    <>
+      <aside>
+        <div
+          onClick={() => router.push("/admin/settings/account/notifications")}
+        >
+          <div>
+            <IoNotificationsOutline />
+            <span>Notifications</span>
+          </div>
+          <GoChevronRight />
         </div>
-        <GoChevronRight />
-      </div>
-      <div onClick={() => router.push("/admin/settings/account/security")}>
-        <div>
-          <GrShieldSecurity />
-          <span>Security</span>
+        <div onClick={() => router.push("/admin/settings/account/security")}>
+          <div>
+            <GrShieldSecurity />
+            <span>Security</span>
+          </div>
+          <GoChevronRight />
         </div>
-        <GoChevronRight />
-      </div>
-      <div onClick={() => router.push("/admin/settings/account/language")}>
-        <div>
-          <IoLanguage />
-          <span>Language</span>
+        <div onClick={() => router.push("/admin/settings/account/language")}>
+          <div>
+            <IoLanguage />
+            <span>Language</span>
+          </div>
+          <GoChevronRight />
         </div>
-        <GoChevronRight />
-      </div>
-      <div>
         <div>
-          <CgDarkMode />
-          <span>Dark Mode</span>
+          <div onClick={() => toggleTheme()}>
+            <CgDarkMode />
+            <span>{activeTheme === "dark" ? "Light Mode" : "Dark Mode"}</span>
+          </div>
+          <GoChevronRight />
         </div>
-        <GoChevronRight />
-      </div>
-      <div>
         <div>
-          <RiLogoutCircleRLine className="red" />
-          <span style={{ color: "rgba(179, 38, 30, 1)" }}>Log out</span>
+          <div onClick={() => setShowLogoutModal(true)}>
+            <RiLogoutCircleRLine className="red" />
+            <span style={{ color: "rgba(179, 38, 30, 1)" }}>Log out</span>
+          </div>
         </div>
-      </div>
-    </aside>
+      </aside>
+      {showLogoutModal && (
+        <div style={{ position: "absolute" }} className={`cart-remove show`}>
+          <Backdrop />
+          <div style={{ left: "0px" }} className="action-container">
+            <div className="action-modal">
+              <div className="body">
+                <div>
+                  <span className="orange">
+                    <IoWarning />
+                  </span>
+                </div>
+                <h4>Log out</h4>
+
+                <p
+                  style={{ color: "rgba(82, 88, 102, 1)", marginBottom: "5px" }}
+                >
+                  Are you sure you want to log out of your account??
+                </p>
+              </div>
+              <div className="btn-group">
+                <button
+                  className="dcancel"
+                  onClick={() => setShowLogoutModal(false)}
+                >
+                  Cancel
+                </button>
+                <button className="dcommit" onClick={() => handleLogout()}>
+                  Confirm
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 };
 

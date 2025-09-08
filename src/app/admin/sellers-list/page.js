@@ -66,9 +66,17 @@ import { useRouter } from "next/navigation";
 import AddSeller from "../../../../components/admin/addSeller";
 import TableOptionsSellers from "../../../../components/admin/tableOptionsSellers";
 import Backdrop from "../../../../components/ui/common/backdrop";
+import { useAuth } from "@/hooks/useAuth";
+import { useForm } from "react-hook-form";
 
 const SellersListPage = () => {
   const router = useRouter();
+  const { isAuthenticated, user } = useAuth();
+  useEffect(() => {
+    if (!isAuthenticated) router.push("/login"); //redirect to login
+    if (!user.roles.includes("admin")) router.push("/"); //redirect to user page
+  }, [router]);
+
   const { toasts, addToast, removeToast } = useToast();
   const [loading, setLoading] = useState(false);
   const [statsLoading, setStatsLoading] = useState(false);
@@ -84,6 +92,10 @@ const SellersListPage = () => {
 
   const [sortBy, setSortBy] = useState(null);
   const [order, setOrder] = useState("asc");
+
+  const [queryParams, setQueryParams] = useState({
+    page: 1,
+  });
 
   const fetchSellerStatistics = async () => {
     try {
@@ -112,9 +124,7 @@ const SellersListPage = () => {
     try {
       setLoading(true);
       const response = await api.get("/dashboard/sellers", {
-        params: {
-          page: currentPage,
-        },
+        params: queryParams,
       });
       const retrievedData = response?.data?.data || [];
 
@@ -136,6 +146,9 @@ const SellersListPage = () => {
       setPagination(paginationData);
     } catch (error) {
       console.error("Failed to fetch protected data:", error);
+      if (error.response.data.statusCode === 404) {
+        setSellers([]);
+      }
       return error;
     } finally {
       setLoading(false);
@@ -144,7 +157,7 @@ const SellersListPage = () => {
 
   useEffect(() => {
     fetchSellers();
-  }, [currentPage]);
+  }, [queryParams]);
 
   const handleSort = (selSortBy) => {
     console.log(sortBy, selSortBy);
@@ -192,6 +205,26 @@ const SellersListPage = () => {
   const [selectAll, setSelectAll] = useState(false);
   const [selectedAction, setSelectedAction] = useState(null);
   const [multiSelect, setMultiSelect] = useState(false);
+  const [selectedStatus, setSelectedStatus] = useState(null);
+  const [selectedSortBy, setSelectedSortBy] = useState(null);
+  const [selectedOrder, setSelectedOrder] = useState(null);
+
+  const {
+    register,
+    watch,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    mode: "onChange", // Add this line
+  });
+
+  const handleSearch = (data) => {
+    setQueryParams((prevParams) => ({
+      ...prevParams,
+      search: data.search,
+      page: 1,
+    }));
+  };
 
   const suspendSeller = async () => {
     try {
@@ -278,6 +311,15 @@ const SellersListPage = () => {
     setShowDeleteModal(true);
   };
 
+  useEffect(() => {
+    setQueryParams((prevParams) => ({
+      ...prevParams,
+      status: selectedStatus,
+      sort_by: selectedSortBy,
+      sort_order: selectedOrder,
+    }));
+  }, [selectedStatus, selectedSortBy, selectedOrder]);
+
   return (
     <div className="admin">
       <AdminSidebar />
@@ -320,37 +362,47 @@ const SellersListPage = () => {
               <div style={{ border: "none", padding: "0" }} className={`full`}>
                 <div className="invent-filters">
                   <div className="table-filters">
-                    <form>
+                    <form onSubmit={handleSubmit(handleSearch)}>
                       <Input
                         margin="0 0 0 0"
                         inputThumbnail="/images/icons/search.svg"
                         placeholder="Search..."
+                        errors={errors.search}
+                        {...register("search", {})}
                       />
                     </form>
 
                     <CustomSelect
                       options={[
-                        { value: "all", label: "All levels" },
-                        { value: "low", label: "Low" },
-                        { value: "limited", label: "Limited" },
-                        { value: "high", label: "High" },
+                        { value: "approved", label: "Approved" },
+                        { value: "pending", label: "Pending" },
+                        { value: "rejected", label: "Rejected" },
                       ]}
-                      value={selectedValue}
-                      onChange={setSelectedValue}
-                      placeholder="Stock Level"
+                      value={selectedStatus}
+                      onChange={setSelectedStatus}
+                      placeholder="Status"
                       searchable={false}
                     />
-
                     <CustomSelect
                       options={[
-                        { value: "all", label: "All Statuses" },
-                        { value: "live", label: "Live" },
-                        { value: "pending", label: "Pending" },
-                        { value: "inactive", label: "Inactive" },
+                        { value: "created_at", label: "Date Created" },
+                        { value: "status", label: "Status" },
+                        { value: "category", label: "Category" },
+                        { value: "name", label: "Name" },
                       ]}
-                      value={selectedValue}
-                      onChange={setSelectedValue}
-                      placeholder="Status"
+                      value={selectedSortBy}
+                      onChange={setSelectedSortBy}
+                      placeholder="Sort By"
+                      searchable={false}
+                    />
+                    <CustomSelect
+                      options={[
+                        { value: "asc", label: "Ascending" },
+                        { value: "desc", label: "Descending" },
+                      ]}
+                      value={selectedOrder}
+                      onChange={setSelectedOrder}
+                      placeholder="Order By"
                       searchable={false}
                     />
                   </div>
@@ -547,7 +599,10 @@ const SellersListPage = () => {
                 <Pagination
                   data={pagination}
                   onPageChange={(newPage) => {
-                    setCurrentPage(newPage);
+                    setQueryParams((prevParams) => ({
+                      ...prevParams,
+                      page: newPage,
+                    }));
                   }}
                 />
               </div>

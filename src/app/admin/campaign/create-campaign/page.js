@@ -57,6 +57,7 @@ import Textarea from "../../../../../components/ui/forms/textarea";
 import "../../../../styles/login.css";
 import { IoIosCheckmarkCircle } from "react-icons/io";
 import CustomCategorySelect from "../../../../../components/admin/customCategories";
+import { useAuth } from "@/hooks/useAuth";
 
 async function getCategories() {
   try {
@@ -74,6 +75,13 @@ async function getCategories() {
 }
 
 const CreateCampaignPage = ({ params }) => {
+  const { isAuthenticated, user } = useAuth();
+  const router = useRouter();
+  useEffect(() => {
+    if (!isAuthenticated) router.push("/login"); //redirect to login
+    if (!user.roles.includes("admin")) router.push("/"); //redirect to user page
+  }, [router]);
+
   const removePhoto = () => {
     setPreviewUrl(null);
     setSelectedFile(null);
@@ -211,7 +219,6 @@ const CreateCampaignPage = ({ params }) => {
   const { toasts, addToast, removeToast } = useToast();
   const { id } = use(params);
   const userId = id;
-  const router = useRouter();
 
   const [showUserSuspend, setShowUserSuspend] = useState(false);
   const suspendUser = () => {

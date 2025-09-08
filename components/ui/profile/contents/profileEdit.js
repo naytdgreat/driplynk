@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Backdrop from "../../common/backdrop";
 import { Toast, useToast } from "@/hooks/toast";
 import api from "@/api/api";
+import { cleanAndFormat } from "@/common/commonFunctions";
 
 const ProfileEdit = () => {
   const { toasts, addToast, removeToast } = useToast();
@@ -149,7 +150,7 @@ const ProfileEdit = () => {
             </div>
           </div>
           <div className="details">
-            <h1>{userInfo.name}</h1>
+            <h1>{cleanAndFormat(userInfo.name)}</h1>
             <span>{userInfo.email}</span>
           </div>
         </div>

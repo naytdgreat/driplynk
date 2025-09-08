@@ -37,7 +37,7 @@ const SignupPage = () => {
     try {
       delete data.agree;
       delete data.confirmPassword;
-      data.timezone = "UTC";
+      data.timezone = Intl.DateTimeFormat().resolvedOptions().timeZone; // get timezone
 
       const response = await fetch(
         "https://driplynkapi.coderigi.co/v1/auth/register",

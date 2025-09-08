@@ -329,6 +329,11 @@
 .navigation > .search-info > .info-area > div > img {
   cursor: pointer;
 }
+.navigation > .search-info > .info-area > div > svg {
+  font-size: 28px;
+  cursor: pointer;
+}
+
 .navigation > .search-info > .info-area > div > img.active {
   border-radius: 50%;
 }
@@ -387,6 +392,8 @@
 .account-drpdwn > .head > img {
   height: 40px;
   width: 40px;
+  object-fit: cover;
+  border-radius: 50%;
 }
 
 .account-drpdwn > .head > div {
@@ -2502,7 +2509,9 @@ hr {
   align-items: center;
   padding: 12px 0px;
 }
-
+.fav-brands > div > .top > svg {
+  font-size: 24px;
+}
 .fav-brands > div > .top > div {
   display: flex;
   justify-content: space-between;
@@ -2510,9 +2519,15 @@ hr {
   align-items: center;
   cursor: pointer;
 }
+.fav-brands > div > .top > div > svg {
+  font-size: 20px;
+  color: #1f1e1e;
+}
+
 .fav-brands > div > .top > div > img.brand-logo {
   height: 48px;
   width: 48px;
+  border-radius: 50%;
   object-fit: cover;
 }
 .fav-brands > div > .content > div {
@@ -2524,7 +2539,9 @@ hr {
   align-items: center;
   margin-bottom: 8px;
 }
-
+.fav-brands > div > .content > div > header > svg {
+  font-size: 28px;
+}
 .fav-brands > div > .content > div > header > img {
   height: 20px;
   cursor: pointer;
@@ -3346,6 +3363,17 @@ hr {
 .about-info > ul > li {
   margin-bottom: 5px;
   color: rgba(82, 88, 102, 1);
+}
+.about-info > .message {
+  text-align: right;
+}
+.about-info > .message > button {
+  min-width: 150px;
+  background-color: rgba(10, 43, 64, 1);
+  color: white;
+  height: 40px;
+  border: none;
+  border-radius: 10px;
 }
 
 .campaignSwiper {

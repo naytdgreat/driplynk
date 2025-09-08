@@ -4,8 +4,14 @@ import { useRouter } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
 import { useEffect, useState } from "react";
 import Backdrop from "../../common/backdrop";
-import { IoWarning } from "react-icons/io5";
+import { IoLanguage, IoSunnyOutline, IoWarning } from "react-icons/io5";
 import { logoutUser } from "@/redux/actions/authActions";
+import { PiToggleLeftFill, PiToggleRightFill } from "react-icons/pi";
+import { GrShieldSecurity } from "react-icons/gr";
+import { GoChevronRight } from "react-icons/go";
+import { CgDarkMode } from "react-icons/cg";
+import { LuBellDot } from "react-icons/lu";
+import { RiLogoutCircleRLine } from "react-icons/ri";
 
 const SettingsSidebar = () => {
   const router = useRouter();
@@ -35,43 +41,48 @@ const SettingsSidebar = () => {
       <aside>
         <div onClick={() => router.push("/settings/notifications")}>
           <div>
-            <img src="/images/icons/notification-square.svg" />
+            <LuBellDot />
             <span>Notifications</span>
           </div>
-          <img src="/images/icons/arrow-right.svg" />
+          <GoChevronRight />
         </div>
         <div onClick={() => router.push("/settings/security")}>
           <div>
-            <img src="/images/icons/security-lock.svg" />
+            <GrShieldSecurity />
             <span>Security</span>
           </div>
-          <img src="/images/icons/arrow-right.svg" />
+          <GoChevronRight />
         </div>
 
         <div onClick={() => router.push("/settings/language")}>
           <div>
-            <img src="/images/icons/language-square.svg" />
+            <IoLanguage />
             <span>Language</span>
           </div>
-          <img src="/images/icons/arrow-right.svg" />
+          <GoChevronRight />
         </div>
         <div>
           <div>
-            <img src="/images/icons/shopping-bag-favorite.svg" />
-            <span>Dark Mode</span>
+            {activeTheme === "dark" ? <IoSunnyOutline /> : <CgDarkMode />}
+
+            <span>{activeTheme === "dark" ? "Light Mode" : "Dark Mode"}</span>
           </div>
-          <img
-            onClick={toggleTheme}
-            src={
-              activeTheme === "light"
-                ? "/images/icons/toggle-off.png"
-                : "/images/icons/toggle-on.png"
-            }
-          />
+
+          {activeTheme === "dark" ? (
+            <PiToggleRightFill
+              style={{ color: "blue", fontSize: "28px" }}
+              onClick={toggleTheme}
+            />
+          ) : (
+            <PiToggleLeftFill
+              style={{ color: "#eeeeee", fontSize: "28px" }}
+              onClick={toggleTheme}
+            />
+          )}
         </div>
         <div>
           <div onClick={() => setShowLogoutModal(true)}>
-            <img src="/images/icons/logout.svg" />
+            <RiLogoutCircleRLine className="red" />
             <span style={{ color: "rgba(179, 38, 30, 1)" }}>Log out</span>
           </div>
         </div>
