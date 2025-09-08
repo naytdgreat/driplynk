@@ -62,6 +62,7 @@ import { FaXTwitter } from "react-icons/fa6";
 import { FaYoutube } from "react-icons/fa";
 import { Toast, useToast } from "@/hooks/toast";
 import Backdrop from "../../../../../components/ui/common/backdrop";
+import { useAuth } from "@/hooks/useAuth";
 
 async function getCategories() {
   try {
@@ -79,10 +80,17 @@ async function getCategories() {
 }
 
 const SellerProfilePage = ({ params }) => {
+  const { isAuthenticated, user } = useAuth();
+  const router = useRouter();
+  useEffect(() => {
+    if (!isAuthenticated) router.push("/login"); //redirect to login
+    if (!user.roles.includes("admin")) router.push("/"); //redirect to user page
+  }, [router]);
+
   const { id } = use(params);
   const { toasts, addToast, removeToast } = useToast();
   const sellerId = id;
-  const router = useRouter();
+
   const [loading, setLoading] = useState(false);
   const [sellerLoading, setSellerLoading] = useState(false);
   const [categoryLoading, setCategoryLoading] = useState(false);
@@ -222,12 +230,10 @@ const SellerProfilePage = ({ params }) => {
 
   const verifySeller = async () => {
     try {
-      const data = { user_ids: [sellerId], status: "verified" };
+      const data = { user_ids: [parseInt(sellerId)], status: "verified" };
       const response = await api.patch(
         `/dashboard/sellers-verification-status`,
-        {
-          data: data,
-        }
+        data
       );
       if (response.data.data.statusCode === 200) {
         addToast("Seller Verified", { type: "success" });
@@ -327,7 +333,7 @@ const SellerProfilePage = ({ params }) => {
             </div>
             {sellerLoading ? (
               <div>Loading...</div>
-            ) : (
+            ) : seller ? (
               <div className="seller-profile">
                 <h3>General Information</h3>
                 <div>
@@ -336,38 +342,42 @@ const SellerProfilePage = ({ params }) => {
                       <RiStarSmileLine />
                       <h4>Verification Status</h4>
                     </header>
-                    <div className="verified">
-                      {/* <h4>{seller.name}</h4> */}
-                      <span>Verified</span>
-                      <div className="badge-container">
-                        <img
-                          className="verified-badge"
-                          src="/images/illustrations/verified-badge.png"
-                        />
-                        <div>
-                          <span>
-                            {/* <img
-                              className="retailer-logo"
-                              src={
-                                seller.avatar
-                                  ? seller.avatar
-                                  : "/images/illustrations/nike-logo.png"
-                              }
-                            /> */}
-                          </span>
+                    {seller.verification_status === "verified" && (
+                      <div className="verified">
+                        {/* <h4>{seller.name}</h4> */}
+                        <span>Verified</span>
+                        <div className="badge-container">
+                          <img
+                            className="verified-badge"
+                            src="/images/illustrations/verified-badge.png"
+                          />
+                          <div>
+                            <span>
+                              <img
+                                className="retailer-logo"
+                                src={
+                                  seller.avatar
+                                    ? seller.avatar
+                                    : "/images/illustrations/nike-logo.png"
+                                }
+                              />
+                            </span>
+                          </div>
+                        </div>
+                        <div className="socials">
+                          <FaInstagramSquare />
+                          <FaTiktok />
+                          <FaXTwitter />
+                          <FaYoutube />
                         </div>
                       </div>
-                      <div className="socials">
-                        <FaInstagramSquare />
-                        <FaTiktok />
-                        <FaXTwitter />
-                        <FaYoutube />
+                    )}
+                    {seller.verification_status !== "verified" && (
+                      <div className="unverified">
+                        <img src="/images/illustrations/unverified.png" />
+                        <span>Verify brand</span>
                       </div>
-                    </div>
-                    {/* <div className="unverified">
-                    <img src="/images/illustrations/unverified.png" />
-                    <span>Verify brand</span>
-                  </div> */}
+                    )}
                   </div>
                   <div className="details">
                     <header>
@@ -390,21 +400,21 @@ const SellerProfilePage = ({ params }) => {
                         <label>Name</label>
                         <div>
                           <RiUser6Line />
-                          <span>Nike</span>
+                          <span>{seller.name}</span>
                         </div>
                       </div>
                       <div>
                         <label>Email</label>
                         <div>
                           <HiOutlineEnvelope />
-                          <span>nayt.dgreat@gmail.com</span>
+                          <span>{seller.email}</span>
                         </div>
                       </div>
                       <div>
                         <label>KVK Code</label>
                         <div>
                           <FaBarcode />
-                          <span>12345678</span>
+                          <span>{seller.kvk_number}</span>
                         </div>
                       </div>
                       <div>
@@ -439,6 +449,8 @@ const SellerProfilePage = ({ params }) => {
                   </div>
                 </div>
               </div>
+            ) : (
+              <div>Seller not found</div>
             )}
 
             <div className="overview">

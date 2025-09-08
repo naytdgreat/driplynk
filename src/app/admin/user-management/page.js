@@ -67,9 +67,15 @@ import { useForm } from "react-hook-form";
 import { Toast, useToast } from "@/hooks/toast";
 import Backdrop from "../../../../components/ui/common/backdrop";
 import TableOptionsUsers from "../../../../components/admin/tableOptionsUsers";
+import { useAuth } from "@/hooks/useAuth";
 
 const UserManagement = () => {
   const router = useRouter();
+  const { isAuthenticated, user } = useAuth();
+  useEffect(() => {
+    if (!isAuthenticated) router.push("/login"); //redirect to login
+    if (!user.roles.includes("admin")) router.push("/"); //redirect to user page
+  }, [router]);
   const { toasts, addToast, removeToast } = useToast();
   const [loading, setLoading] = useState(false);
   const [statsLoading, setStatsLoading] = useState(false);
@@ -190,6 +196,7 @@ const UserManagement = () => {
     setQueryParams((prevParams) => ({
       ...prevParams,
       search: data.search,
+      page: 1,
     }));
   };
 

@@ -29,13 +29,12 @@ import PasswordStrength from "../../../../../../../components/ui/forms/passwordS
 import SubmitButton from "../../../../../../../components/ui/forms/submitButton";
 
 const EditProfile = () => {
-  const router = useRouter();
   const { isAuthenticated, user } = useAuth();
+  const router = useRouter();
   useEffect(() => {
-    if (!isAuthenticated) {
-      router.push("/login"); //if not logged in redirect to login page
-    }
-  }, [isAuthenticated, router]);
+    if (!isAuthenticated) router.push("/login"); //redirect to login
+    if (!user.roles.includes("admin")) router.push("/"); //redirect to user page
+  }, [router]);
 
   const { toasts, addToast, removeToast } = useToast();
   const [isLoading, setIsLoading] = useState(false); // Added loading state

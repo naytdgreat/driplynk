@@ -150,12 +150,18 @@
   height: 60px;
   border-bottom: 1px solid rgba(225, 228, 234, 1);
 }
-.user-card > .drpdown > header > h4 {
-  margin-bottom: 8px;
+.user-card > .drpdown > header > img {
+  height: 35px;
+  width: 35px;
+  object-fit: cover;
+  border-radius: 50%;
 }
-.user-card > .drpdown > header > span {
+.user-card > .drpdown > header > div > h4 {
+  margin-bottom: 5px;
+}
+.user-card > .drpdown > header > div > span {
   color: rgba(82, 88, 102, 1);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .user-card > .drpdown > .links {
@@ -190,6 +196,7 @@
   align-items: center;
   gap: 8px;
   color: red;
+  cursor: pointer;
 }
 .user-card > .drpdown > footer > div > svg {
   font-size: 20px;
@@ -767,6 +774,7 @@
   padding: 0px 12px;
   background-color: transparent;
   font-size: 14px;
+  color: black;
 }
 .table-filters > .date-range-container > button > svg {
   font-size: 18px;

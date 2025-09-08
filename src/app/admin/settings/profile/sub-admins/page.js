@@ -27,13 +27,12 @@ import AddSubAdmin from "../../../../../../components/admin/addSubAdmin";
 
 const EditProfile = () => {
   const { toasts, addToast, removeToast } = useToast();
-  const router = useRouter();
   const { isAuthenticated, user } = useAuth();
+  const router = useRouter();
   useEffect(() => {
-    if (!isAuthenticated) {
-      router.push("/login"); //if not logged in redirect to login page
-    }
-  }, [isAuthenticated, router]);
+    if (!isAuthenticated) router.push("/login"); //redirect to login
+    if (!user.roles.includes("admin")) router.push("/"); //redirect to user page
+  }, [router]);
 
   // Rest of your code...
   const [showAdd, setShowAdd] = useState(false);

@@ -80,12 +80,19 @@ import Backdrop from "../../../../../components/ui/common/backdrop";
 import { Toast, useToast } from "@/hooks/toast";
 import { useForm } from "react-hook-form";
 import { RxCross2 } from "react-icons/rx";
+import { useAuth } from "@/hooks/useAuth";
 
 const OrdersPage = ({ params }) => {
+  const { isAuthenticated, user } = useAuth();
+  const router = useRouter();
+  useEffect(() => {
+    if (!isAuthenticated) router.push("/login"); //redirect to login
+    if (!user.roles.includes("admin")) router.push("/"); //redirect to user page
+  }, [router]);
   const { toasts, addToast, removeToast } = useToast();
   const { id } = use(params);
   const userId = parseInt(id);
-  const router = useRouter();
+
   const [userLoading, setUserLoading] = useState(false);
   const [userInfo, setUserInfo] = useState(null);
   const [addresses, setAddresses] = useState([]);

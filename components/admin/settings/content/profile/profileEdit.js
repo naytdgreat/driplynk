@@ -5,6 +5,7 @@ import { Toast, useToast } from "@/hooks/toast";
 import api from "@/api/api";
 import Backdrop from "../../../../ui/common/backdrop";
 import Input from "../../../../ui/forms/input";
+import { cleanAndFormat } from "@/common/commonFunctions";
 
 const AdminProfileEdit = () => {
   const { toasts, addToast, removeToast } = useToast();
@@ -150,7 +151,7 @@ const AdminProfileEdit = () => {
             </div>
           </div>
           <div className="details">
-            <h1>{userInfo.name}</h1>
+            <h1>{cleanAndFormat(userInfo.name)}</h1>
             <span>{userInfo.email}</span>
           </div>
         </div>

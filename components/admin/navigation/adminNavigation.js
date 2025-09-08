@@ -1,3 +1,5 @@
+import { setActiveTheme } from "@/redux/actions/uiActions";
+import { selectActiveTheme } from "@/redux/selectors/uiSelectors";
 import Input from "../../../components/ui/forms/input";
 import { TbNotification } from "react-icons/tb";
 import { FaCaretDown } from "react-icons/fa";
@@ -14,10 +16,20 @@ import { useRouter } from "next/navigation";
 import { PiToggleRightFill, PiToggleRightLight } from "react-icons/pi";
 import Backdrop from "../../ui/common/backdrop";
 import { logoutUser } from "@/redux/actions/authActions";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { useAuth } from "@/hooks/useAuth";
+import { cleanAndFormat } from "@/common/commonFunctions";
 
 const AdminNavigation = () => {
+  const { isAuthenticated, user } = useAuth();
+  console.log(user);
   const dispatch = useDispatch();
+  const activeTheme = useSelector(selectActiveTheme);
+  const toggleTheme = () => {
+    dispatch(setActiveTheme(activeTheme === "dark" ? "light" : "dark"));
+    console.log(activeTheme);
+  };
+
   const router = useRouter();
   const [hideNot, setHideNot] = useState(true);
   const [showDropdown, setShowDropdown] = useState(false);
@@ -42,7 +54,6 @@ const AdminNavigation = () => {
   }, []);
 
   const [showLogoutModal, setShowLogoutModal] = useState(false);
-
   const [shouldRedirect, setShouldRedirect] = useState(false);
 
   const handleLogout = () => {
@@ -65,174 +76,188 @@ const AdminNavigation = () => {
           placeholder="Search..."
         />
       </form>
-      <div className="nav-right">
-        <div className="notifications">
-          <TbNotification onClick={() => setHideNot(!hideNot)} />
-          <div className={`notification-dropdown ${hideNot ? "hide" : ""} `}>
-            <header>
-              <h4>Notifications</h4>
-              <a href="/profile/notifications/">See all</a>
-            </header>
-            <div>
-              <div className="notification-filters">
-                <div>
-                  <span className="active">All</span>
-                  <span>Arrival</span>
-                  <span>Orders</span>
-                  <span>Discount</span>
-                  <span>Price Drops</span>
-                </div>
-              </div>
-
-              <div style={{ padding: "15px" }}>
-                <div>
-                  <h4>Older</h4>
-                  <div className="notifications">
-                    <div>
-                      <img src="/images/icons/user.svg" />
-                      <div>
-                        <div className="timing">
-                          <span>unread</span>
-                          <span>04:58 PM</span>
-                        </div>
-                        <div className="heading">
-                          <h3>order</h3>
-                          <img src="/images/icons/online.svg" />
-                        </div>
-                        <p>Your order #43 has been successfully paid.</p>
-                      </div>
-                    </div>
-
-                    <div>
-                      <img src="/images/icons/user.svg" />
-                      <div>
-                        <div className="timing">
-                          <span>unread</span>
-                          <span>04:40 PM</span>
-                        </div>
-                        <div className="heading">
-                          <h3>order</h3>
-                          <img src="/images/icons/online.svg" />
-                        </div>
-                        <p>Your order #42 has been cancelled successfully.</p>
-                      </div>
-                    </div>
-
-                    <div>
-                      <img src="/images/icons/user.svg" />
-                      <div>
-                        <div className="timing">
-                          <span>unread</span>
-                          <span>04:29 PM</span>
-                        </div>
-                        <div className="heading">
-                          <h3>order</h3>
-                          <img src="/images/icons/online.svg" />
-                        </div>
-                        <p>Your order #41 has been cancelled successfully.</p>
-                      </div>
-                    </div>
-
-                    <div>
-                      <img src="/images/icons/user.svg" />
-                      <div>
-                        <div className="timing">
-                          <span>unread</span>
-                          <span>09:13 AM</span>
-                        </div>
-                        <div className="heading">
-                          <h3>order</h3>
-                          <img src="/images/icons/online.svg" />
-                        </div>
-                        <p>Your order #40 has been cancelled successfully.</p>
-                      </div>
-                    </div>
-
-                    <div>
-                      <img src="/images/icons/user.svg" />
-                      <div>
-                        <div className="timing">
-                          <span>unread</span>
-                          <span>07:33 PM</span>
-                        </div>
-                        <div className="heading">
-                          <h3>order</h3>
-                          <img src="/images/icons/online.svg" />
-                        </div>
-                        <p>Your order #12 has been successfully paid.</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <footer>
-              <img alt="User" src="/images/illustrations/avatar.png" />
-              <div>
-                <strong>jude belingham</strong>
-                <span>nayt.dgreat@gmail.com</span>
-              </div>
-            </footer>
-          </div>
-        </div>
-        <div className="user-card">
-          <div
-            ref={buttonRef}
-            className="top"
-            onClick={() => setShowDropdown(!showDropdown)}
-          >
-            <img src="/images/illustrations/avatar.png" alt="user avatar" />
-            <span>Juma Omondi</span>
-            <FaCaretDown />
-          </div>
-          {showDropdown && (
-            <div ref={dropdownRef} className="drpdown">
+      {isAuthenticated && (
+        <div className="nav-right">
+          <div className="notifications">
+            <TbNotification onClick={() => setHideNot(!hideNot)} />
+            <div className={`notification-dropdown ${hideNot ? "hide" : ""} `}>
               <header>
-                <img src="/images/illustrations/avatar.png" />
-                <div>
-                  <h4>Juma Omondi</h4>
-                  <span>Super Admin</span>
-                </div>
+                <h4>Notifications</h4>
+                <a href="/profile/notifications/">See all</a>
               </header>
-              <div className="links">
-                <div>
+              <div>
+                <div className="notification-filters">
                   <div>
-                    <CgDarkMode /> <span>Dark Mode</span>
+                    <span className="active">All</span>
+                    <span>Arrival</span>
+                    <span>Orders</span>
+                    <span>Discount</span>
+                    <span>Price Drops</span>
                   </div>
-                  <PiToggleRightLight />
+                </div>
+                <div style={{ padding: "15px" }}>
+                  <div>
+                    <h4>Older</h4>
+                    <div className="notifications">
+                      <div>
+                        <img src="/images/icons/user.svg" />
+                        <div>
+                          <div className="timing">
+                            <span>unread</span>
+                            <span>04:58 PM</span>
+                          </div>
+                          <div className="heading">
+                            <h3>order</h3>
+                            <img src="/images/icons/online.svg" />
+                          </div>
+                          <p>Your order #43 has been successfully paid.</p>
+                        </div>
+                      </div>
+
+                      <div>
+                        <img src="/images/icons/user.svg" />
+                        <div>
+                          <div className="timing">
+                            <span>unread</span>
+                            <span>04:40 PM</span>
+                          </div>
+                          <div className="heading">
+                            <h3>order</h3>
+                            <img src="/images/icons/online.svg" />
+                          </div>
+                          <p>Your order #42 has been cancelled successfully.</p>
+                        </div>
+                      </div>
+
+                      <div>
+                        <img src="/images/icons/user.svg" />
+                        <div>
+                          <div className="timing">
+                            <span>unread</span>
+                            <span>04:29 PM</span>
+                          </div>
+                          <div className="heading">
+                            <h3>order</h3>
+                            <img src="/images/icons/online.svg" />
+                          </div>
+                          <p>Your order #41 has been cancelled successfully.</p>
+                        </div>
+                      </div>
+
+                      <div>
+                        <img src="/images/icons/user.svg" />
+                        <div>
+                          <div className="timing">
+                            <span>unread</span>
+                            <span>09:13 AM</span>
+                          </div>
+                          <div className="heading">
+                            <h3>order</h3>
+                            <img src="/images/icons/online.svg" />
+                          </div>
+                          <p>Your order #40 has been cancelled successfully.</p>
+                        </div>
+                      </div>
+
+                      <div>
+                        <img src="/images/icons/user.svg" />
+                        <div>
+                          <div className="timing">
+                            <span>unread</span>
+                            <span>07:33 PM</span>
+                          </div>
+                          <div className="heading">
+                            <h3>order</h3>
+                            <img src="/images/icons/online.svg" />
+                          </div>
+                          <p>Your order #12 has been successfully paid.</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
-              <div className="links">
-                <div onClick={() => router.push("/admin/settings")}>
-                  <div>
-                    <CiSettings /> <span>Settings</span>
-                  </div>
-                </div>
-                <div
-                  onClick={() =>
-                    router.push("/admin/settings/account/language/")
-                  }
-                >
-                  <div>
-                    <IoLanguage /> <span>Language</span>
-                  </div>
-                </div>
-                <div onClick={() => router.push("/admin/settings")}>
-                  <div>
-                    <RiHeadphoneLine /> <span>Help</span>
-                  </div>
-                </div>
-              </div>
+
               <footer>
-                <div onClick={() => setShowLogoutModal(true)}>
-                  <BiLogOut /> <span>Log out</span>
+                <img alt="User" src="/images/illustrations/avatar.png" />
+                <div>
+                  <strong>{cleanAndFormat(user.name)}</strong>
+                  <span>{user.email}</span>
                 </div>
               </footer>
             </div>
-          )}
+          </div>
+
+          <div className="user-card">
+            <div
+              ref={buttonRef}
+              className="top"
+              onClick={() => setShowDropdown(!showDropdown)}
+            >
+              <img
+                src={`${
+                  user.avatar ? user.avatar : "/images/illustrations/avatar.png"
+                }`}
+                alt="user avatar"
+              />
+              <span>{cleanAndFormat(user.name)}</span>
+              <FaCaretDown />
+            </div>
+            {showDropdown && (
+              <div ref={dropdownRef} className="drpdown">
+                <header>
+                  <img
+                    src={`${
+                      user.avatar
+                        ? user.avatar
+                        : "/images/illustrations/avatar.png"
+                    }`}
+                  />
+                  <div>
+                    <h4>{cleanAndFormat(user.name)}</h4>
+                    <span>Super Admin</span>
+                  </div>
+                </header>
+                <div className="links">
+                  <div onClick={() => toggleTheme()}>
+                    <div>
+                      <CgDarkMode /> <span>Dark Mode</span>
+                    </div>
+                    <PiToggleRightLight />
+                  </div>
+                </div>
+                <div className="links">
+                  <div onClick={() => router.push("/admin/settings")}>
+                    <div>
+                      <CiSettings /> <span>Settings</span>
+                    </div>
+                  </div>
+                  <div
+                    onClick={() =>
+                      router.push("/admin/settings/account/language/")
+                    }
+                  >
+                    <div>
+                      <IoLanguage /> <span>Language</span>
+                    </div>
+                  </div>
+                  <div onClick={() => router.push("/admin/settings")}>
+                    <div>
+                      <RiHeadphoneLine /> <span>Help</span>
+                    </div>
+                  </div>
+                </div>
+                <footer>
+                  <div onClick={() => setShowLogoutModal(true)}>
+                    <BiLogOut /> <span>Log out</span>
+                  </div>
+                </footer>
+              </div>
+            )}
+          </div>
         </div>
-      </div>
+      )}
+
       {showLogoutModal && (
         <div style={{ position: "absolute" }} className={`cart-remove show`}>
           <Backdrop />

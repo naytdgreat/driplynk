@@ -15,6 +15,8 @@ import { trimString } from "@/common/commonFunctions";
 import { logoutUser } from "@/redux/actions/authActions";
 import Backdrop from "../backdrop";
 import { IoWarning } from "react-icons/io5";
+import { IoMdHeartEmpty } from "react-icons/io";
+import { RiShoppingCart2Line } from "react-icons/ri";
 
 async function search(params = {}) {
   try {
@@ -231,7 +233,7 @@ const Navigation = () => {
               className={activeNav === "wishlist" ? "active" : ""}
               onClick={() => switchNav("wishlist")}
             >
-              <img src="/images/icons/heart-line.svg" alt="" />
+              <IoMdHeartEmpty />
             </div>
             {isAuthenticated && <NavNotifications />}
 
@@ -239,7 +241,7 @@ const Navigation = () => {
               className={activeNav === "carts" ? "active" : ""}
               onClick={() => switchNav("carts")}
             >
-              <img src="/images/icons/shopping-cart.svg" alt="" />
+              <RiShoppingCart2Line />
               {/* <sup>4</sup> */}
             </div>
 

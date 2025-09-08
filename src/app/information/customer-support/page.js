@@ -101,6 +101,15 @@ const EditProfile = () => {
               <li>Step-by-step guides</li>
               <li>Product retunrs and size policies</li>
             </ul>
+            <div className="message">
+              <button
+                onClick={() =>
+                  router.push("/information/customer-support/message")
+                }
+              >
+                Message Box
+              </button>
+            </div>
           </div>
         </div>
       </div>

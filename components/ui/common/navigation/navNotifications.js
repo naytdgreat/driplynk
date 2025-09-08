@@ -5,6 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import LoginModal from "../loginModal";
 import Notifications from "../../notifications";
+import { LuBellDot } from "react-icons/lu";
 
 const NavNotifications = () => {
   const pathname = usePathname();
@@ -43,13 +44,18 @@ const NavNotifications = () => {
   return (
     <>
       <div className="nav-notifications">
-        <img
+        {/* <img
           ref={buttonRef}
           onClick={
             isAuthenticated ? toggleDisplay : () => setShowLoginModal(true)
           }
           src="/images/icons/notification-square.svg"
           alt="Notifications"
+        /> */}
+        <LuBellDot
+          onClick={
+            isAuthenticated ? toggleDisplay : () => setShowLoginModal(true)
+          }
         />
         {isAuthenticated && display && (
           <div

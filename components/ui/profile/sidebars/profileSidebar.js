@@ -3,8 +3,15 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import Backdrop from "../../common/backdrop";
-import { IoWarning } from "react-icons/io5";
+import { IoStarOutline, IoWarning } from "react-icons/io5";
 import { logoutUser } from "@/redux/actions/authActions";
+import { TbShoppingBagHeart, TbUserEdit } from "react-icons/tb";
+import { GrLocation } from "react-icons/gr";
+import { PiVectorThreeDuotone } from "react-icons/pi";
+import { GoChevronRight } from "react-icons/go";
+import { CgNotes } from "react-icons/cg";
+import { AiOutlineUserSwitch } from "react-icons/ai";
+import { RiLogoutCircleRLine } from "react-icons/ri";
 
 const ProfileSidebar = () => {
   const router = useRouter();
@@ -29,56 +36,56 @@ const ProfileSidebar = () => {
       <aside>
         <div onClick={() => router.push("/profile/edit-profile")}>
           <div>
-            <img src="/images/icons/profile-edit.svg" />
+            <TbUserEdit />
             <span>Edit Profile</span>
           </div>
-          <img src="/images/icons/arrow-right.svg" />
+          <GoChevronRight />
         </div>
         <div onClick={() => router.push("/profile/saved-address")}>
           <div>
-            <img src="/images/icons/location.svg" />
+            <GrLocation />
             <span>Saved Address</span>
           </div>
-          <img src="/images/icons/arrow-right.svg" />
+          <GoChevronRight />
         </div>
         <div onClick={() => router.push("/profile/3d-avatar")}>
           <div>
-            <img src="/images/icons/3d-avatar.svg" />
+            <PiVectorThreeDuotone />
             <span>3D-Avatar</span>
           </div>
-          <img src="/images/icons/arrow-right.svg" />
+          <GoChevronRight />
         </div>
         <div onClick={() => router.push("/profile/favorite-brands")}>
           <div>
-            <img src="/images/icons/shopping-bag-favorite.svg" />
+            <TbShoppingBagHeart />
             <span>Favourite Brands</span>
           </div>
-          <img src="/images/icons/arrow-right.svg" />
+          <GoChevronRight />
         </div>
         <div onClick={() => router.push("/profile/order-history")}>
           <div>
-            <img src="/images/icons/location.svg" />
+            <CgNotes />
             <span>Order History</span>
           </div>
-          <img src="/images/icons/arrow-right.svg" />
+          <GoChevronRight />
         </div>
         <div onClick={() => router.push("/profile/ratings-and-reviews")}>
           <div>
-            <img src="/images/icons/star-line.svg" />
+            <IoStarOutline />
             <span>Ratings and Reviews</span>
           </div>
-          <img src="/images/icons/arrow-right.svg" />
+          <GoChevronRight />
         </div>
         <div>
-          <div>
-            <img src="/images/icons/user-switch.svg" />
+          <div onClick={() => router.push("/seller/dashboard")}>
+            <AiOutlineUserSwitch />
             <span>Switch to Seller Profile</span>
           </div>
-          <img src="/images/icons/arrow-right.svg" />
+          <GoChevronRight />
         </div>
         <div>
           <div onClick={() => setShowLogoutModal(true)}>
-            <img src="/images/icons/logout.svg" />
+            <RiLogoutCircleRLine className="red" />
             <span style={{ color: "rgba(179, 38, 30, 1)" }}>Log out</span>
           </div>
         </div>

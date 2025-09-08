@@ -24,13 +24,12 @@ import AdminNotifications from "../../../../../../components/admin/settings/cont
 import Input from "../../../../../../components/ui/forms/input";
 
 const EditProfile = () => {
-  const router = useRouter();
   const { isAuthenticated, user } = useAuth();
+  const router = useRouter();
   useEffect(() => {
-    if (!isAuthenticated) {
-      router.push("/login"); //if not logged in redirect to login page
-    }
-  }, [isAuthenticated, router]);
+    if (!isAuthenticated) router.push("/login"); //redirect to login
+    if (!user.roles.includes("admin")) router.push("/"); //redirect to user page
+  }, [router]);
 
   // Rest of your code...
   const passwordValue = "$Fjdh1JaIO";

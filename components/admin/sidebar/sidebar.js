@@ -16,11 +16,6 @@ import { containsPath } from "@/common/commonFunctions";
 const AdminSidebar = () => {
   const router = useRouter();
   const pathname = usePathname(); // e.g., "/products"
-  //   const searchParams = useSearchParams(); // URL query params (e.g., "?id=123")
-  //   const currentPath = `${pathname}${
-  //     searchParams.toString() ? `?${searchParams.toString()}` : ""
-  //   }`;
-  console.log(pathname);
 
   return (
     <aside>

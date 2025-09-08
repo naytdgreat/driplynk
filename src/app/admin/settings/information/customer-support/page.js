@@ -15,24 +15,17 @@ import { useAuth } from "@/hooks/useAuth";
 
 import AdminNavigation from "../../../../../../components/admin/navigation/adminNavigation";
 import AdminSidebar from "../../../../../../components/admin/sidebar/sidebar";
-import AdminProfileSidebar from "../../../../../../components/admin/settings/sidebars/profileSidebar";
-import ProfileEdit from "../../../../../../components/ui/profile/contents/profileEdit";
-import AdminProfileEdit from "../../../../../../components/admin/settings/content/profile/profileEdit";
-import AdminAccountSidebar from "../../../../../../components/admin/settings/sidebars/accountSidebar";
-import AdminNotifications from "../../../../../../components/admin/settings/content/account/adminNotifications";
-import Language from "../../../../../../components/ui/profile/language";
 import InformationSidebar from "../../../../../../components/admin/settings/sidebars/informationSidebar";
 import { BiArrowBack } from "react-icons/bi";
 import Link from "next/link";
 
 const EditProfile = () => {
-  const router = useRouter();
   const { isAuthenticated, user } = useAuth();
+  const router = useRouter();
   useEffect(() => {
-    if (!isAuthenticated) {
-      router.push("/login"); //if not logged in redirect to login page
-    }
-  }, [isAuthenticated, router]);
+    if (!isAuthenticated) router.push("/login"); //redirect to login
+    if (!user.roles.includes("admin")) router.push("/"); //redirect to user page
+  }, [router]);
 
   // Rest of your code...
 
@@ -107,6 +100,17 @@ const EditProfile = () => {
                   <li>Step-by-step guides</li>
                   <li>Product retunrs and size policies</li>
                 </ul>
+                <div className="message">
+                  <button
+                    onClick={() =>
+                      router.push(
+                        "/admin/settings/information/customer-support/message"
+                      )
+                    }
+                  >
+                    Message Box
+                  </button>
+                </div>
               </div>
             </div>
           </div>

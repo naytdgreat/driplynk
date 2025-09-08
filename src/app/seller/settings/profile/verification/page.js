@@ -1,0 +1,141 @@
+"use client";
+
+import "../../../../../../src/styles/styles.css";
+import { useState, useEffect, act } from "react";
+
+import { useDispatch, useSelector } from "react-redux";
+import { setActiveProfileTab } from "@/redux/actions/uiActions";
+import {
+  selectActiveProfileTab,
+  selectActiveProfileContent,
+} from "@/redux/selectors/uiSelectors";
+
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/hooks/useAuth";
+import { Toast, useToast } from "@/hooks/toast";
+import AdminProfileSidebar from "../../../../../../components/seller/settings/sidebars/profileSidebar";
+import { PiPlusLight } from "react-icons/pi";
+import AdminCard from "../../../../../../components/admin/adminCard";
+import api from "@/api/api";
+import AddSubAdmin from "../../../../../../components/seller/addSubAdmin";
+import SellerSidebar from "../../../../../../components/seller/sidebar/sidebar";
+import SellerNavigation from "../../../../../../components/seller/navigation/sellerNavigation";
+
+const SellerVerification = () => {
+  const { toasts, addToast, removeToast } = useToast();
+  const { isAuthenticated, user } = useAuth();
+  const router = useRouter();
+  useEffect(() => {
+    if (!isAuthenticated) router.push("/login"); //redirect to login
+    if (!user.roles.includes("admin")) router.push("/"); //redirect to user page
+  }, [router]);
+
+  // Rest of your code...
+  const [showAdd, setShowAdd] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [users, setUsers] = useState([]);
+
+  const fetchUsers = async () => {
+    try {
+      setLoading(true);
+      const response = await api.get("/dashboard/users", {
+        params: { role: "sub_admin" },
+      });
+      const retrievedData = response?.data?.data || [];
+      setUsers(retrievedData.users);
+    } catch (error) {
+      console.error("Failed to fetch protected data:", error);
+      if (error.response.data.statusCode === 404) {
+        setUsers([]);
+      }
+      return error;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchUsers();
+  }, []);
+
+  const handleSuccessfulAdd = () => {
+    setShowAdd(false);
+    fetchUsers();
+  };
+
+  const deleteCart = async (userId) => {
+    try {
+      const response = await api.delete(`/dashboard/sub-admin/${userId}`);
+      if (response.data.statusCode === 200) {
+        return true;
+      }
+    } catch (error) {
+      console.error("Failed to delete", error);
+      return false;
+      //show login modal
+    }
+  };
+
+  const handleDeleteSubAdmin = (id) => {
+    if (deleteCart(id)) {
+      addToast("Sub-Admin Deleted", { type: "success" });
+      setTimeout(() => {
+        fetchUsers();
+      }, 1500);
+    } else {
+      addToast("Unable to delete user", {
+        type: "error",
+      });
+    }
+  };
+
+  return (
+    <div className="admin">
+      <SellerSidebar />
+      <main>
+        <SellerNavigation />
+        <div className="content">
+          <div className="top-head">
+            <div className="left">
+              <h2>Settings</h2>
+              <span>Personalize your account</span>
+            </div>
+          </div>
+          <div className="profile-tabs admin">
+            <div className="container">
+              <div className="active">Profile</div>
+              <div
+                onClick={() => router.push("/admin/settings/account")}
+                className=""
+              >
+                Account Settings
+              </div>
+              <div
+                onClick={() => router.push("/admin/settings/information")}
+                className=""
+              >
+                Information
+              </div>
+            </div>
+          </div>
+          <div style={{ padding: "0px" }} className="pro-content">
+            <div className="sidebar-stage">
+              <AdminProfileSidebar />
+            </div>
+            <div className="content-stage">seller verification stage</div>
+          </div>
+        </div>
+      </main>
+
+      {showAdd && (
+        <AddSubAdmin
+          onSuccess={() => handleSuccessfulAdd()}
+          onClose={() => setShowAdd(false)}
+        />
+      )}
+      <Toast toasts={toasts} removeToast={removeToast} />
+    </div>
+  );
+};
+
+export default SellerVerification;
