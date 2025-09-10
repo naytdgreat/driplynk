@@ -13,6 +13,7 @@ import { useRouter } from "next/navigation";
 import { Toast, useToast } from "@/hooks/toast";
 import { setTempData } from "@/redux/actions/uiActions";
 import { useDispatch } from "react-redux";
+import RadioWithLabel from "../../../components/ui/forms/radioWithLabel";
 
 const SignupPage = () => {
   const dispatch = useDispatch();
@@ -27,6 +28,9 @@ const SignupPage = () => {
     formState: { errors },
   } = useForm({
     mode: "onChange",
+    defaultValues: {
+      role: "user", // Set default value here
+    },
   });
 
   const passwordValue = watch("password");
@@ -37,8 +41,9 @@ const SignupPage = () => {
     try {
       delete data.agree;
       delete data.confirmPassword;
-      data.timezone = Intl.DateTimeFormat().resolvedOptions().timeZone; // get timezone
 
+      data.timezone = Intl.DateTimeFormat().resolvedOptions().timeZone; // get timezone
+      console.log("Form Data Submitted: ", data);
       const response = await fetch(
         "https://driplynkapi.coderigi.co/v1/auth/register",
         {
@@ -151,6 +156,24 @@ const SignupPage = () => {
                     value === passwordValue || "Passwords do not match",
                 })}
               />
+              <div className="radios">
+                <RadioWithLabel
+                  name="role"
+                  value="user"
+                  checked={watch("role") === "user"}
+                  label="Customer Account"
+                  {...register("role", {})}
+                  errors={errors.role}
+                />
+                <RadioWithLabel
+                  name="role"
+                  value="retailer"
+                  checked={watch("role") === "retailer"}
+                  label="Seller Account"
+                  {...register("role", {})}
+                  errors={errors.role}
+                />
+              </div>
 
               <CheckboxWithLabel
                 name="agree"
@@ -175,9 +198,7 @@ const SignupPage = () => {
                   !watch("agree")
                 }
               />
-
               <DividerWithText text="OR" />
-
               <div className="social-signups">
                 <button type="button">
                   <img src="/images/icons/apple-logo.svg" />

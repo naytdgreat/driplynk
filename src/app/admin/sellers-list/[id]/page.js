@@ -155,6 +155,7 @@ const SellerProfilePage = ({ params }) => {
       const response = await api.get(`/dashboard/seller/${sellerId}`, {});
       const retrievedData = response?.data?.data || [];
       setSeller(retrievedData);
+      setSocials(retrievedData.socials || []);
     } catch (error) {
       console.error("Failed to fetch protected data:", error);
       return error;
@@ -309,7 +310,7 @@ const SellerProfilePage = ({ params }) => {
                   <BsArrowLeft
                     style={{ cursor: "pointer" }}
                     onClick={() => router.push("/admin/sellers-list")}
-                  />{" "}
+                  />
                   Back to Seller List
                 </span>
                 <h2>Seller Profile</h2>

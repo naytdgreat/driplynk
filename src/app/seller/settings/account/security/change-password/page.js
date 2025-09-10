@@ -4,23 +4,10 @@ import "../../../../../../../src/styles/styles.css";
 import "../../../../../../../src/styles/login.css";
 import { useState, useEffect, act } from "react";
 
-import { useDispatch, useSelector } from "react-redux";
-import { setActiveProfileTab } from "@/redux/actions/uiActions";
-import {
-  selectActiveProfileTab,
-  selectActiveProfileContent,
-} from "@/redux/selectors/uiSelectors";
-
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 
-import AdminNavigation from "../../../../../../../components/admin/navigation/adminNavigation";
-import AdminSidebar from "../../../../../../../components/admin/sidebar/sidebar";
-import AdminProfileSidebar from "../../../../../../../components/admin/settings/sidebars/profileSidebar";
-import ProfileEdit from "../../../../../../../components/ui/profile/contents/profileEdit";
-import AdminProfileEdit from "../../../../../../../components/admin/settings/content/profile/profileEdit";
-import AdminAccountSidebar from "../../../../../../../components/admin/settings/sidebars/accountSidebar";
-import AdminNotifications from "../../../../../../../components/admin/settings/content/account/adminNotifications";
+import AdminAccountSidebar from "../../../../../../../components/seller/settings/sidebars/accountSidebar";
 import Input from "../../../../../../../components/ui/forms/input";
 import api from "@/api/api";
 import { Toast, useToast } from "@/hooks/toast";
@@ -72,7 +59,7 @@ const EditProfile = () => {
     if (response.statusCode === 200) {
       addToast("Password changed successfully", { type: "success" });
       setTimeout(() => {
-        router.push("/admin/settings/account/security");
+        router.push("/seller/settings/account/security");
       }, 1500);
     } else {
       addToast(response.errors.error || "Failed to change password", {
@@ -96,16 +83,16 @@ const EditProfile = () => {
           </div>
           <div className="profile-tabs admin">
             <div className="container">
-              <div onClick={() => router.push("/admin/settings/profile")}>
+              <div onClick={() => router.push("/seller/settings/profile")}>
                 Profile
               </div>
               <div
                 className="active"
-                onClick={() => router.push("/admin/settings/account")}
+                onClick={() => router.push("/seller/settings/account")}
               >
                 Account Settings
               </div>
-              <div onClick={() => router.push("/admin/settings/information")}>
+              <div onClick={() => router.push("/seller/settings/information")}>
                 Information
               </div>
             </div>

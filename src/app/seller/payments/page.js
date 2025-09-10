@@ -98,7 +98,7 @@ const PaymentsPage = () => {
   const fetchPaymentStatistics = async () => {
     try {
       setStatsLoading(true);
-      const response = await api.get("/dashboard/payments-statistics", {});
+      const response = await api.get("/retailer/payments-statistics", {});
       const retrievedData = response?.data?.data || {};
       setPaymentStatistics({
         totalSales: retrievedData.total_sales,
@@ -134,7 +134,7 @@ const PaymentsPage = () => {
   const fetchOrders = async () => {
     try {
       setLoading(true);
-      const response = await api.get("/dashboard/payments", {
+      const response = await api.get("/retailer/payments", {
         params: queryParams,
       });
       const retrievedData = response?.data?.data || [];

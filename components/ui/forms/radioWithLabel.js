@@ -1,22 +1,8 @@
-const RadioWithLabel = ({
-  type,
-  name,
-  label,
-  checked,
-  errors,
-  onChange,
-  ...rest
-}) => {
+const RadioWithLabel = ({ name, label, value, errors, ...rest }) => {
   return (
     <div className="form-group radio-with-label">
       <label>
-        <input
-          name={name}
-          type="radio"
-          checked={checked}
-          onChange={onChange}
-          {...rest}
-        />
+        <input name={name} type="radio" value={value} {...rest} />
         {label}
       </label>
       {errors && (

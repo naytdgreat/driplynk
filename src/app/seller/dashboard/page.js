@@ -4,7 +4,7 @@ import "../../../styles/admin.css";
 import { PiCalendarBlank, PiCubeLight } from "react-icons/pi";
 import { BiExpandVertical, BiFontSize } from "react-icons/bi";
 import { MdArrowForwardIos } from "react-icons/md";
-import { RiCheckboxCircleFill } from "react-icons/ri";
+import { RiBook3Line, RiCheckboxCircleFill } from "react-icons/ri";
 
 import { HiOutlinePlusSmall } from "react-icons/hi2";
 import { RiStarSmileLine } from "react-icons/ri";
@@ -21,7 +21,12 @@ import BadgeWithIcon from "../../../../components/ui/common/badgeWithIcon";
 import { PiIntersectThreeLight } from "react-icons/pi";
 import { TbPointFilled } from "react-icons/tb";
 import { BsJournalText } from "react-icons/bs";
-import { FaRegCircle } from "react-icons/fa";
+import {
+  FaInstagramSquare,
+  FaRegCircle,
+  FaTiktok,
+  FaYoutube,
+} from "react-icons/fa";
 import { CiCalendar } from "react-icons/ci";
 import { GoClock } from "react-icons/go";
 import { TbHanger } from "react-icons/tb";
@@ -48,6 +53,7 @@ import CustomSelect from "../../../../components/ui/forms/select";
 import { useAuth } from "@/hooks/useAuth";
 import SellerSidebar from "../../../../components/seller/sidebar/sidebar";
 import SellerNavigation from "../../../../components/seller/navigation/sellerNavigation";
+import { FaXTwitter } from "react-icons/fa6";
 
 const Dashboard = () => {
   const router = useRouter();
@@ -57,39 +63,24 @@ const Dashboard = () => {
     if (!user.roles.includes("admin")) router.push("/"); //redirect to user page
   }, [router]);
   const [loading, setLoading] = useState(false);
-  const [salesGrowthLoading, setSalesGrowthLoading] = useState(false);
-  const [orderGrowthLoading, setOrderGrowthLoading] = useState(false);
+  const [paymentStatsLoading, setPaymentStatsLoading] = useState(false);
+  const [orderStatsLoading, setOrderStatsLoading] = useState(false);
   const [customerGrowthLoading, setCustomerGrowthLoading] = useState(false);
   const [retailerGrowthLoading, setRetailerGrowthLoading] = useState(false);
   const [mostSellingProductsLoading, setMostSellingProductsLoading] =
     useState(false);
   const [salesOverviewLoading, setSalesOverviewLoading] = useState(false);
-  const [sellersLoading, setSellersLoading] = useState(false);
   const [usersLoading, setUsersLoading] = useState(false);
   const [ordersLoading, setOrdersLoading] = useState(false);
   const [productsLoading, setProductsLoading] = useState(false);
 
   const [pagination, setPagination] = useState({});
   const [currentPage, setCurrentPage] = useState(1);
-  const [mostSellingProducts, setMostSellingProducts] = useState([]);
-  const [salesGrowth, setSalesGrowth] = useState([]);
-  const [orderGrowth, setOrderGrowth] = useState({
-    currentOrders: 0,
-    previousOrders: 0,
-    percentageOrders: 0,
-  });
-  const [customerGrowth, setCustomerGrowth] = useState({
-    currentCustomers: 0,
-    previousCustomers: 0,
-    percentageCustomers: 0,
-  });
-  const [retailerGrowth, setRetailerGrowth] = useState({
-    currentRetailers: 0,
-    previousRetailers: 0,
-    percentageRetailers: 0,
-  });
+  const [paymentStatistics, setPaymentStatistics] = useState(null);
+
+  const [orderStatistics, setOrderStatistics] = useState(null);
+
   const [salesOverview, setSalesOverview] = useState([]);
-  const [sellers, setSellers] = useState([]);
   const [users, setUsers] = useState([]);
   const [orders, setOrders] = useState([]);
   const [products, setProducts] = useState([]);
@@ -98,97 +89,51 @@ const Dashboard = () => {
   });
   const [years, setYears] = useState(getYearRange(2024));
 
-  const fetchSalesGrowth = async () => {
+  const fetchPaymentStatistics = async () => {
     try {
-      setSalesGrowthLoading(true);
+      setPaymentStatsLoading(true);
       const response = await api.get("/dashboard/sales-growth-rate", {});
       const retrievedData = response?.data?.data || {};
-      setSalesGrowth({
-        currentSales: retrievedData.current_sales,
-        previousSales: retrievedData.previous_sales,
-        percentageChange: retrievedData.percentage_change,
+      setPaymentStatistics({
+        total_sales: retrievedData.total_sales,
+        total_payments: retrievedData.total_payment,
+        new_payment: retrievedData.new_payment,
+        total_customers: retrievedData.total_customers,
+        percentage_change: retrievedData.percentage_change || {},
       });
     } catch (error) {
       console.error("Failed to fetch protected data:", error);
       return error;
     } finally {
-      setSalesGrowthLoading(false);
-    }
-  };
-  const fetchOrderGrowth = async () => {
-    try {
-      setOrderGrowthLoading(true);
-      const response = await api.get("/dashboard/order-growth-rate", {});
-      const retrievedData = response?.data?.data || {};
-      setOrderGrowth({
-        currentOrders: retrievedData.current_orders,
-        previousOrders: retrievedData.previous_orders,
-        percentageChange: retrievedData.percentage_change,
-      });
-    } catch (error) {
-      console.error("Failed to fetch protected data:", error);
-      return error;
-    } finally {
-      setOrderGrowthLoading(false);
-    }
-  };
-  const fetchCustomerGrowth = async () => {
-    try {
-      setCustomerGrowthLoading(true);
-      const response = await api.get("/dashboard/users-growth-rate", {});
-      const retrievedData = response?.data?.data || {};
-      setCustomerGrowth({
-        currentCustomers: retrievedData.current_customers,
-        previousCustomers: retrievedData.previous_customers,
-        percentageChange: retrievedData.percentage_change,
-      });
-    } catch (error) {
-      console.error("Failed to fetch protected data:", error);
-      return error;
-    } finally {
-      setCustomerGrowthLoading(false);
-    }
-  };
-  const fetchRetailerGrowth = async () => {
-    try {
-      setRetailerGrowthLoading(true);
-      const response = await api.get("/dashboard/retailers-growth-rate", {});
-      const retrievedData = response?.data?.data || {};
-      setRetailerGrowth({
-        currentRetailers: retrievedData.current_retailers,
-        previousRetailers: retrievedData.previous_retailers,
-        percentageChange: retrievedData.percentage_change,
-      });
-    } catch (error) {
-      console.error("Failed to fetch protected data:", error);
-      return error;
-    } finally {
-      setRetailerGrowthLoading(false);
+      setPaymentStatsLoading(false);
     }
   };
 
-  const fetchMostSellingProducts = async () => {
+  const fetchOrderStatistics = async () => {
     try {
-      setMostSellingProductsLoading(true);
-      const year = new Date(Date.now()).getFullYear();
-      const response = await api.get("/dashboard/top-selling-products", {
-        params: { limit: 6, year: year },
-      });
+      setOrderStatsLoading(true);
+      const response = await api.get("/dashboard/order-growth-rate", {});
       const retrievedData = response?.data?.data || {};
-      setMostSellingProducts(retrievedData.products);
+      setOrderStatistics({
+        total_orders: retrievedData.total_orders,
+        new_orders: retrievedData.new_orders,
+        delivered_orders: retrievedData.delivered_orders,
+        total_customers: retrievedData.total_customers,
+        percentage_change: retrievedData.percentage_change || {},
+      });
     } catch (error) {
       console.error("Failed to fetch protected data:", error);
       return error;
     } finally {
-      setMostSellingProductsLoading(false);
+      setOrderStatsLoading(false);
     }
   };
 
   const fetchSalesOverview = async () => {
     try {
       setSalesOverviewLoading(true);
-      const response = await api.get("/dashboard/sales-overview", {
-        params: { limit: 3, year: selectedYear },
+      const response = await api.get("/retailer/sales-overview", {
+        params: { year: selectedYear },
       });
       const retrievedData = response?.data?.data || {};
       setSalesOverview(retrievedData);
@@ -200,51 +145,15 @@ const Dashboard = () => {
     }
   };
 
-  const fetchSellers = async () => {
-    try {
-      setSellersLoading(true);
-      const response = await api.get("/dashboard/sellers", {
-        params: {
-          page: 1,
-          limit: 6,
-        },
-      });
-      const retrievedData = response?.data?.data || [];
-      setSellers(retrievedData.sellers);
-    } catch (error) {
-      console.error("Failed to fetch protected data:", error);
-      return error;
-    } finally {
-      setSellersLoading(false);
-    }
-  };
-
-  const fetchUsers = async () => {
-    try {
-      setUsersLoading(true);
-      const response = await api.get("/dashboard/users", {
-        params: {
-          page: 1,
-          limit: 6,
-        },
-      });
-      const retrievedData = response?.data?.data || [];
-      setUsers(retrievedData.users);
-    } catch (error) {
-      console.error("Failed to fetch protected data:", error);
-      return error;
-    } finally {
-      setUsersLoading(false);
-    }
-  };
-
   const fetchOrders = async () => {
     try {
       setOrdersLoading(true);
-      const response = await api.get("/dashboard/orders", {
+      const response = await api.get("/retailer/orders", {
         params: {
+          payment_status: "all",
+          status: "all",
           page: 1,
-          limit: 4,
+          per_page: 4,
         },
       });
       const retrievedData = response?.data?.data || [];
@@ -260,7 +169,7 @@ const Dashboard = () => {
   const fetchProducts = async () => {
     try {
       setProductsLoading(true);
-      const response = await api.get("/dashboard/products", {
+      const response = await api.get("/retailer/products", {
         params: {
           page: currentPage,
         },
@@ -275,14 +184,31 @@ const Dashboard = () => {
     }
   };
 
+  const [sellerProfile, setSellerProfile] = useState(null);
+  const [userInfo, setUserInfo] = useState(null);
+  const [sellerLoading, setSellerLoading] = useState(false);
+
+  const fetchUserInfo = async (more = false) => {
+    try {
+      setSellerLoading(true);
+      const response = await api.get("/retailer/profile");
+      const retrievedInfo = response?.data?.data || [];
+      setSellerProfile(retrievedInfo.retailer_profile);
+    } catch (error) {
+      console.error("Failed to fetch protected data:", error);
+      return error;
+    } finally {
+      setSellerLoading(false);
+    }
+  };
+
   useEffect(() => {
-    fetchSalesGrowth();
-    fetchOrderGrowth();
-    fetchCustomerGrowth();
-    fetchRetailerGrowth();
-    fetchMostSellingProducts();
-    fetchSellers();
-    fetchUsers();
+    fetchUserInfo();
+  }, []);
+
+  useEffect(() => {
+    fetchPaymentStatistics();
+    fetchOrderStatistics();
     fetchOrders();
     fetchProducts();
   }, []);
@@ -325,7 +251,7 @@ const Dashboard = () => {
     <div className="admin">
       <SellerSidebar />
       <main>
-        <SellerNavigation />
+        {!sellerLoading && <SellerNavigation user={userInfo} />}
         <div className="content">
           <div className="top-head">
             <div className="left">
@@ -337,148 +263,276 @@ const Dashboard = () => {
             </button>
           </div>
           <div className="summaries">
-            {salesGrowthLoading ? (
-              ""
-            ) : (
+            {paymentStatsLoading ? (
+              <div>Loading payment statistics...</div>
+            ) : paymentStatistics ? (
               <div>
                 <span className="top">Total Sales</span>
-                <h2>${salesGrowth.currentSales}</h2>
-                <Badge
-                  type={salesGrowth.percentageChange > 0 ? "success" : "danger"}
-                  text={`${salesGrowth.percentageChange}%`}
-                />
-              </div>
-            )}
-            {orderGrowthLoading ? (
-              ""
-            ) : (
-              <div>
-                <span className="top">Total Orders</span>
-                <h2>{orderGrowth.currentOrders}</h2>
-                <Badge
-                  type={orderGrowth.percentageChange > 0 ? "success" : "danger"}
-                  text={`${orderGrowth.percentageChange}%`}
-                />
-              </div>
-            )}
-            {customerGrowthLoading ? (
-              ""
-            ) : (
-              <div>
-                <span className="top">Total Customers</span>
-                <h2>{customerGrowth.currentCustomers}</h2>
+                <h2>${paymentStatistics.total_sales || 0}</h2>
                 <Badge
                   type={
-                    customerGrowth.percentageChange > 0 ? "success" : "danger"
+                    (paymentStatistics.percentage_change?.total_sales || 0) > 0
+                      ? "success"
+                      : "danger"
                   }
-                  text={`${customerGrowth.percentageChange}%`}
+                  text={`${
+                    paymentStatistics.percentage_change?.total_sales || 0
+                  }%`}
                 />
               </div>
+            ) : (
+              <div>No payment data available</div>
             )}
 
-            {orderGrowthLoading ? (
-              ""
+            {orderStatsLoading ? (
+              <div>Loading order statistics...</div>
+            ) : orderStatistics ? (
+              <>
+                <div>
+                  <span className="top">Total Orders</span>
+                  <h2>{orderStatistics.total_orders || 0}</h2>
+                  <Badge
+                    type={
+                      (orderStatistics.percentage_change?.total_orders || 0) > 0
+                        ? "success"
+                        : "danger"
+                    }
+                    text={`${
+                      orderStatistics.percentage_change?.total_orders || 0
+                    }%`}
+                  />
+                </div>
+                <div>
+                  <span className="top">Total Customers</span>
+                  <h2>{orderStatistics.total_customers || 0}</h2>
+                  <Badge
+                    type={
+                      (orderStatistics.percentage_change?.total_customers ||
+                        0) > 0
+                        ? "success"
+                        : "danger"
+                    }
+                    text={`${
+                      orderStatistics.percentage_change?.total_customers || 0
+                    }%`}
+                  />
+                </div>
+              </>
             ) : (
-              <div>
-                <span className="top">Total Vendors</span>
-                <h2>{retailerGrowth.currentRetailers}</h2>
-                <Badge
-                  type={
-                    retailerGrowth.percentageChange > 0 ? "success" : "danger"
-                  }
-                  text={`${retailerGrowth.percentageChange}%`}
-                />
-              </div>
+              <div>No order data available</div>
             )}
           </div>
           <div className="overview">
-            <div className={`large`}>
-              <header className={`border`}>
-                <div>
+            {sellerLoading ? (
+              <div>Loading...</div>
+            ) : sellerProfile ? (
+              <div
+                style={{ marginBottom: "20px" }}
+                className="badge-verify athird"
+              >
+                <header style={{ justifyContent: "flex-start" }}>
                   <RiStarSmileLine />
-                  <h4>Most Sold Product</h4>
-                </div>
-                <button onClick={() => router.push("/admin/inventory")}>
-                  See All
-                </button>
-              </header>
-              <div className="products">
-                {mostSellingProductsLoading && (
-                  <div className="loading">Loading...</div>
+                  <h4>Verification Badge</h4>
+                </header>
+                {sellerProfile.status === "verified" &&
+                  sellerProfile.category === "SR" && (
+                    <div className="verified">
+                      <span>Verified</span>
+                      <div
+                        style={{ width: "auto" }}
+                        className="badge-container"
+                      >
+                        <img
+                          className="verified-badge"
+                          src="/images/illustrations/verified-badge.png"
+                        />
+                        <div>
+                          <span>
+                            <img
+                              style={{ width: "85px", height: "85px" }}
+                              className="retailer-logo"
+                              src={
+                                sellerProfile.avatar
+                                  ? sellerProfile.avatar
+                                  : "/images/illustrations/nike-logo.png"
+                              }
+                            />
+                          </span>
+                        </div>
+                      </div>
+                      <div className="socials">
+                        {(() => {
+                          const instagram = sellerProfile.socials?.find(
+                            (social) => social.platform === "instagram"
+                          );
+                          return (
+                            instagram && (
+                              <FaInstagramSquare
+                                onClick={() =>
+                                  window.open(instagram.link, "_blank")
+                                }
+                              />
+                            )
+                          );
+                        })()}
+
+                        {(() => {
+                          const tiktok = sellerProfile.socials?.find(
+                            (social) => social.platform === "tiktok"
+                          );
+                          return (
+                            tiktok && (
+                              <FaTiktok
+                                onClick={() =>
+                                  window.open(tiktok.link, "_blank")
+                                }
+                              />
+                            )
+                          );
+                        })()}
+
+                        {(() => {
+                          const twitter = sellerProfile.socials?.find(
+                            (social) => social.platform === "x"
+                          );
+                          return (
+                            twitter && (
+                              <FaXTwitter
+                                onClick={() =>
+                                  window.open(twitter.link, "_blank")
+                                }
+                              />
+                            )
+                          );
+                        })()}
+
+                        {(() => {
+                          const youtube = sellerProfile.socials?.find(
+                            (social) => social.platform === "youtube"
+                          );
+                          return (
+                            youtube && (
+                              <FaYoutube
+                                onClick={() =>
+                                  window.open(youtube.link, "_blank")
+                                }
+                              />
+                            )
+                          );
+                        })()}
+                      </div>
+                    </div>
+                  )}
+                {sellerProfile.status === "verified" &&
+                  sellerProfile.category === "API" && (
+                    <div className="verified">
+                      <span>Verified</span>
+                      <div
+                        style={{ width: "auto" }}
+                        className="badge-container"
+                      >
+                        <img
+                          className="verified-badge"
+                          src="/images/illustrations/verified-api.png"
+                        />
+                        <div>
+                          <span>
+                            <img
+                              style={{ width: "85px", height: "85px" }}
+                              className="retailer-logo"
+                              src={
+                                sellerProfile.avatar
+                                  ? sellerProfile.avatar
+                                  : "/images/illustrations/nike-logo.png"
+                              }
+                            />
+                          </span>
+                        </div>
+                      </div>
+                      <div className="socials">
+                        {(() => {
+                          const instagram = sellerProfile.socials?.find(
+                            (social) => social.platform === "instagram"
+                          );
+                          return (
+                            instagram && (
+                              <FaInstagramSquare
+                                onClick={() =>
+                                  window.open(instagram.link, "_blank")
+                                }
+                              />
+                            )
+                          );
+                        })()}
+
+                        {(() => {
+                          const tiktok = sellerProfile.socials?.find(
+                            (social) => social.platform === "tiktok"
+                          );
+                          return (
+                            tiktok && (
+                              <FaTiktok
+                                onClick={() =>
+                                  window.open(tiktok.link, "_blank")
+                                }
+                              />
+                            )
+                          );
+                        })()}
+
+                        {(() => {
+                          const twitter = sellerProfile.socials?.find(
+                            (social) => social.platform === "x"
+                          );
+                          return (
+                            twitter && (
+                              <FaXTwitter
+                                onClick={() =>
+                                  window.open(twitter.link, "_blank")
+                                }
+                              />
+                            )
+                          );
+                        })()}
+
+                        {(() => {
+                          const youtube = sellerProfile.socials?.find(
+                            (social) => social.platform === "youtube"
+                          );
+                          return (
+                            youtube && (
+                              <FaYoutube
+                                onClick={() =>
+                                  window.open(youtube.link, "_blank")
+                                }
+                              />
+                            )
+                          );
+                        })()}
+                      </div>
+                    </div>
+                  )}
+                {sellerProfile.status !== "verified" && (
+                  <div className="unverified">
+                    <img src="/images/illustrations/unverified.png" />
+                    <span
+                      style={{
+                        cursor: "pointer",
+                        color: "#335cff",
+                        textDecoration: "underline",
+                      }}
+                      onClick={() =>
+                        router.push("/seller/settings/profile/verification")
+                      }
+                    >
+                      Verify brand
+                    </span>
+                  </div>
                 )}
-                {!mostSellingProductsLoading && mostSellingProducts.length > 0
-                  ? (() => {
-                      const topSellingProducts = chunkArray(
-                        mostSellingProducts,
-                        {
-                          chunkSize: 3,
-                          numChunks: 2,
-                        }
-                      );
-                      console.log(topSellingProducts);
-                      return (
-                        <>
-                          {topSellingProducts &&
-                          topSellingProducts.length > 0 ? (
-                            <>
-                              <div className="procont">
-                                {topSellingProducts[0]?.map((product) => (
-                                  <div key={product.id}>
-                                    <div>
-                                      <img
-                                        src={
-                                          product.product_variants[0]?.images
-                                            ?.main_image || "/placeholder.png"
-                                        }
-                                        alt={product.name}
-                                      />
-                                      <div>
-                                        <h5>{trimString(product.name, 40)}</h5>
-                                        <span>{product.brand}</span>
-                                      </div>
-                                    </div>
-                                    <span>
-                                      ${formatToNumber(product.total_sales)}{" "}
-                                      Sales
-                                    </span>
-                                  </div>
-                                ))}
-                              </div>
-                              <div className="divide"></div>
-                              <div className="procont">
-                                {topSellingProducts[1]?.map((product) => (
-                                  <div key={product.id}>
-                                    <div>
-                                      <img
-                                        src={
-                                          product.product_variants[0]?.images
-                                            ?.main_image || "/placeholder.png"
-                                        }
-                                        alt={product.name}
-                                      />
-                                      <div>
-                                        <h5>{trimString(product.name, 60)}</h5>
-                                        <span>{product.brand}</span>
-                                      </div>
-                                    </div>
-                                    <span>
-                                      ${formatToNumber(product.total_sales)}{" "}
-                                      Sales
-                                    </span>
-                                  </div>
-                                ))}
-                              </div>
-                            </>
-                          ) : (
-                            <div>No products available</div>
-                          )}
-                        </>
-                      );
-                    })()
-                  : null}
               </div>
-            </div>
-            <div className={`small`}>
+            ) : null}
+
+            <div className={`twothird`}>
               <header>
                 <div>
                   <BsFileEarmarkBarGraph />
@@ -517,17 +571,11 @@ const Dashboard = () => {
                         <RiArrowRightUpFill style={{ color: color.dark }} />
                       </span>
                       <div>
-                        <h6>{item.category_name.toUpperCase()}</h6>
+                        <h6>{item.category_name?.toUpperCase()}</h6>
                         <div>
                           <span className="amount">
-                            ${item.total_sales.toLocaleString()}
+                            ${item.total_sales?.toLocaleString() || 0}
                           </span>
-                          {/* <Badge
-                            type={
-                              item.percentageChange > 0 ? "success" : "danger"
-                            }
-                            text={`${item.percentageChange}%`}
-                          /> */}
                         </div>
                       </div>
                     </div>
@@ -537,316 +585,6 @@ const Dashboard = () => {
             </div>
           </div>
           <div className="overview">
-            <div className={`large`}>
-              <header className={`border`}>
-                <div>
-                  <RiStore2Line />
-                  <h4>New Sellers</h4>
-                </div>
-                <button onClick={() => router.push("/admin/sellers-list")}>
-                  See All
-                </button>
-              </header>
-              {sellersLoading ? (
-                <div>Loading sellers...</div>
-              ) : (
-                <table className="admintable">
-                  <thead>
-                    <tr>
-                      <th>
-                        <div className="theader">
-                          <span>Seller Name</span>
-                          <RiExpandUpDownLine
-                            onClick={() => handleSort("name")}
-                          />
-                        </div>
-                      </th>
-                      <th>
-                        <div className="theader">
-                          <span>Category</span>
-                          <RiExpandUpDownLine
-                            onClick={() => handleSort("category")}
-                          />
-                        </div>
-                      </th>
-
-                      <th>
-                        <div className="theader">
-                          <span>Date</span>
-                          <RiExpandUpDownLine
-                            onClick={() => handleSort("date")}
-                          />
-                        </div>
-                      </th>
-                      <th>
-                        <div className="theader">
-                          <span>Status</span>
-                          <RiExpandUpDownLine
-                            onClick={() => handleSort("status")}
-                          />
-                        </div>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {sellers.length > 0 ? (
-                      sellers.map((seller) => {
-                        const dateTime = seller.created_at.split(" ");
-                        const date = dateTime[0];
-                        return (
-                          <tr key={seller.id}>
-                            <td width={"300px"}>
-                              <div className="card-one">
-                                <img
-                                  src={
-                                    seller.avatar
-                                      ? seller.avatar
-                                      : "/images/illustrations/avatar.png"
-                                  }
-                                />
-                                <div>
-                                  <h4>{trimString(seller.name, 60)}</h4>
-                                  <span>{seller.email}</span>
-                                </div>
-                              </div>
-                            </td>
-                            <td>
-                              {seller.category === "SR" && (
-                                <BulletWithBg
-                                  pointColor="rgba(51, 92, 255, 1)"
-                                  bgColor="rgba(235, 241, 255, 1)"
-                                  text={seller.category}
-                                  bRadius="6px"
-                                />
-                              )}
-                              {seller.category === "API" && (
-                                <BulletWithBg
-                                  pointColor="rgba(125, 82, 244, 1)"
-                                  bgColor="rgba(239, 235, 255, 1)"
-                                  text={seller.category}
-                                  bRadius="6px"
-                                />
-                              )}
-                            </td>
-
-                            <td>{formatDate(date)}</td>
-                            <td>
-                              {seller.status === "unverified" && (
-                                <BadgeWithIcon
-                                  text={cleanAndFormat(seller.status)}
-                                  type="error"
-                                  color="rgba(251, 55, 72, 1)"
-                                  bRadius="6px"
-                                  icon={
-                                    <MdError style={{ fontSize: "16px" }} />
-                                  }
-                                />
-                              )}
-                              {seller.status === "pending" && (
-                                <BadgeWithIcon
-                                  text={cleanAndFormat(seller.status)}
-                                  type="warning"
-                                  color="rgba(255, 132, 71, 1)"
-                                  bRadius="6px"
-                                  icon={
-                                    <IoWarning style={{ fontSize: "16px" }} />
-                                  }
-                                />
-                              )}
-                              {seller.status === "verified" && (
-                                <BadgeWithIcon
-                                  text={cleanAndFormat(seller.status)}
-                                  type="success"
-                                  color="rgba(31, 193, 107, 1)"
-                                  bRadius="6px"
-                                  icon={
-                                    <RiCheckboxCircleFill
-                                      style={{ fontSize: "16px" }}
-                                    />
-                                  }
-                                />
-                              )}
-                            </td>
-                          </tr>
-                        );
-                      })
-                    ) : (
-                      <tr>
-                        <td colSpan="8">No products found</td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              )}
-            </div>
-            <div className={`small`}>
-              <header className={`border`}>
-                <div>
-                  <PiCubeLight />
-                  <h4>Inventory</h4>
-                </div>
-                <button onClick={() => router.push("/admin/inventory")}>
-                  See All
-                </button>
-              </header>
-              <div className="invent-overview">
-                {products.length === 0 && !productsLoading ? (
-                  <div>No products found</div>
-                ) : (
-                  products.map((product) => (
-                    <div key={product.id}>
-                      <img
-                        src={product.product_variants[0].images.main_image}
-                      />
-                      <div>
-                        <Link className="heading" href="/inventory/hoodie">
-                          {trimString(product.name, 60)}
-                        </Link>
-                        <Link
-                          className="subheading"
-                          href="/admin/inventory/hoodie"
-                        >
-                          {product.brand}
-                        </Link>
-                        <div>
-                          <div>
-                            <PiIntersectThreeLight />
-                            <span>{product.available_colors} Colors</span>
-                          </div>
-                          <TbPointFilled />
-                          <div>
-                            <PiCubeLight />
-                            <span>{product.available_stocks}</span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-          </div>
-          <div className="overview">
-            <div className={`large`}>
-              <header>
-                <div>
-                  <RiStore2Line />
-                  <h4>New Users</h4>
-                </div>
-                <button onClick={() => router.push("/admin/user-management")}>
-                  See All
-                </button>
-              </header>
-              {usersLoading ? (
-                <div>Loading...</div>
-              ) : (
-                <table className="admintable">
-                  <thead>
-                    <tr>
-                      <th>
-                        <div className="theader">
-                          <span>User ID</span>
-                          <RiExpandUpDownLine
-                            onClick={() => handleSort("id")}
-                          />
-                        </div>
-                      </th>
-                      <th>
-                        <div className="theader">
-                          <span>Name</span>
-                          <RiExpandUpDownLine
-                            onClick={() => handleSort("name")}
-                          />
-                        </div>
-                      </th>
-
-                      <th>
-                        <div className="theader">
-                          <span>Date</span>
-                          <RiExpandUpDownLine
-                            onClick={() => handleSort("date")}
-                          />
-                        </div>
-                      </th>
-
-                      <th>
-                        <div className="theader">
-                          <span>Status</span>
-                          <RiExpandUpDownLine
-                            onClick={() => handleSort("status")}
-                          />
-                        </div>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {users.length > 0 ? (
-                      users.map((user) => {
-                        const dateTime = user.created_at.split(" ");
-                        const date = dateTime[0];
-                        return (
-                          <tr key={user.id}>
-                            <td>
-                              <div className="t-checkbox">
-                                <span>{user.id}</span>
-                              </div>
-                            </td>
-                            <td width={"300px"}>
-                              <div className="card-one">
-                                <img
-                                  src={
-                                    user.avatar
-                                      ? user.avatar
-                                      : "/images/illustrations/avatar.png"
-                                  }
-                                />
-                                <div>
-                                  <h4>{user.name}</h4>
-                                  <span>{user.email}</span>
-                                </div>
-                              </div>
-                            </td>
-
-                            <td>{formatDate(date)}</td>
-
-                            <td>
-                              {user.status === "active" && (
-                                <BadgeWithIcon
-                                  text={cleanAndFormat(user.status)}
-                                  type="success"
-                                  color="rgba(31, 193, 107, 1)"
-                                  bRadius="6px"
-                                  icon={
-                                    <RiCheckboxCircleFill
-                                      style={{ fontSize: "16px" }}
-                                    />
-                                  }
-                                />
-                              )}
-                              {user.status === "pending" && (
-                                <BadgeWithIcon
-                                  text={cleanAndFormat(user.status)}
-                                  type="warning"
-                                  color="rgba(255, 132, 71, 1)"
-                                  bRadius="6px"
-                                  icon={
-                                    <IoWarning style={{ fontSize: "16px" }} />
-                                  }
-                                />
-                              )}
-                            </td>
-                          </tr>
-                        );
-                      })
-                    ) : (
-                      <tr>
-                        <td colSpan="8">No products found</td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              )}
-            </div>
             <div className={`small`}>
               <header className="border">
                 <div>
@@ -860,7 +598,7 @@ const Dashboard = () => {
                   <div>No orders found</div>
                 ) : (
                   orders.map((order) => {
-                    const dateTime = order.created_at.split(" ");
+                    const dateTime = order.created_at?.split(" ") || [];
                     const date = dateTime[0];
                     const time = dateTime[1];
 
@@ -884,7 +622,8 @@ const Dashboard = () => {
                           </div>
                           <div className="info">
                             <div>
-                              <TbHanger /> <span>{order.pieces} Pieces</span>
+                              <TbHanger />{" "}
+                              <span>{order.pieces || 0} Pieces</span>
                             </div>
                             <TbPointFilled />
                             <div>
@@ -923,6 +662,117 @@ const Dashboard = () => {
                   })
                 )}
               </div>
+            </div>
+            <div className={`large`}>
+              <header>
+                <div>
+                  <RiBook3Line />
+                  <h4>Inventory</h4>
+                </div>
+                <button onClick={() => router.push("/seller/inventory")}>
+                  See All
+                </button>
+              </header>
+              {productsLoading ? (
+                <div>Loading...</div>
+              ) : (
+                <table className="admintable">
+                  <thead>
+                    <tr>
+                      <th>
+                        <div className="theader">
+                          <span>Name</span>
+                          <RiExpandUpDownLine
+                            onClick={() => handleSort("name")}
+                          />
+                        </div>
+                      </th>
+
+                      <th>
+                        <div className="theader">
+                          <span>Counts</span>
+                          <RiExpandUpDownLine
+                            onClick={() => handleSort("counts")}
+                          />
+                        </div>
+                      </th>
+
+                      <th>
+                        <div className="theader">
+                          <span>Status</span>
+                          <RiExpandUpDownLine
+                            onClick={() => handleSort("status")}
+                          />
+                        </div>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {products.length > 0 ? (
+                      products.map((product) => {
+                        const dateTime = user.created_at?.split(" ") || [];
+                        const date = dateTime[0];
+                        return (
+                          <tr key={product.id}>
+                            <td width={"300px"}>
+                              <div className="card-one">
+                                <img
+                                  src={
+                                    product.product_variants[0].images
+                                      .main_image
+                                      ? product.product_variants[0].images
+                                          .main_image
+                                      : "/images/illustrations/avatar.png"
+                                  }
+                                />
+                                <div>
+                                  <h4>{product.name}</h4>
+                                  <span>{product.brand}</span>
+                                </div>
+                              </div>
+                            </td>
+
+                            <td>
+                              {product.available_stocks}/{product.total_stock}{" "}
+                            </td>
+
+                            <td>
+                              {product.status === "live" && (
+                                <BadgeWithIcon
+                                  text={cleanAndFormat(product.status)}
+                                  type="success"
+                                  color="rgba(31, 193, 107, 1)"
+                                  bRadius="6px"
+                                  icon={
+                                    <RiCheckboxCircleFill
+                                      style={{ fontSize: "16px" }}
+                                    />
+                                  }
+                                />
+                              )}
+                              {product.status === "pending" && (
+                                <BadgeWithIcon
+                                  text={cleanAndFormat(product.status)}
+                                  type="warning"
+                                  color="rgba(255, 132, 71, 1)"
+                                  bRadius="6px"
+                                  icon={
+                                    <IoWarning style={{ fontSize: "16px" }} />
+                                  }
+                                />
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })
+                    ) : (
+                      <tr>
+                        <td colSpan="8">No products found</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              )}
             </div>
           </div>
         </div>

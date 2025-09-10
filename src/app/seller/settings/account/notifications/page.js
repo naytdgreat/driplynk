@@ -13,13 +13,8 @@ import {
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 
-import AdminNavigation from "../../../../../../components/admin/navigation/adminNavigation";
-import AdminSidebar from "../../../../../../components/admin/sidebar/sidebar";
-import AdminProfileSidebar from "../../../../../../components/admin/settings/sidebars/profileSidebar";
-import ProfileEdit from "../../../../../../components/ui/profile/contents/profileEdit";
-import AdminProfileEdit from "../../../../../../components/admin/settings/content/profile/profileEdit";
-import AdminAccountSidebar from "../../../../../../components/admin/settings/sidebars/accountSidebar";
-import AdminNotifications from "../../../../../../components/admin/settings/content/account/adminNotifications";
+import AdminAccountSidebar from "../../../../../../components/seller/settings/sidebars/accountSidebar";
+import AdminNotifications from "../../../../../../components/seller/settings/content/account/adminNotifications";
 import SellerSidebar from "../../../../../../components/seller/sidebar/sidebar";
 import SellerNavigation from "../../../../../../components/seller/navigation/sellerNavigation";
 
@@ -47,16 +42,16 @@ const EditProfile = () => {
           </div>
           <div className="profile-tabs admin">
             <div className="container">
-              <div onClick={() => router.push("/admin/settings/profile")}>
+              <div onClick={() => router.push("/seller/settings/profile")}>
                 Profile
               </div>
               <div
                 className="active"
-                onClick={() => router.push("/admin/settings/account")}
+                onClick={() => router.push("/seller/settings/account")}
               >
                 Account Settings
               </div>
-              <div onClick={() => router.push("/admin/settings/information")}>
+              <div onClick={() => router.push("/seller/settings/information")}>
                 Information
               </div>
             </div>

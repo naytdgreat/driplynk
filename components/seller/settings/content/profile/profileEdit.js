@@ -7,18 +7,20 @@ import Backdrop from "../../../../ui/common/backdrop";
 import Input from "../../../../ui/forms/input";
 import { cleanAndFormat } from "@/common/commonFunctions";
 
-const AdminProfileEdit = () => {
+const SellerProfileEdit = () => {
   const { toasts, addToast, removeToast } = useToast();
   const [userAvatar, setUserAvatar] = useState(null);
+  const [sellerProfile, setSellerProfile] = useState(null);
   const [userInfo, setUserInfo] = useState(null);
   const [loading, setLoading] = useState(true);
 
   const fetchUserInfo = async (more = false) => {
     try {
-      const response = await api.get("/user/profile");
+      const response = await api.get("/retailer/profile");
       const retrievedInfo = response?.data?.data || [];
       setUserInfo(retrievedInfo.basic_profile);
-      setUserAvatar(retrievedInfo.basic_profile.avatar);
+      setUserAvatar(retrievedInfo.retailer_profile.avatar);
+      setSellerProfile(retrievedInfo.retailer_profile);
     } catch (error) {
       console.error("Failed to fetch protected data:", error);
       return error;
@@ -51,8 +53,21 @@ const AdminProfileEdit = () => {
   };
 
   const updateProfile = async (formData) => {
+    console.log("Form Data Submitted: ", formData);
+    const socials = [
+      { platform: "instagram", link: formData.instagram },
+      { platform: "tiktok", link: formData.tiktok },
+      { platform: "x", link: formData.x },
+      { platform: "youtube", link: formData.youtube },
+    ];
+    formData.socials = JSON.stringify(socials);
+    delete formData.instagram;
+    delete formData.tiktok;
+    delete formData.youtube;
+    delete formData.x;
+
     try {
-      const response = await api.post(`/user/profile`, formData, {
+      const response = await api.post(`/retailer/profile`, formData, {
         headers: {
           "Content-Type": "multipart/form-data", // Important for file uploads
         },
@@ -64,8 +79,11 @@ const AdminProfileEdit = () => {
   };
 
   const updateUserAvatar = async (formData) => {
+    //formData.append("name", sellerProfile.name);
+    //formData.append("socials", JSON.stringify(sellerProfile.socials));
+
     try {
-      const response = await api.post(`/user/avatar`, formData, {
+      const response = await api.post(`/retailer/profile`, formData, {
         headers: {
           "Content-Type": "multipart/form-data", // Important for file uploads
         },
@@ -129,7 +147,6 @@ const AdminProfileEdit = () => {
   return (
     <div className="profile-edit">
       <h4 className="tab-header">Edit Profile</h4>
-
       <form onSubmit={handleSubmit(editProfile)}>
         <div className="profile-card">
           <div className="thumbnail">
@@ -151,41 +168,96 @@ const AdminProfileEdit = () => {
             </div>
           </div>
           <div className="details">
-            <h1>{cleanAndFormat(userInfo.name)}</h1>
+            <h1>{cleanAndFormat(sellerProfile.name)}</h1>
             <span>{userInfo.email}</span>
           </div>
         </div>
         <Input
           type="text"
           name="name"
-          defaultValue={userInfo.name}
-          label="Full name"
-          placeholder="enter full name"
+          defaultValue={sellerProfile.name}
+          label="Seller Name"
+          placeholder="enter seller name"
           inputThumbnail="/images/icons/user.svg"
           errors={errors.name}
           width="full"
-          {...register("name", {
-            required: "Full name is required",
-          })}
+          {...register("name", { required: "Name is required" })}
+        />
+
+        <Input
+          type="url"
+          name="instagram"
+          label="Instagram"
+          defaultValue={
+            sellerProfile.socials.find(
+              (social) => social.platform === "instagram"
+            )
+              ? sellerProfile.socials.find(
+                  (social) => social.platform === "instagram"
+                ).link
+              : ""
+          }
+          placeholder="enter instagram profile link"
+          inputThumbnail="/images/icons/instagram.svg"
+          hasShow={false}
+          errors={errors.instagram}
+          width="full"
+          {...register("instagram", {})}
         />
         <Input
-          type="email"
-          id="email"
-          name="email"
-          label="Email"
-          defaultValue={userInfo.email}
-          placeholder="enter email address"
-          inputThumbnail="/images/icons/mail.svg"
+          type="url"
+          name="tiktok"
+          label="TikTok"
+          defaultValue={
+            sellerProfile.socials.find((social) => social.platform === "tiktok")
+              ? sellerProfile.socials.find(
+                  (social) => social.platform === "tiktok"
+                ).link
+              : ""
+          }
+          placeholder="enter tiktok profile link"
+          inputThumbnail="/images/icons/tiktok.svg"
           hasShow={false}
-          errors={errors.email}
+          errors={errors.tiktok}
           width="full"
-          {...register("email", {
-            required: "Email is required",
-            pattern: {
-              value: /^\S+@\S+$/i,
-              message: "Invalid email address",
-            },
-          })}
+          {...register("tiktok", {})}
+        />
+        <Input
+          type="url"
+          name="x"
+          label="x (formerly Twitter)"
+          defaultValue={
+            sellerProfile.socials.find((social) => social.platform === "x")
+              ? sellerProfile.socials.find((social) => social.platform === "x")
+                  .link
+              : ""
+          }
+          placeholder="enter x profile link"
+          inputThumbnail="/images/icons/x.svg"
+          hasShow={false}
+          errors={errors.x}
+          width="full"
+          {...register("x", {})}
+        />
+        <Input
+          type="url"
+          name="youtube"
+          label="Youtube"
+          defaultValue={
+            sellerProfile.socials.find(
+              (social) => social.platform === "youtube"
+            )
+              ? sellerProfile.socials.find(
+                  (social) => social.platform === "youtube"
+                ).link
+              : ""
+          }
+          placeholder="enter youtube profile link"
+          inputThumbnail="/images/icons/youtube.svg"
+          hasShow={false}
+          errors={errors.youtube}
+          width="full"
+          {...register("youtube", {})}
         />
 
         <hr />
@@ -229,4 +301,4 @@ const AdminProfileEdit = () => {
   );
 };
 
-export default AdminProfileEdit;
+export default SellerProfileEdit;

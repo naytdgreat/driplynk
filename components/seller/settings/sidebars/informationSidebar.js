@@ -29,7 +29,7 @@ const InformationSidebar = () => {
   return (
     <>
       <aside>
-        <div onClick={() => router.push("/admin/settings/information/")}>
+        <div onClick={() => router.push("/seller/settings/information/")}>
           <div>
             <IoIosInformationCircleOutline />
             <span>About DripLynk</span>

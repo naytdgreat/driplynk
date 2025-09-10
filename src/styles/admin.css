@@ -322,6 +322,12 @@
 .overview > div.large {
   width: calc(65% - 8px);
 }
+.overview > div.athird {
+  width: calc(33.33% - 8px);
+}
+.overview > div.twothird {
+  width: calc(66.67% - 8px);
+}
 .overview > div.small {
   width: calc(35% - 8px);
 }
@@ -997,7 +1003,7 @@
   align-items: flex-start;
   justify-content: space-between;
 }
-.seller-profile > div > div.badge-verify {
+div.badge-verify {
   padding: 16px;
   width: calc(35% - 16px);
   border: 1px solid rgba(225, 228, 234, 1);
@@ -1009,7 +1015,7 @@
   border: 1px solid rgba(225, 228, 234, 1);
   border-radius: 8px;
 }
-.seller-profile > div > div.badge-verify > header {
+div.badge-verify > header {
   display: flex;
   align-items: center;
   gap: 5px;
@@ -1017,35 +1023,35 @@
   border-bottom: 1px solid rgba(225, 228, 234, 1);
   padding-bottom: 12px;
 }
-.seller-profile > div > div.badge-verify > div {
+div.badge-verify > div {
   padding: 40px 0px;
   text-align: center;
 }
-.seller-profile > div > div.badge-verify > div.unverified > img {
+div.badge-verify > div.unverified > img {
   height: 108px;
   width: 108px;
   object-fit: cover;
   margin-bottom: 10px;
 }
-.seller-profile > div > div.badge-verify > div.unverified > span {
+div.badge-verify > div.unverified > span {
   font-size: 14px;
   color: rgba(153, 160, 174, 1);
   display: block;
 }
 
-.seller-profile > div > div.badge-verify > div.verified {
+div.badge-verify > div.verified {
   text-align: center;
   padding: 20px 0px;
 }
-.seller-profile > div > div.badge-verify > div.verified > h4 {
+div.badge-verify > div.verified > h4 {
   font-size: 16px;
 }
-.seller-profile > div > div.badge-verify > div.verified > span {
+div.badge-verify > div.verified > span {
   font-size: 12px;
   color: rgba(82, 88, 102, 1);
   display: block;
 }
-.seller-profile > div > div.badge-verify > div.verified > .badge-container {
+div.badge-verify > div.verified > .badge-container {
   display: inline-block;
   position: relative;
   width: 200px;
@@ -1058,12 +1064,7 @@
   > img {
   width: 100%;
 }
-.seller-profile
-  > div
-  > div.badge-verify
-  > div.verified
-  > .badge-container
-  > div {
+div.badge-verify > div.verified > .badge-container > div {
   top: -2px;
   width: 100%;
   height: 100%;
@@ -1072,36 +1073,23 @@
   align-self: center;
   justify-content: center;
 }
-.seller-profile
-  > div
-  > div.badge-verify
-  > div.verified
-  > .badge-container
-  > div
-  > span {
+div.badge-verify > div.verified > .badge-container > div > span {
   display: flex;
   align-items: center;
 }
-.seller-profile
-  > div
-  > div.badge-verify
-  > div.verified
-  > .badge-container
-  > div
-  > span
-  > img {
+div.badge-verify > div.verified > .badge-container > div > span > img {
   width: 48px;
   height: 48px;
   object-fit: cover;
   border-radius: 50%;
 }
-.seller-profile > div > div.badge-verify > div.verified > .socials {
+div.badge-verify > div.verified > .socials {
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 12px;
 }
-.seller-profile > div > div.badge-verify > div.verified > .socials > svg {
+div.badge-verify > div.verified > .socials > svg {
   color: rgba(82, 88, 102, 1);
   font-size: 20px;
 }

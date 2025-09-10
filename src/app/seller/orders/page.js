@@ -97,12 +97,14 @@ const OrdersPage = () => {
   });
   const [queryParams, setQueryParams] = useState({
     page: 1,
+    payment_status: "all",
+    status: "all",
   });
 
   const fetchOrderStatistics = async () => {
     try {
       setStatsLoading(true);
-      const response = await api.get("/dashboard/order-statistics", {});
+      const response = await api.get("/retailer/order-statistics", {});
       const retrievedData = response?.data?.data || {};
       setOrderStatistics({
         totalOrders: retrievedData.total_orders,
@@ -134,7 +136,7 @@ const OrdersPage = () => {
   const fetchOrders = async () => {
     try {
       setLoading(true);
-      const response = await api.get("/dashboard/orders", {
+      const response = await api.get("/retailer/orders", {
         params: queryParams,
       });
       const retrievedData = response?.data?.data || [];
