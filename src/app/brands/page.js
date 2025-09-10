@@ -29,7 +29,7 @@ async function getBrands(params = {}) {
 }
 
 const Brands = () => {
-  const [params, setParams] = useState({ page: 1, limit: 6 });
+  const [params, setParams] = useState({ page: 1, limit: 8 });
   const {
     register,
     watch,

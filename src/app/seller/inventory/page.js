@@ -103,7 +103,7 @@ const Inventory = () => {
   const fetchProducts = async () => {
     try {
       setLoading(true);
-      const response = await api.get("/dashboard/products", {
+      const response = await api.get("/retailer/products", {
         params: queryParams,
       });
       const retrievedData = response?.data?.data || [];

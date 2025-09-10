@@ -19,6 +19,8 @@ import { logoutUser } from "@/redux/actions/authActions";
 import { useDispatch, useSelector } from "react-redux";
 import { useAuth } from "@/hooks/useAuth";
 import { cleanAndFormat } from "@/common/commonFunctions";
+import api from "@/api/api";
+import { LuBellDot } from "react-icons/lu";
 
 const SellerNavigation = () => {
   const { isAuthenticated, user } = useAuth();
@@ -27,8 +29,28 @@ const SellerNavigation = () => {
   const activeTheme = useSelector(selectActiveTheme);
   const toggleTheme = () => {
     dispatch(setActiveTheme(activeTheme === "dark" ? "light" : "dark"));
-    console.log(activeTheme);
   };
+
+  const [userInfo, setUserInfo] = useState(null);
+  const [sellerLoading, setSellerLoading] = useState(false);
+
+  const fetchUserInfo = async (more = false) => {
+    try {
+      setSellerLoading(true);
+      const response = await api.get("/retailer/profile");
+      const retrievedInfo = response?.data?.data || [];
+      setUserInfo(retrievedInfo);
+    } catch (error) {
+      console.error("Failed to fetch protected data:", error);
+      return error;
+    } finally {
+      setSellerLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchUserInfo();
+  }, []);
 
   const router = useRouter();
   const [hideNot, setHideNot] = useState(true);
@@ -79,7 +101,10 @@ const SellerNavigation = () => {
       {isAuthenticated && (
         <div className="nav-right">
           <div className="notifications">
-            <TbNotification onClick={() => setHideNot(!hideNot)} />
+            <LuBellDot
+              style={{ cursor: "pointer", fontSize: "26px" }}
+              onClick={() => setHideNot(!hideNot)}
+            />
             <div className={`notification-dropdown ${hideNot ? "hide" : ""} `}>
               <header>
                 <h4>Notifications</h4>
@@ -196,11 +221,17 @@ const SellerNavigation = () => {
             >
               <img
                 src={`${
-                  user.avatar ? user.avatar : "/images/illustrations/avatar.png"
+                  userInfo && userInfo.retailer_profile.avatar
+                    ? userInfo.retailer_profile.avatar
+                    : "/images/illustrations/avatar.png"
                 }`}
                 alt="user avatar"
               />
-              <span>{cleanAndFormat(user.name)}</span>
+              <span>
+                {userInfo && userInfo.retailer_profile.name
+                  ? cleanAndFormat(userInfo.retailer_profile.name)
+                  : ""}
+              </span>
               <FaCaretDown />
             </div>
             {showDropdown && (
@@ -208,14 +239,19 @@ const SellerNavigation = () => {
                 <header>
                   <img
                     src={`${
-                      user.avatar
-                        ? user.avatar
+                      userInfo && userInfo.retailer_profile.avatar
+                        ? userInfo.retailer_profile.avatar
                         : "/images/illustrations/avatar.png"
                     }`}
+                    alt="user avatar"
                   />
                   <div>
-                    <h4>{cleanAndFormat(user.name)}</h4>
-                    <span>Super Admin</span>
+                    <h4>
+                      {userInfo && userInfo.retailer_profile.name
+                        ? cleanAndFormat(userInfo.retailer_profile.name)
+                        : ""}
+                    </h4>
+                    <span>Seller</span>
                   </div>
                 </header>
                 <div className="links">
@@ -227,21 +263,21 @@ const SellerNavigation = () => {
                   </div>
                 </div>
                 <div className="links">
-                  <div onClick={() => router.push("/admin/settings")}>
+                  <div onClick={() => router.push("/seller/settings")}>
                     <div>
                       <CiSettings /> <span>Settings</span>
                     </div>
                   </div>
                   <div
                     onClick={() =>
-                      router.push("/admin/settings/account/language/")
+                      router.push("/seller/settings/account/language/")
                     }
                   >
                     <div>
                       <IoLanguage /> <span>Language</span>
                     </div>
                   </div>
-                  <div onClick={() => router.push("/admin/settings")}>
+                  <div onClick={() => router.push("/seller/settings")}>
                     <div>
                       <RiHeadphoneLine /> <span>Help</span>
                     </div>

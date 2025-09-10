@@ -13,17 +13,10 @@ import {
 
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
-
-import AdminNavigation from "../../../../../../components/admin/navigation/adminNavigation";
-import AdminSidebar from "../../../../../../components/admin/sidebar/sidebar";
-import AdminProfileSidebar from "../../../../../../components/admin/settings/sidebars/profileSidebar";
-import ProfileEdit from "../../../../../../components/ui/profile/contents/profileEdit";
-import AdminProfileEdit from "../../../../../../components/admin/settings/content/profile/profileEdit";
-import AdminAccountSidebar from "../../../../../../components/admin/settings/sidebars/accountSidebar";
-import AdminNotifications from "../../../../../../components/admin/settings/content/account/adminNotifications";
 import Input from "../../../../../../components/ui/forms/input";
 import SellerSidebar from "../../../../../../components/seller/sidebar/sidebar";
 import SellerNavigation from "../../../../../../components/seller/navigation/sellerNavigation";
+import AdminAccountSidebar from "../../../../../../components/seller/settings/sidebars/accountSidebar";
 
 const EditProfile = () => {
   const { isAuthenticated, user } = useAuth();
@@ -50,16 +43,16 @@ const EditProfile = () => {
           </div>
           <div className="profile-tabs admin">
             <div className="container">
-              <div onClick={() => router.push("/admin/settings/profile")}>
+              <div onClick={() => router.push("/seller//seller//profile")}>
                 Profile
               </div>
               <div
                 className="active"
-                onClick={() => router.push("/admin/settings/account")}
+                onClick={() => router.push("/seller//seller//account")}
               >
                 Account Settings
               </div>
-              <div onClick={() => router.push("/admin/settings/information")}>
+              <div onClick={() => router.push("/seller//seller//information")}>
                 Information
               </div>
             </div>
@@ -109,7 +102,7 @@ const EditProfile = () => {
                   <span
                     onClick={() =>
                       router.push(
-                        "/admin/settings/account/security/change-password"
+                        "/admin//seller//account/security/change-password"
                       )
                     }
                     type="submit"

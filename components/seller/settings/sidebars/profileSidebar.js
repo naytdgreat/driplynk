@@ -11,7 +11,7 @@ import { HiOutlineBadgeCheck } from "react-icons/hi";
 import { AiOutlineUserSwitch } from "react-icons/ai";
 import Backdrop from "../../../ui/common/backdrop";
 
-const AdminProfileSidebar = () => {
+const SellerProfileSidebar = () => {
   const router = useRouter();
   const dispatch = useDispatch();
   const [showLogoutModal, setShowLogoutModal] = useState(false);
@@ -32,7 +32,7 @@ const AdminProfileSidebar = () => {
     <>
       <aside>
         <div
-          onClick={() => router.push("/admin/settings/profile/edit-profile")}
+          onClick={() => router.push("/seller/settings/profile/edit-profile")}
         >
           <div>
             <TbUserEdit />
@@ -41,7 +41,7 @@ const AdminProfileSidebar = () => {
           <GoChevronRight />
         </div>
         <div
-          onClick={() => router.push("/admin/settings/profile/verification")}
+          onClick={() => router.push("/seller/settings/profile/verification")}
         >
           <div>
             <HiOutlineBadgeCheck />
@@ -101,4 +101,4 @@ const AdminProfileSidebar = () => {
   );
 };
 
-export default AdminProfileSidebar;
+export default SellerProfileSidebar;

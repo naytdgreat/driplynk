@@ -20,6 +20,11 @@ import api from "@/api/api";
 import AddSubAdmin from "../../../../../../components/seller/addSubAdmin";
 import SellerSidebar from "../../../../../../components/seller/sidebar/sidebar";
 import SellerNavigation from "../../../../../../components/seller/navigation/sellerNavigation";
+import { useForm } from "react-hook-form";
+import Input from "../../../../../../components/ui/forms/input";
+import { RiStarSmileLine } from "react-icons/ri";
+import { FaInstagramSquare, FaTiktok, FaYoutube } from "react-icons/fa";
+import { FaXTwitter } from "react-icons/fa6";
 
 const SellerVerification = () => {
   const { toasts, addToast, removeToast } = useToast();
@@ -31,23 +36,19 @@ const SellerVerification = () => {
   }, [router]);
 
   // Rest of your code...
-  const [showAdd, setShowAdd] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [users, setUsers] = useState([]);
+  const [userAvatar, setUserAvatar] = useState(null);
 
-  const fetchUsers = async () => {
+  const [loading, setLoading] = useState(true);
+  const [sellerProfile, setSellerProfile] = useState(null);
+
+  const fetchUserInfo = async (more = false) => {
     try {
       setLoading(true);
-      const response = await api.get("/dashboard/users", {
-        params: { role: "sub_admin" },
-      });
-      const retrievedData = response?.data?.data || [];
-      setUsers(retrievedData.users);
+      const response = await api.get("/retailer/profile");
+      const retrievedInfo = response?.data?.data || [];
+      setSellerProfile(retrievedInfo.retailer_profile);
     } catch (error) {
       console.error("Failed to fetch protected data:", error);
-      if (error.response.data.statusCode === 404) {
-        setUsers([]);
-      }
       return error;
     } finally {
       setLoading(false);
@@ -55,37 +56,27 @@ const SellerVerification = () => {
   };
 
   useEffect(() => {
-    fetchUsers();
+    fetchUserInfo();
   }, []);
 
-  const handleSuccessfulAdd = () => {
-    setShowAdd(false);
-    fetchUsers();
-  };
+  const {
+    register,
+    watch,
+    handleSubmit,
+    getValues,
+    formState: { errors },
+  } = useForm({
+    mode: "onChange",
+    defaultValues: sellerProfile || {}, // Set default values when userInfo is available
+  });
 
-  const deleteCart = async (userId) => {
+  const verifySeller = async (data) => {
     try {
-      const response = await api.delete(`/dashboard/sub-admin/${userId}`);
-      if (response.data.statusCode === 200) {
-        return true;
-      }
+      const response = await api.get(`/retailer/verify/${data.kvk_number}`);
+      console.log(response.data.data);
     } catch (error) {
-      console.error("Failed to delete", error);
-      return false;
-      //show login modal
-    }
-  };
-
-  const handleDeleteSubAdmin = (id) => {
-    if (deleteCart(id)) {
-      addToast("Sub-Admin Deleted", { type: "success" });
-      setTimeout(() => {
-        fetchUsers();
-      }, 1500);
-    } else {
-      addToast("Unable to delete user", {
-        type: "error",
-      });
+      console.log(error.response.data.message);
+      addToast(error.response.data.message, { type: "error" });
     }
   };
 
@@ -105,13 +96,13 @@ const SellerVerification = () => {
             <div className="container">
               <div className="active">Profile</div>
               <div
-                onClick={() => router.push("/admin/settings/account")}
+                onClick={() => router.push("/seller/settings/account")}
                 className=""
               >
                 Account Settings
               </div>
               <div
-                onClick={() => router.push("/admin/settings/information")}
+                onClick={() => router.push("/seller/settings/information")}
                 className=""
               >
                 Information
@@ -122,17 +113,236 @@ const SellerVerification = () => {
             <div className="sidebar-stage">
               <AdminProfileSidebar />
             </div>
-            <div className="content-stage">seller verification stage</div>
+            <div className="content-stage">
+              <div className="profile-edit">
+                <h4 className="tab-header">Verification</h4>
+                {loading ? (
+                  <div>Loading...</div>
+                ) : sellerProfile ? (
+                  <div
+                    style={{ width: "100%", marginBottom: "20px" }}
+                    className="badge-verify"
+                  >
+                    <header>
+                      <RiStarSmileLine />
+                      <h4>Verification Badge</h4>
+                    </header>
+                    {sellerProfile.status === "verified" &&
+                      sellerProfile.category === "SR" && (
+                        <div className="verified">
+                          {/* <h4>{seller.name}</h4> */}
+                          <span>Verified</span>
+                          <div
+                            style={{ width: "auto" }}
+                            className="badge-container"
+                          >
+                            <img
+                              className="verified-badge"
+                              src="/images/illustrations/verified-badge.png"
+                            />
+                            <div>
+                              <span>
+                                <img
+                                  style={{ width: "85px", height: "85px" }}
+                                  className="retailer-logo"
+                                  src={
+                                    sellerProfile.avatar
+                                      ? sellerProfile.avatar
+                                      : "/images/illustrations/nike-logo.png"
+                                  }
+                                />
+                              </span>
+                            </div>
+                          </div>
+                          <div className="socials">
+                            {(() => {
+                              const instagram = sellerProfile.socials.find(
+                                (social) => social.platform === "instagram"
+                              );
+                              return (
+                                instagram && (
+                                  <FaInstagramSquare
+                                    onClick={() =>
+                                      window.open(instagram.link, "_blank")
+                                    }
+                                  />
+                                )
+                              );
+                            })()}
+
+                            {(() => {
+                              const tiktok = sellerProfile.socials.find(
+                                (social) => social.platform === "tiktok"
+                              );
+                              return (
+                                tiktok && (
+                                  <FaTiktok
+                                    onClick={() =>
+                                      window.open(tiktok.link, "_blank")
+                                    }
+                                  />
+                                )
+                              );
+                            })()}
+
+                            {(() => {
+                              const twitter = sellerProfile.socials.find(
+                                (social) => social.platform === "x"
+                              );
+                              return (
+                                twitter && (
+                                  <FaXTwitter
+                                    onClick={() =>
+                                      window.open(twitter.link, "_blank")
+                                    }
+                                  />
+                                )
+                              );
+                            })()}
+
+                            {(() => {
+                              const youtube = sellerProfile.socials.find(
+                                (social) => social.platform === "youtube"
+                              );
+                              return (
+                                youtube && (
+                                  <FaYoutube
+                                    onClick={() =>
+                                      window.open(youtube.link, "_blank")
+                                    }
+                                  />
+                                )
+                              );
+                            })()}
+                          </div>
+                        </div>
+                      )}
+                    {sellerProfile.status === "verified" &&
+                      sellerProfile.category === "API" && (
+                        <div className="verified">
+                          {/* <h4>{seller.name}</h4> */}
+                          <span>Verified</span>
+                          <div
+                            style={{ width: "auto" }}
+                            className="badge-container"
+                          >
+                            <img
+                              className="verified-badge"
+                              src="/images/illustrations/verified-api.png"
+                            />
+                            <div>
+                              <span>
+                                <img
+                                  style={{ width: "85px", height: "85px" }}
+                                  className="retailer-logo"
+                                  src={
+                                    sellerProfile.avatar
+                                      ? sellerProfile.avatar
+                                      : "/images/illustrations/nike-logo.png"
+                                  }
+                                />
+                              </span>
+                            </div>
+                          </div>
+                          <div className="socials">
+                            {(() => {
+                              const instagram = sellerProfile.socials.find(
+                                (social) => social.platform === "instagram"
+                              );
+                              return (
+                                instagram && (
+                                  <FaInstagramSquare
+                                    onClick={() =>
+                                      window.open(instagram.link, "_blank")
+                                    }
+                                  />
+                                )
+                              );
+                            })()}
+
+                            {(() => {
+                              const tiktok = sellerProfile.socials.find(
+                                (social) => social.platform === "tiktok"
+                              );
+                              return (
+                                tiktok && (
+                                  <FaTiktok
+                                    onClick={() =>
+                                      window.open(tiktok.link, "_blank")
+                                    }
+                                  />
+                                )
+                              );
+                            })()}
+
+                            {(() => {
+                              const twitter = sellerProfile.socials.find(
+                                (social) => social.platform === "x"
+                              );
+                              return (
+                                twitter && (
+                                  <FaXTwitter
+                                    onClick={() =>
+                                      window.open(twitter.link, "_blank")
+                                    }
+                                  />
+                                )
+                              );
+                            })()}
+
+                            {(() => {
+                              const youtube = sellerProfile.socials.find(
+                                (social) => social.platform === "youtube"
+                              );
+                              return (
+                                youtube && (
+                                  <FaYoutube
+                                    onClick={() =>
+                                      window.open(youtube.link, "_blank")
+                                    }
+                                  />
+                                )
+                              );
+                            })()}
+                          </div>
+                        </div>
+                      )}
+
+                    {sellerProfile.status !== "verified" && (
+                      <div className="unverified">
+                        <img src="/images/illustrations/unverified.png" />
+                        <span>Verify brand</span>
+                      </div>
+                    )}
+                  </div>
+                ) : null}
+
+                <form onSubmit={handleSubmit(verifySeller)}>
+                  <Input
+                    type="text"
+                    name="kvk_number"
+                    defaultValue={sellerProfile?.kvk_number || ""}
+                    label="KVK Number"
+                    placeholder="enter kvk number"
+                    inputThumbnail="/images/icons/user.svg"
+                    errors={errors.kvk_number}
+                    width="full"
+                    {...register("kvk_number", {
+                      required: "KVK Number is required",
+                    })}
+                  />
+                  <hr />
+                  <div className="submit">
+                    <button type="submit">Save</button>
+                  </div>
+                </form>
+                <Toast toasts={toasts} removeToast={removeToast} />
+              </div>
+            </div>
           </div>
         </div>
       </main>
 
-      {showAdd && (
-        <AddSubAdmin
-          onSuccess={() => handleSuccessfulAdd()}
-          onClose={() => setShowAdd(false)}
-        />
-      )}
       <Toast toasts={toasts} removeToast={removeToast} />
     </div>
   );

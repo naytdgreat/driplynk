@@ -56,6 +56,9 @@ const LoginPage = () => {
     formState: { errors },
   } = useForm({
     mode: "onChange", // Add this line
+    defaultValues: {
+      role: "user", // Set default value here
+    },
   });
 
   const dispatch = useDispatch();
@@ -73,13 +76,23 @@ const LoginPage = () => {
   }, [isAuthenticated, router]);
 
   const onSubmit = async (data) => {
+    console.log("Form Data Submitted: ", data);
     try {
       await dispatch(loginUser(data));
       // Redirect or show success message
       addToast("Login successful!", { type: "success" });
-      setTimeout(function () {
-        prev_page ? router.push(prev_page) : router.push("/");
-      }, 2000);
+      if (data)
+        setTimeout(function () {
+          if (prev_page) {
+            router.push("/");
+          } else {
+            if (data.role === "retailer") {
+              router.push("/seller/dashboard");
+            } else {
+              router.push("/");
+            }
+          }
+        }, 2000);
     } catch (error) {
       //console.log(error);
       addToast(error.message, {
@@ -89,19 +102,19 @@ const LoginPage = () => {
 
       //if user is registered but not verified
       //redirect to verify email page
-      const sendOtpResponse = await sendOtp({
-        email: data.email,
-        type: "email_verification",
-      });
+      // const sendOtpResponse = await sendOtp({
+      //   email: data.email,
+      //   type: "email_verification",
+      // });
 
-      if (sendOtpResponse.statusCode === 200) {
-        dispatch(setTempData({ user_id: sendOtpResponse.data.user_id }));
-        router.push(
-          `/verify-email/?email=${data.email}${
-            prev_page ? "&" + prev_page : ""
-          }`
-        );
-      }
+      // if (sendOtpResponse.statusCode === 200) {
+      //   dispatch(setTempData({ user_id: sendOtpResponse.data.user_id }));
+      //   router.push(
+      //     `/verify-email/?email=${data.email}${
+      //       prev_page ? "&" + prev_page : ""
+      //     }`
+      //   );
+      // }
     }
   };
 
@@ -170,19 +183,23 @@ const LoginPage = () => {
                   Forget Password?
                 </span>
               </div>
+
               <div className="radios">
                 <RadioWithLabel
-                  name="profile"
-                  checked={true}
-                  label="Customer profile"
-                  {...register("profile", {})}
-                  errors={errors.agree}
+                  name="role"
+                  value="user"
+                  checked={watch("role") === "user"}
+                  label="Customer Profile"
+                  {...register("role", {})}
+                  errors={errors.role}
                 />
                 <RadioWithLabel
-                  name="profile"
+                  name="role"
+                  value="retailer"
+                  checked={watch("role") === "retailer"}
                   label="Seller Profile"
-                  {...register("profile", {})}
-                  errors={errors.agree}
+                  {...register("role", {})}
+                  errors={errors.role}
                 />
               </div>
 

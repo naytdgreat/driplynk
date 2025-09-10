@@ -8,6 +8,7 @@ import AdminProfileSidebar from "../../../../../../components/seller/settings/si
 import AdminProfileEdit from "../../../../../../components/seller/settings/content/profile/profileEdit";
 import SellerSidebar from "../../../../../../components/seller/sidebar/sidebar";
 import SellerNavigation from "../../../../../../components/seller/navigation/sellerNavigation";
+import SellerProfileEdit from "../../../../../../components/seller/settings/content/profile/profileEdit";
 
 const EditProfile = () => {
   const { isAuthenticated, user } = useAuth();
@@ -34,15 +35,15 @@ const EditProfile = () => {
           <div className="profile-tabs admin">
             <div className="container">
               <div
-                onClick={() => router.push("/admin/settings/profile")}
+                onClick={() => router.push("/seller/settings/profile")}
                 className="active"
               >
                 Profile
               </div>
-              <div onClick={() => router.push("/admin/settings/account")}>
+              <div onClick={() => router.push("/seller/settings/account")}>
                 Account Settings
               </div>
-              <div onClick={() => router.push("/admin/settings/information")}>
+              <div onClick={() => router.push("/seller/settings/information")}>
                 Information
               </div>
             </div>
@@ -52,7 +53,7 @@ const EditProfile = () => {
               <AdminProfileSidebar />
             </div>
             <div className="content-stage">
-              <AdminProfileEdit />
+              <SellerProfileEdit />
             </div>
           </div>
         </div>

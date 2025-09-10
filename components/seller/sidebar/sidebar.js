@@ -94,20 +94,6 @@ const SellerSidebar = () => {
         <header>OTHERS</header>
         <div className="grp">
           <div
-            onClick={() => router.push("/seller/campaign/")}
-            className={
-              containsPath(pathname, "/seller/campaign/") ? "active" : ""
-            }
-          >
-            <span></span>
-            <div>
-              <div>
-                <RiMegaphoneLine /> <span>Campaign</span>
-              </div>
-              <MdArrowForwardIos />
-            </div>
-          </div>
-          <div
             onClick={() => router.push("/seller/settings/")}
             className={
               containsPath(pathname, "/seller/settings/") ? "active" : ""

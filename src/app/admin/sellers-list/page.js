@@ -374,6 +374,7 @@ const SellersListPage = () => {
 
                     <CustomSelect
                       options={[
+                        { value: "verified", label: "Verified" },
                         { value: "approved", label: "Approved" },
                         { value: "pending", label: "Pending" },
                         { value: "rejected", label: "Rejected" },

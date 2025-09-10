@@ -43,15 +43,15 @@ const EditProfile = () => {
           </div>
           <div className="profile-tabs admin">
             <div className="container">
-              <div onClick={() => router.push("/admin/settings/profile")}>
+              <div onClick={() => router.push("/seller/settings/profile")}>
                 Profile
               </div>
-              <div onClick={() => router.push("/admin/settings/account")}>
+              <div onClick={() => router.push("/seller/settings/account")}>
                 Account Settings
               </div>
               <div
                 className="active"
-                onClick={() => router.push("/admin/settings/information")}
+                onClick={() => router.push("/seller/settings/information")}
               >
                 Information
               </div>
@@ -68,7 +68,7 @@ const EditProfile = () => {
                   <div
                     onClick={() =>
                       router.push(
-                        "/admin/settings/information/customer-support"
+                        "/seller/settings/information/customer-support"
                       )
                     }
                   >
@@ -77,7 +77,7 @@ const EditProfile = () => {
                   </div>
                   <div
                     onClick={() =>
-                      router.push("/admin/settings/information/user-agreement")
+                      router.push("/seller/settings/information/user-agreement")
                     }
                   >
                     <span>User Agreement</span>
@@ -85,7 +85,7 @@ const EditProfile = () => {
                   </div>
                   <div
                     onClick={() =>
-                      router.push("/admin/settings/information/privacy-policy")
+                      router.push("/seller/settings/information/privacy-policy")
                     }
                   >
                     <span>Privacy Policy</span>
