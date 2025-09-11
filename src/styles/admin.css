@@ -1410,3 +1410,159 @@ div.badge-verify > div.verified > .socials > svg {
 .sub-admin > div > div > div > div > span.red {
   color: crimson;
 }
+.list-categories {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.list-categories > .cat {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.list-categories > .cat > button {
+  cursor: pointer;
+  display: inline-block;
+  text-align: center;
+  margin-bottom: 16px;
+  border-radius: 4px;
+  padding: 8px 16px;
+  border: none;
+  background-color: rgba(245, 247, 250, 1);
+}
+.list-categories > .cat > button.active {
+  background-color: rgba(10, 43, 64, 1);
+  color: white;
+}
+.add-product {
+  display: flex;
+  gap: 32px;
+}
+.add-product > .product-info {
+  width: calc(60% - 16px);
+}
+.add-product > .product-info > div {
+  padding: 24px;
+  border: 1px solid rgba(225, 228, 234, 1);
+  border-radius: 12px;
+  margin-bottom: 32px;
+  display: flex;
+  flex-flow: wrap;
+  justify-content: space-between;
+}
+.add-product > .product-info > div > h4 {
+  margin-bottom: 15px;
+  width: 100%;
+}
+.add-product > .product-info > div > .inc-dec {
+  width: 100%;
+}
+.add-product > .product-info > div > .half {
+  width: calc(50% - 10px);
+}
+.add-product > .variante {
+  width: calc(40% - 16px);
+  padding: 24px;
+  border: 1px solid rgba(225, 228, 234, 1);
+  border-radius: 12px;
+}
+.add-product > .variante > div > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  width: 100%;
+}
+.add-product > .variante > div > header > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(245, 247, 250, 1);
+  height: 32px;
+  width: 32px;
+  border-radius: 8px;
+  color: rgba(202, 207, 216, 1);
+}
+.add-product > .variante > div > div > .img-insert {
+  width: 100%;
+}
+.add-product > .variante > div > .sizes {
+  width: 100%;
+}
+
+.add-product > .variante > div > .main-image {
+  margin-bottom: 10px;
+}
+.add-product > .variante > div > .main-image > h4 {
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+.add-product > .variante > div > .main-image > h4 > span {
+  color: rgba(202, 207, 216, 1);
+  font-weight: 400;
+}
+.add-product > .variante > div > .side-images {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.add-product > .variante > div > .side-images > .image {
+  border-radius: 8px;
+}
+.add-product > .variante > div > .side-images > .image > .placeholder {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border: 1px dashed rgba(208, 213, 221, 1);
+  border-radius: 8px;
+  height: 100%;
+  width: 90px;
+}
+.add-product
+  > .variante
+  > div
+  > .side-images
+  > .image
+  > .placeholder
+  > label
+  > img {
+  height: 32px;
+  width: 32px;
+  object-fit: cover;
+}
+.add-product > .variante > div > .side-images > .image > .placeholder > input {
+  display: none;
+}
+.add-product > .variante > div > .side-images > .image > .select {
+  position: relative;
+  border-radius: 8px;
+  border: 1px solid rgba(208, 213, 221, 1);
+  background-color: rgba(225, 228, 234, 1);
+}
+.add-product > .variante > div > .side-images > .image > .select > img {
+  height: 120px;
+  width: 90px;
+  object-fit: contain;
+}
+.add-product > .variante > div > .side-images > .image > .select > span {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  background-color: white;
+  border-radius: 50%;
+}
+.add-product > .variante > div > .rodeo-group {
+  margin-bottom: 30px;
+}
+.add-product > .variante > .pagination {
+  margin-bottom: 50px;
+}
+.hanged {
+  margin-bottom: 12px;
+  font-size: 14px;
+}
