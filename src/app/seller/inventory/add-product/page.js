@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import "../../../../styles/admin.css";
+import "../../../../styles/login.css";
 import { PiCalendarBlank, PiCubeLight } from "react-icons/pi";
 import {
   BiCheckCircle,
@@ -65,7 +66,7 @@ import {
 import Pagination from "../../../../../components/admin/pagination";
 import AdminSidebar from "../../../../../components/admin/sidebar/sidebar";
 import { HiInformationCircle } from "react-icons/hi2";
-import { IoWarning } from "react-icons/io5";
+import { IoClose, IoRemoveCircleOutline, IoWarning } from "react-icons/io5";
 import { MdError } from "react-icons/md";
 import OrderInfoSide from "../../../../../components/admin/orderInfoSide";
 
@@ -88,6 +89,12 @@ import { RxCross2 } from "react-icons/rx";
 import { useAuth } from "@/hooks/useAuth";
 import SellerNavigation from "../../../../../components/seller/navigation/sellerNavigation";
 import SellerSidebar from "../../../../../components/seller/sidebar/sidebar";
+import InputTwo from "../../../../../components/ui/forms/inputTwo";
+import Textarea from "../../../../../components/ui/forms/textarea";
+import RadioWithLabel from "../../../../../components/ui/forms/radioWithLabel";
+import RadioLabeled from "../../../../../components/ui/forms/radioLabeled";
+import { LuDelete } from "react-icons/lu";
+import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 
 async function getCategories() {
   try {
@@ -137,6 +144,16 @@ const OrdersPage = ({ params }) => {
   useEffect(() => {
     fetchCategories();
   }, []);
+
+  const handleCategorySelect = (id) => {
+    setSelectedCategory(id);
+    const category = categories.find((cat) => cat.id === id);
+    if (category) {
+      setSubCategories(category.subcategories || []);
+    } else {
+      setSubCategories([]);
+    }
+  };
 
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showUserSuspend, setShowUserSuspend] = useState(false);
@@ -251,6 +268,7 @@ const OrdersPage = ({ params }) => {
     formState: { errors },
   } = useForm({
     mode: "onChange", // Add this line
+    defaultValues: { gender: "unisex", apply_discount: "false" },
   });
 
   const handleSearch = (data) => {
@@ -302,6 +320,133 @@ const OrdersPage = ({ params }) => {
   const [selectedStatus, setSelectedStatus] = useState(null);
 
   //end of this section action
+  const [variantCount, setVariantCount] = useState(1);
+  const [variants, setVariants] = useState([
+    {
+      color: "blue",
+      style: "vogue",
+      stock_level: 0,
+      images: {
+        main_image: {
+          file: null,
+          preview: "/images/illustrations/sample-photo.png",
+        },
+        side_images: [
+          {
+            file: null,
+            preview: "/images/illustrations/sample-photo-female.png",
+          },
+        ],
+      },
+      available_sizes: ["S", "XL"],
+      status: "live",
+    },
+  ]);
+  const handleVariantCount = (type) => {
+    if (type === "inc") {
+      setVariantCount(variantCount + 1);
+      //add new variant
+      setVariants([
+        ...variants,
+        {
+          color: "",
+          style: "",
+          stock_level: 0,
+          images: { main_image: { file: null, preview: "" }, side_images: [] },
+          available_sizes: [],
+          status: "live",
+        },
+      ]);
+    } else {
+      if (variantCount > 1) {
+        setVariantCount(variantCount - 1);
+        //remove last variant
+        setVariants(variants.slice(0, -1));
+      }
+    }
+  };
+
+  const [sampleSizes, setSampleSizes] = useState([
+    { label: "3XS", chest: "32" },
+    { label: "2XS", chest: "34" },
+    { label: "XS", chest: "36" },
+    { label: "S", chest: "38" },
+    { label: "M", chest: "40" },
+    { label: "L", chest: "42" },
+    { label: "XL", chest: "44" },
+    { label: "2XL", chest: "46-48" },
+    { label: "3XL", chest: "48-50" },
+    { label: "4XL", chest: "50-52" },
+  ]);
+
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState(null);
+
+  const removePhoto = () => {
+    setPreviewUrl(null);
+    setSelectedFile(null);
+  };
+
+  const onFileSelect = (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const allowedTypes = ["image/jpeg", "image/png", "application/pdf"];
+    if (!allowedTypes.includes(file.type)) {
+      addToast("Only JPG, PNG, and PDF files are allowed", {
+        type: "error",
+        heading: "File type not allowed",
+      });
+      return;
+    }
+
+    const maxSize = 40 * 1024 * 1024;
+    if (file.size > maxSize) {
+      addToast("File size exceeds 40MB limit", {
+        type: "error",
+        heading: "File Too Big",
+      });
+      return;
+    }
+
+    if (file.type.includes("image")) {
+      const img = new Image();
+      const objectUrl = URL.createObjectURL(file);
+      img.onload = () => {
+        if (img.width > 400 || img.height > 800) {
+          addToast(
+            `Image resolution (${img.width}x${img.height}) exceeds maximum allowed (800x400)`,
+            {
+              type: "error",
+              heading: "Maximum Resolution Exceeded",
+            }
+          );
+          return;
+        } else {
+          setSelectedFile(file);
+          setPreviewUrl(objectUrl);
+        }
+      };
+
+      img.onerror = () => {
+        URL.revokeObjectURL(objectUrl);
+        addToast("Error loading image to check dimensions", {
+          type: "error",
+          heading: "Loading Error",
+        });
+      };
+
+      img.src = objectUrl;
+    } else {
+      setSelectedFile(file);
+      console.log("PDF added to FormData:", file.name);
+    }
+  };
+  const [currentVariant, setCurrentVariant] = useState(0);
+  const handleVariantSelect = (index) => {
+    console.log(index);
+    setCurrentVariant(index);
+  };
 
   return (
     <div className="admin">
@@ -315,7 +460,7 @@ const OrdersPage = ({ params }) => {
                 <BsArrowLeft
                   style={{ cursor: "pointer" }}
                   onClick={() => router.push("/seller/inventory")}
-                />{" "}
+                />
                 Back to Inventory
               </span>
               <h2>Add Product</h2>
@@ -335,11 +480,23 @@ const OrdersPage = ({ params }) => {
               </button>
             </div>
           </div>
-          <div className="categories">
-            <div className="main">
-              <button>Clothing</button>
-              <button>Shoes</button>
-              <button>Accessories</button>
+          <div className="list-categories">
+            <div className="cat">
+              {catLoading ? (
+                "Loading..."
+              ) : categories.length > 0 ? (
+                categories.map((cat) => (
+                  <button
+                    key={cat.id}
+                    className={cat.id === selectedCategory ? "active" : ""}
+                    onClick={() => handleCategorySelect(cat.id)}
+                  >
+                    {cat.name}
+                  </button>
+                ))
+              ) : (
+                <button>No Categories Found</button>
+              )}
             </div>
             <div className="sub">
               <CustomSelect
@@ -358,6 +515,344 @@ const OrdersPage = ({ params }) => {
                 placeholder="Subcategory"
                 searchable={false}
               />
+            </div>
+          </div>
+          <div className="add-product">
+            <div className="product-info">
+              <div className="general">
+                <h4>General Information</h4>
+                <InputTwo
+                  type="text"
+                  name="name"
+                  label="Product Name"
+                  placeholder="enter product name"
+                  errors={errors.name}
+                  width="full"
+                  {...register("name", {
+                    required: "Name field is required",
+                  })}
+                />
+                <Textarea
+                  type="text"
+                  name="description"
+                  label="Product Description"
+                  placeholder="enter product description"
+                  errors={errors.description}
+                  width="full"
+                  height="165px"
+                  {...register("description", {
+                    required: "Product description is required",
+                  })}
+                />
+                <div className="rodeo-group">
+                  <label>Product Type</label>
+                  <div>
+                    <RadioLabeled
+                      name="gender"
+                      value="men"
+                      checked={watch("gender") === "men"}
+                      label="Men"
+                      {...register("gender", {})}
+                    />
+                    <RadioLabeled
+                      name="gender"
+                      value="female"
+                      checked={watch("gender") === "female"}
+                      label="Female"
+                      {...register("gender", {})}
+                    />
+                    <RadioLabeled
+                      name="gender"
+                      value="kids"
+                      checked={watch("gender") === "kids"}
+                      label="Kids"
+                      {...register("gender", {})}
+                    />
+                    <RadioLabeled
+                      name="gender"
+                      value="unisex"
+                      checked={watch("gender") === "unisex"}
+                      label="Unisex"
+                      {...register("gender", {})}
+                    />
+                  </div>
+                  {errors.gender && (
+                    <span className="error">{errors.gender}</span>
+                  )}
+                </div>
+                <div className="inc-dec">
+                  <span onClick={() => handleVariantCount("dec")}>
+                    <img src="/images/icons/minus.svg" alt="Decrease" />
+                  </span>
+                  <span>{variantCount}</span>
+                  <span onClick={() => handleVariantCount("inc")}>
+                    <img src="/images/icons/add.svg" alt="Increase" />
+                  </span>
+                </div>
+              </div>
+              <div className="pricing">
+                <h4>Pricing & Stock</h4>
+                <InputTwo
+                  type="text"
+                  name="price"
+                  label="Product Price"
+                  placeholder="$0.00"
+                  errors={errors.price}
+                  width="half"
+                  {...register("price", {
+                    required: "Price field is required",
+                  })}
+                />
+                <InputTwo
+                  type="text"
+                  name="total_stock"
+                  label="Total Stock Level"
+                  placeholder="0"
+                  errors={errors.total_stock}
+                  width="half"
+                  {...register("total_stock", {
+                    required: "Total stock field is required",
+                  })}
+                />
+                <InputTwo
+                  type="text"
+                  name="discount"
+                  label="Discount"
+                  placeholder="0%"
+                  errors={errors.discount}
+                  width="half"
+                  {...register("discount", {
+                    required: "Discount field is required",
+                  })}
+                />
+                <div className="rodeo-group half">
+                  <label style={{ marginBottom: "15px" }}>Apply Discount</label>
+                  <div>
+                    <RadioLabeled
+                      name="apply_discount"
+                      value="true"
+                      checked={watch("apply_discount") === "true"}
+                      label="Yes"
+                      {...register("apply_discount", {})}
+                    />
+                    <RadioLabeled
+                      name="apply_discount"
+                      value="false"
+                      checked={watch("apply_discount") === "false"}
+                      label="No"
+                      {...register("apply_discount", {})}
+                    />
+                  </div>
+                  {errors.apply_discount && (
+                    <span className="error">{errors.apply_discount}</span>
+                  )}
+                </div>
+              </div>
+            </div>
+            <div className="variante">
+              {variants.length > 0 ? (
+                variants.map((variant, index) => {
+                  return (
+                    <div
+                      style={{
+                        display: currentVariant !== index ? "none" : "",
+                      }}
+                      key={index}
+                    >
+                      <header>
+                        <h4>Colors & Images</h4>
+                        <span>
+                          <RiDeleteBinLine />
+                        </span>
+                      </header>
+                      <InputTwo
+                        type="text"
+                        name="color"
+                        label={`Color ${index + 1}`}
+                        placeholder="enter color"
+                        errors={errors.color}
+                        value={variant.color}
+                        width="full"
+                        {...register("color", {
+                          required: "Color field is required",
+                        })}
+                      />
+                      <InputTwo
+                        type="text"
+                        name="style"
+                        label={`Style ${index + 1}`}
+                        placeholder="enter style"
+                        errors={errors.style}
+                        value={variant.style}
+                        width="full"
+                        {...register("style", {
+                          required: "Style field is required",
+                        })}
+                      />
+                      <InputTwo
+                        type="text"
+                        name="stock_level"
+                        label="Stock Level"
+                        placeholder="enter stock level"
+                        errors={errors.stock_level}
+                        value={variant.stock_level}
+                        width="full"
+                        {...register("stock_level", {
+                          required: "Stock Level field is required",
+                        })}
+                      />
+
+                      <div className="sizes">
+                        <div className="sec-header">
+                          <div>
+                            <strong>Available Sizes</strong>
+                          </div>
+                          {/* <div>
+                          <span>View sample</span>
+                        </div> */}
+                        </div>
+                        <div className="object-sizes">
+                          {sampleSizes.map((size) => {
+                            const available = variant.available_sizes.includes(
+                              size.label
+                            )
+                              ? true
+                              : false;
+                            return (
+                              <span
+                                key={size.label}
+                                className={`${available ? "available" : ""}`}
+                              >
+                                {size.label}
+                              </span>
+                            );
+                          })}
+                        </div>
+                      </div>
+                      <div className="main-image">
+                        <h4>
+                          Product Image
+                          <span> (Main Image)</span>
+                        </h4>
+                        {variant.images.main_image.preview ? (
+                          <div className="img-holder">
+                            <img
+                              src={variant.images.main_image.preview}
+                              alt="photo"
+                            />
+                            <span onClick={removePhoto}>
+                              <img src="/images/icons/close.svg" />
+                            </span>
+                          </div>
+                        ) : (
+                          <div className="img-insert">
+                            <label htmlFor="photo">
+                              <img src="/images/illustrations/img-placeholder.png" />
+                              <div className="guide">
+                                Drop your files here, or <span>browse</span>
+                              </div>
+                              <span>JPG, PNG, PDF (Max 800x400px - 40mb)</span>
+                            </label>
+                            <input
+                              onChange={onFileSelect}
+                              id="photo"
+                              name="photo"
+                              type="file"
+                            />
+                          </div>
+                        )}
+                      </div>
+                      <h4 className="hanged">Side Images</h4>
+                      <div className="side-images">
+                        {variant.images.side_images.length > 0
+                          ? variant.images.side_images.map(
+                              (side_image, index) => (
+                                <div className="image" key={index}>
+                                  <div className="select">
+                                    <img src={side_image.preview} />
+                                    <span onClick={() => removePhoto()}>
+                                      <IoClose />
+                                    </span>
+                                  </div>
+                                </div>
+                              )
+                            )
+                          : null}
+                        <div className="image">
+                          <div className="placeholder">
+                            <label htmlFor="side1">
+                              <img src="/images/illustrations/img-placeholder.png" />
+                            </label>
+                            <input
+                              type="file"
+                              id="side1"
+                              name="side1"
+                              onChange={onFileSelect}
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="rodeo-group">
+                        <label>Status</label>
+                        <div>
+                          <RadioLabeled
+                            name="status"
+                            value="live"
+                            checked={variant.status === "live"}
+                            label="live"
+                            {...register("status", {})}
+                          />
+                          <RadioLabeled
+                            name="status"
+                            value="inactive"
+                            checked={variant.status === "inactive"}
+                            label="Inactive"
+                            {...register("status", {})}
+                          />
+                          <RadioLabeled
+                            name="status"
+                            value="draft"
+                            checked={variant.status === "draft"}
+                            label="Draft"
+                            {...register("status", {})}
+                          />
+                        </div>
+                        {errors.status && (
+                          <span className="error">{errors.status}</span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })
+              ) : (
+                <div>No Variant Added</div>
+              )}
+              <div className="pagination">
+                <div>
+                  {/* <FiChevronLeft
+                    onClick={() => handleVariantSelect(currentVariant - 1)}
+                    className={currentVariant === 0 ? "disabled" : ""}
+                  /> */}
+                  {variants.map((variant, index) => (
+                    <span
+                      key={index}
+                      className={`page-number ${
+                        currentVariant === index ? "active" : ""
+                      }`}
+                      onClick={() => handleVariantSelect(index)}
+                    >
+                      {index + 1}
+                    </span>
+                  ))}
+                  {/* <FiChevronRight
+                    onClick={() => handleVariantSelect(currentVariant + 1)}
+                    className={
+                      currentVariant >= variants.length - 1 ? "disabled" : ""
+                    }
+                  /> */}
+                </div>
+              </div>
             </div>
           </div>
         </div>

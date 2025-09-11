@@ -43,16 +43,16 @@ const EditProfile = () => {
           </div>
           <div className="profile-tabs admin">
             <div className="container">
-              <div onClick={() => router.push("/seller//seller//profile")}>
+              <div onClick={() => router.push("/seller/settings/profile")}>
                 Profile
               </div>
               <div
                 className="active"
-                onClick={() => router.push("/seller//seller//account")}
+                onClick={() => router.push("/seller/settings/account")}
               >
                 Account Settings
               </div>
-              <div onClick={() => router.push("/seller//seller//information")}>
+              <div onClick={() => router.push("/seller/settings/information")}>
                 Information
               </div>
             </div>

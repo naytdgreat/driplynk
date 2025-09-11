@@ -138,6 +138,32 @@
   justify-content: space-between;
   margin: 0px;
 }
+.rodeo-group {
+  margin-bottom: 15px;
+}
+.rodeo-group > label {
+  display: block;
+  font-size: 14px;
+  color: #0e121b;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.rodeo-group > div {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 0px;
+}
+.form-group.radio-labeled {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 0px;
+}
+
+.form-group.radio-labeled > label {
+  margin-bottom: 0px;
+}
 
 .form-group.radio-with-label > label > input {
   border: #99a0ae;
