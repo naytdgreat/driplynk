@@ -111,7 +111,7 @@ async function getCategories() {
   }
 }
 
-const OrdersPage = ({ params }) => {
+const CreateProductPage = () => {
   const { isAuthenticated, user } = useAuth();
   const router = useRouter();
   useEffect(() => {
@@ -119,8 +119,6 @@ const OrdersPage = ({ params }) => {
     if (!user.roles.includes("admin")) router.push("/"); //redirect to user page
   }, [router]);
   const { toasts, addToast, removeToast } = useToast();
-  const { id } = use(params);
-  const userId = parseInt(id);
 
   const [catLoading, setCatLoading] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(null);
@@ -157,191 +155,48 @@ const OrdersPage = ({ params }) => {
 
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showUserSuspend, setShowUserSuspend] = useState(false);
-  const suspendSeller = async () => {
-    try {
-      const data = { user_ids: [userId], status: "suspended" };
-      const response = await api.patch(`/dashboard/user-status`, {
-        data: data,
-      });
-
-      if (response.data.statusCode === 200) {
-        addToast("User deleted", { type: "success" });
-        setTimeout(() => {
-          setShowUserSuspend(false);
-          fetchUserDetails();
-        }, 1000);
-        return true;
-      }
-    } catch (error) {
-      console.log(error.response.data.message);
-      addToast(error.response.data.message, {
-        type: "error",
-      });
-    }
-  };
-
-  const deleteSeller = async () => {
-    try {
-      const data = { user_ids: [userId], status: "deleted" };
-      const response = await api.patch(`/dashboard/user-status`, {
-        data: data,
-      });
-
-      if (response.data.statusCode === 200) {
-        addToast("User(s) deleted", { type: "success" });
-        setTimeout(() => {
-          setShowDeleteModal(false);
-          fetchUserDetails();
-        }, 1000);
-        return true;
-      }
-    } catch (error) {
-      console.log(error);
-      // addToast(error.response.data.message, {
-      //   type: "error",
-      // });
-    }
-  };
-
-  ///new section
-  const [loading, setLoading] = useState(false);
-  const [statsLoading, setStatsLoading] = useState(false);
-  const [orders, setOrders] = useState([]);
-  const [pagination, setPagination] = useState({});
-  const [currentPage, setCurrentPage] = useState(1);
-
-  const [queryParams, setQueryParams] = useState({
-    page: 1,
-  });
-
-  const [sortBy, setSortBy] = useState(null);
-  const [order, setOrder] = useState("asc");
-
-  const fetchOrders = async () => {
-    try {
-      setLoading(true);
-      const response = await api.get(`/dashboard/user-orders/${userId}`, {
-        params: queryParams,
-      });
-      const retrievedData = response?.data?.data || [];
-
-      setOrders(
-        order
-          ? sortResult(retrievedData.orders, sortBy, order)
-          : retrievedData.orders
-      );
-
-      const paginationData = {
-        currentPage: retrievedData.pagination.current_page,
-        total: retrievedData.pagination.total,
-        hasNext: retrievedData.pagination.has_next,
-        hasPrev: retrievedData.pagination.has_prev,
-        perPage: retrievedData.pagination.per_page,
-        offset: retrievedData.pagination.offset,
-        totalPages: retrievedData.pagination.total_pages,
-      };
-      setPagination(paginationData);
-    } catch (error) {
-      console.error("Failed to fetch protected data:", error);
-      if (error.response.data.statusCode === 404) {
-        setOrders([]);
-      }
-      return error;
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchOrders();
-  }, [queryParams]);
-
-  const [actionOpen, setActionOpen] = useState(false);
-  const toggleActions = () => {
-    setActionOpen(!actionOpen);
-  };
 
   const {
     register,
     watch,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isValid },
+    setValue,
+    trigger,
+    getValues,
   } = useForm({
-    mode: "onChange", // Add this line
-    defaultValues: { gender: "unisex", apply_discount: "false" },
+    mode: "onChange",
+    defaultValues: {
+      gender: "unisex",
+      apply_discount: "false",
+      name: "",
+      description: "",
+      price: "",
+      total_stock: "",
+      discount: "0",
+    },
   });
 
-  const handleSearch = (data) => {
-    setQueryParams((prevParams) => ({
-      ...prevParams,
-      search: data.search,
-    }));
-  };
-
-  const [range, setRange] = useState([
-    {
-      startDate: null,
-      endDate: null,
-      key: "selection",
-    },
-  ]);
-
-  const [showDateRangeCalendar, setShowDateRangeCalendar] = useState(false);
-  const handleDateRangeChange = (item) => {
-    setRange([item.selection]);
-  };
-
-  const toggleDateRangeCalendar = () => {
-    setShowDateRangeCalendar(!showDateRangeCalendar);
-  };
-
-  const resetDateRange = () => {
-    setRange([
-      {
-        startDate: null,
-        endDate: null,
-        key: "selection",
-      },
-    ]);
-    // Also update query params if needed
-    setQueryParams((prevParams) => ({
-      ...prevParams,
-      date_from: null,
-      date_to: null,
-    }));
-  };
-
-  const [selectedOrderId, setSelectedOrderId] = useState(null);
-  const [orderInfoDisplay, setOrderInfoDisplay] = useState(false);
-  const handleOrderInfoDisplay = (orderId) => {
-    setSelectedOrderId(orderId);
-    setOrderInfoDisplay(true);
-  };
-  const [selectedStatus, setSelectedStatus] = useState(null);
-
-  //end of this section action
+  // Variant management
   const [variantCount, setVariantCount] = useState(1);
   const [variants, setVariants] = useState([
     {
-      color: "blue",
-      style: "vogue",
+      color: "",
+      style: "",
       stock_level: 0,
       images: {
         main_image: {
           file: null,
-          preview: "/images/illustrations/sample-photo.png",
+          preview: "",
         },
-        side_images: [
-          {
-            file: null,
-            preview: "/images/illustrations/sample-photo-female.png",
-          },
-        ],
+        side_images: [],
       },
-      available_sizes: ["S", "XL"],
+      available_sizes: [],
       status: "live",
     },
   ]);
+  const [currentVariant, setCurrentVariant] = useState(0);
+
   const handleVariantCount = (type) => {
     if (type === "inc") {
       setVariantCount(variantCount + 1);
@@ -366,34 +221,18 @@ const OrdersPage = ({ params }) => {
     }
   };
 
-  const [sampleSizes, setSampleSizes] = useState([
-    { label: "3XS", chest: "32" },
-    { label: "2XS", chest: "34" },
-    { label: "XS", chest: "36" },
-    { label: "S", chest: "38" },
-    { label: "M", chest: "40" },
-    { label: "L", chest: "42" },
-    { label: "XL", chest: "44" },
-    { label: "2XL", chest: "46-48" },
-    { label: "3XL", chest: "48-50" },
-    { label: "4XL", chest: "50-52" },
-  ]);
-
-  const [selectedFile, setSelectedFile] = useState(null);
-  const [previewUrl, setPreviewUrl] = useState(null);
-
-  const removePhoto = () => {
-    setPreviewUrl(null);
-    setSelectedFile(null);
+  const handleVariantSelect = (index) => {
+    setCurrentVariant(index);
   };
 
-  const onFileSelect = (event) => {
+  // Image handling functions
+  const handleImageUpload = (event, imageType, sideImageIndex = null) => {
     const file = event.target.files[0];
     if (!file) return;
 
-    const allowedTypes = ["image/jpeg", "image/png", "application/pdf"];
+    const allowedTypes = ["image/jpeg", "image/png"];
     if (!allowedTypes.includes(file.type)) {
-      addToast("Only JPG, PNG, and PDF files are allowed", {
+      addToast("Only JPG and PNG files are allowed", {
         type: "error",
         heading: "File type not allowed",
       });
@@ -409,43 +248,181 @@ const OrdersPage = ({ params }) => {
       return;
     }
 
-    if (file.type.includes("image")) {
-      const img = new Image();
-      const objectUrl = URL.createObjectURL(file);
-      img.onload = () => {
-        if (img.width > 400 || img.height > 800) {
-          addToast(
-            `Image resolution (${img.width}x${img.height}) exceeds maximum allowed (800x400)`,
-            {
-              type: "error",
-              heading: "Maximum Resolution Exceeded",
-            }
-          );
-          return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const updatedVariants = [...variants];
+
+      if (imageType === "main_image") {
+        updatedVariants[currentVariant].images.main_image = {
+          file: file,
+          preview: e.target.result,
+        };
+      } else if (imageType === "side_image") {
+        if (sideImageIndex === null) {
+          // Add new side image
+          updatedVariants[currentVariant].images.side_images.push({
+            file: file,
+            preview: e.target.result,
+          });
         } else {
-          setSelectedFile(file);
-          setPreviewUrl(objectUrl);
+          // Replace existing side image
+          updatedVariants[currentVariant].images.side_images[sideImageIndex] = {
+            file: file,
+            preview: e.target.result,
+          };
         }
-      };
+      }
 
-      img.onerror = () => {
-        URL.revokeObjectURL(objectUrl);
-        addToast("Error loading image to check dimensions", {
-          type: "error",
-          heading: "Loading Error",
-        });
-      };
+      setVariants(updatedVariants);
+    };
 
-      img.src = objectUrl;
+    reader.readAsDataURL(file);
+  };
+
+  const removeImage = (imageType, sideImageIndex = null) => {
+    const updatedVariants = [...variants];
+
+    if (imageType === "main_image") {
+      updatedVariants[currentVariant].images.main_image = {
+        file: null,
+        preview: "",
+      };
+    } else if (imageType === "side_image") {
+      updatedVariants[currentVariant].images.side_images.splice(
+        sideImageIndex,
+        1
+      );
+    }
+
+    setVariants(updatedVariants);
+  };
+
+  // Size selection
+  const [sampleSizes, setSampleSizes] = useState([
+    { label: "3XS", chest: "32" },
+    { label: "2XS", chest: "34" },
+    { label: "XS", chest: "36" },
+    { label: "S", chest: "38" },
+    { label: "M", chest: "40" },
+    { label: "L", chest: "42" },
+    { label: "XL", chest: "44" },
+    { label: "2XL", chest: "46-48" },
+    { label: "3XL", chest: "48-50" },
+    { label: "4XL", chest: "50-52" },
+  ]);
+
+  const toggleSize = (sizeLabel) => {
+    const updatedVariants = [...variants];
+    const currentSizes = updatedVariants[currentVariant].available_sizes;
+
+    if (currentSizes.includes(sizeLabel)) {
+      updatedVariants[currentVariant].available_sizes = currentSizes.filter(
+        (size) => size !== sizeLabel
+      );
     } else {
-      setSelectedFile(file);
-      console.log("PDF added to FormData:", file.name);
+      updatedVariants[currentVariant].available_sizes = [
+        ...currentSizes,
+        sizeLabel,
+      ];
+    }
+
+    setVariants(updatedVariants);
+  };
+
+  const [submitting, setSubmitting] = useState(false);
+
+  // Form submission
+  const onSubmit = async (data) => {
+    try {
+      setSubmitting(true);
+      // Prepare form data with images
+      const formData = new FormData();
+
+      // Add basic product info
+      formData.append("name", data.name);
+      formData.append("description", data.description);
+      formData.append("product_details", data.product_details);
+      formData.append("gender", data.gender);
+      formData.append("price", data.price);
+      formData.append("total_stock", data.total_stock);
+      formData.append("discount", data.discount);
+      formData.append("apply_discount", data.apply_discount);
+      formData.append("category_id", selectedCategory);
+      formData.append("subcategory_id", selectedSubCategory);
+
+      // Add variants
+      variants.forEach((variant, index) => {
+        formData.append(`product_variants[${index}][color]`, variant.color);
+        formData.append(`product_variants[${index}][style]`, variant.style);
+        formData.append(
+          `product_variants[${index}][total_stock]`,
+          variant.stock_level
+        );
+        formData.append(`product_variants[${index}][status]`, variant.status);
+
+        // Add available sizes
+        variant.available_sizes.forEach((size, sizeIndex) => {
+          formData.append(
+            `product_variants[${index}][available_sizes][${sizeIndex}]`,
+            size
+          );
+        });
+
+        // Add main image if exists
+        if (variant.images.main_image.file) {
+          formData.append(
+            `product_variants[${index}][main_image]`,
+            variant.images.main_image.file
+          );
+        }
+
+        // Add side images
+        variant.images.side_images.forEach((sideImage, sideIndex) => {
+          if (sideImage.file) {
+            formData.append(
+              `product_variants[${index}][side_images][${sideIndex}]`,
+              sideImage.file
+            );
+          }
+        });
+      });
+
+      // Send API request
+      const response = await api.post("/retailer/product", formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      });
+
+      if (
+        response.data.statusCode === 200 ||
+        response.data.statusCode === 201
+      ) {
+        setSubmitting(false);
+        addToast("Product saved successfully", { type: "success" });
+        // Redirect to inventory
+        router.push("/seller/inventory");
+      }
+    } catch (error) {
+      setSubmitting(false);
+      console.error("Error saving product:", error);
+      addToast(error.response.data.message, { type: "error" });
     }
   };
-  const [currentVariant, setCurrentVariant] = useState(0);
-  const handleVariantSelect = (index) => {
-    console.log(index);
-    setCurrentVariant(index);
+
+  // Check if form is valid for submission
+  const isFormValid = () => {
+    const basicFieldsValid = isValid && selectedCategory && selectedSubCategory;
+    const variantsValid = variants.every(
+      (variant) =>
+        variant.color &&
+        variant.style &&
+        variant.images.main_image.file &&
+        variant.images.side_images.length > 0 &&
+        variant.available_sizes.length > 0
+    );
+
+    return basicFieldsValid && variantsValid;
   };
 
   return (
@@ -474,9 +451,10 @@ const OrdersPage = ({ params }) => {
               </button>
               <button
                 className="default"
-                onClick={() => setShowUserSuspend(true)}
+                onClick={handleSubmit(onSubmit)}
+                disabled={!isFormValid()}
               >
-                <BiCheckCircle /> Save Product
+                <BiCheckCircle /> {submitting ? "Saving..." : "Save Product"}
               </button>
             </div>
           </div>
@@ -539,14 +517,33 @@ const OrdersPage = ({ params }) => {
                   placeholder="enter product description"
                   errors={errors.description}
                   width="full"
-                  height="165px"
+                  height="100px"
                   {...register("description", {
                     required: "Product description is required",
+                  })}
+                />
+                <Textarea
+                  type="text"
+                  name="product_details"
+                  label="Product Details"
+                  placeholder="enter product details"
+                  errors={errors.product_details}
+                  width="full"
+                  height="165px"
+                  {...register("product_details", {
+                    required: "Product details are required",
                   })}
                 />
                 <div className="rodeo-group">
                   <label>Product Type</label>
                   <div>
+                    <RadioLabeled
+                      name="gender"
+                      value="unisex"
+                      checked={watch("gender") === "unisex"}
+                      label="Unisex"
+                      {...register("gender", {})}
+                    />
                     <RadioLabeled
                       name="gender"
                       value="men"
@@ -566,13 +563,6 @@ const OrdersPage = ({ params }) => {
                       value="kids"
                       checked={watch("gender") === "kids"}
                       label="Kids"
-                      {...register("gender", {})}
-                    />
-                    <RadioLabeled
-                      name="gender"
-                      value="unisex"
-                      checked={watch("gender") === "unisex"}
-                      label="Unisex"
                       {...register("gender", {})}
                     />
                   </div>
@@ -667,39 +657,45 @@ const OrdersPage = ({ params }) => {
                       </header>
                       <InputTwo
                         type="text"
-                        name="color"
+                        name={`color_${index}`}
                         label={`Color ${index + 1}`}
                         placeholder="enter color"
-                        errors={errors.color}
+                        errors={errors[`color_${index}`]}
                         value={variant.color}
                         width="full"
-                        {...register("color", {
-                          required: "Color field is required",
-                        })}
+                        onChange={(e) => {
+                          const updatedVariants = [...variants];
+                          updatedVariants[index].color = e.target.value;
+                          setVariants(updatedVariants);
+                        }}
                       />
                       <InputTwo
                         type="text"
-                        name="style"
+                        name={`style_${index}`}
                         label={`Style ${index + 1}`}
                         placeholder="enter style"
-                        errors={errors.style}
+                        errors={errors[`style_${index}`]}
                         value={variant.style}
                         width="full"
-                        {...register("style", {
-                          required: "Style field is required",
-                        })}
+                        onChange={(e) => {
+                          const updatedVariants = [...variants];
+                          updatedVariants[index].style = e.target.value;
+                          setVariants(updatedVariants);
+                        }}
                       />
                       <InputTwo
                         type="text"
-                        name="stock_level"
+                        name={`stock_level_${index}`}
                         label="Stock Level"
                         placeholder="enter stock level"
-                        errors={errors.stock_level}
+                        errors={errors[`stock_level_${index}`]}
                         value={variant.stock_level}
                         width="full"
-                        {...register("stock_level", {
-                          required: "Stock Level field is required",
-                        })}
+                        onChange={(e) => {
+                          const updatedVariants = [...variants];
+                          updatedVariants[index].stock_level = e.target.value;
+                          setVariants(updatedVariants);
+                        }}
                       />
 
                       <div className="sizes">
@@ -707,21 +703,18 @@ const OrdersPage = ({ params }) => {
                           <div>
                             <strong>Available Sizes</strong>
                           </div>
-                          {/* <div>
-                          <span>View sample</span>
-                        </div> */}
                         </div>
                         <div className="object-sizes">
                           {sampleSizes.map((size) => {
                             const available = variant.available_sizes.includes(
                               size.label
-                            )
-                              ? true
-                              : false;
+                            );
                             return (
                               <span
                                 key={size.label}
                                 className={`${available ? "available" : ""}`}
+                                onClick={() => toggleSize(size.label)}
+                                style={{ cursor: "pointer" }}
                               >
                                 {size.label}
                               </span>
@@ -740,87 +733,107 @@ const OrdersPage = ({ params }) => {
                               src={variant.images.main_image.preview}
                               alt="photo"
                             />
-                            <span onClick={removePhoto}>
+                            <span onClick={() => removeImage("main_image")}>
                               <img src="/images/icons/close.svg" />
                             </span>
                           </div>
                         ) : (
                           <div className="img-insert">
-                            <label htmlFor="photo">
+                            <label htmlFor={`main-image-${index}`}>
                               <img src="/images/illustrations/img-placeholder.png" />
                               <div className="guide">
                                 Drop your files here, or <span>browse</span>
                               </div>
-                              <span>JPG, PNG, PDF (Max 800x400px - 40mb)</span>
+                              <span>JPG, PNG (Max 800x400px - 40mb)</span>
                             </label>
                             <input
-                              onChange={onFileSelect}
-                              id="photo"
-                              name="photo"
+                              onChange={(e) =>
+                                handleImageUpload(e, "main_image")
+                              }
+                              id={`main-image-${index}`}
+                              name={`main-image-${index}`}
                               type="file"
+                              accept="image/jpeg, image/png"
                             />
                           </div>
                         )}
                       </div>
                       <h4 className="hanged">Side Images</h4>
                       <div className="side-images">
-                        {variant.images.side_images.length > 0
-                          ? variant.images.side_images.map(
-                              (side_image, index) => (
-                                <div className="image" key={index}>
-                                  <div className="select">
-                                    <img src={side_image.preview} />
-                                    <span onClick={() => removePhoto()}>
-                                      <IoClose />
-                                    </span>
-                                  </div>
+                        {variant.images.side_images.length > 0 &&
+                          variant.images.side_images.map(
+                            (side_image, imgIndex) => (
+                              <div className="image" key={imgIndex}>
+                                <div className="select">
+                                  <img src={side_image.preview} />
+                                  <span
+                                    onClick={() =>
+                                      removeImage("side_image", imgIndex)
+                                    }
+                                  >
+                                    <IoClose />
+                                  </span>
                                 </div>
-                              )
+                              </div>
                             )
-                          : null}
-                        <div className="image">
-                          <div className="placeholder">
-                            <label htmlFor="side1">
-                              <img src="/images/illustrations/img-placeholder.png" />
-                            </label>
-                            <input
-                              type="file"
-                              id="side1"
-                              name="side1"
-                              onChange={onFileSelect}
-                            />
+                          )}
+                        {variant.images.side_images.length < 4 && (
+                          <div className="image">
+                            <div className="placeholder">
+                              <label htmlFor={`side-image-${index}`}>
+                                <img src="/images/illustrations/img-placeholder.png" />
+                              </label>
+                              <input
+                                type="file"
+                                id={`side-image-${index}`}
+                                name={`side-image-${index}`}
+                                onChange={(e) =>
+                                  handleImageUpload(e, "side_image")
+                                }
+                                accept="image/jpeg, image/png"
+                              />
+                            </div>
                           </div>
-                        </div>
+                        )}
                       </div>
 
                       <div className="rodeo-group">
                         <label>Status</label>
                         <div>
                           <RadioLabeled
-                            name="status"
+                            name={`status_${index}`}
                             value="live"
                             checked={variant.status === "live"}
                             label="live"
-                            {...register("status", {})}
+                            onChange={() => {
+                              const updatedVariants = [...variants];
+                              updatedVariants[index].status = "live";
+                              setVariants(updatedVariants);
+                            }}
                           />
                           <RadioLabeled
-                            name="status"
+                            name={`status_${index}`}
                             value="inactive"
                             checked={variant.status === "inactive"}
                             label="Inactive"
-                            {...register("status", {})}
+                            onChange={() => {
+                              const updatedVariants = [...variants];
+                              updatedVariants[index].status = "inactive";
+                              setVariants(updatedVariants);
+                            }}
                           />
                           <RadioLabeled
-                            name="status"
+                            name={`status_${index}`}
                             value="draft"
                             checked={variant.status === "draft"}
                             label="Draft"
-                            {...register("status", {})}
+                            onChange={() => {
+                              const updatedVariants = [...variants];
+                              updatedVariants[index].status = "draft";
+                              setVariants(updatedVariants);
+                            }}
                           />
                         </div>
-                        {errors.status && (
-                          <span className="error">{errors.status}</span>
-                        )}
                       </div>
                     </div>
                   );
@@ -830,10 +843,6 @@ const OrdersPage = ({ params }) => {
               )}
               <div className="pagination">
                 <div>
-                  {/* <FiChevronLeft
-                    onClick={() => handleVariantSelect(currentVariant - 1)}
-                    className={currentVariant === 0 ? "disabled" : ""}
-                  /> */}
                   {variants.map((variant, index) => (
                     <span
                       key={index}
@@ -845,94 +854,15 @@ const OrdersPage = ({ params }) => {
                       {index + 1}
                     </span>
                   ))}
-                  {/* <FiChevronRight
-                    onClick={() => handleVariantSelect(currentVariant + 1)}
-                    className={
-                      currentVariant >= variants.length - 1 ? "disabled" : ""
-                    }
-                  /> */}
                 </div>
               </div>
             </div>
           </div>
         </div>
       </main>
-      {orderInfoDisplay && (
-        <OrderInfoSide
-          orderId={selectedOrderId}
-          onClose={() => setOrderInfoDisplay(false)}
-        />
-      )}
-      {showUserSuspend && (
-        <div className={`cart-remove show`}>
-          <Backdrop />
-          <div style={{ left: "0px" }} className="action-container">
-            <div className="action-modal">
-              <div className="body">
-                <div>
-                  <span className="orange">
-                    <IoWarning />
-                  </span>
-                </div>
-                <h4>Suspend User</h4>
-                <span>
-                  This is restrict User from being able use core features like
-                  the Virtual Try-on, place orders and make payments on orders.
-                  Are you sure you want to suspend selected User?
-                </span>
-              </div>
-              <div className="btn-group">
-                <button
-                  className="dcancel"
-                  onClick={() => setShowUserSuspend(false)}
-                >
-                  Cancel
-                </button>
-                <button className="dcommit" onClick={suspendUser}>
-                  Confirm
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-      {showDeleteModal && (
-        <div className={`cart-remove show`}>
-          <Backdrop />
-          <div style={{ left: "0px" }} className="action-container">
-            <div className="action-modal">
-              <div className="body">
-                <div>
-                  <span className="orange">
-                    <IoWarning />
-                  </span>
-                </div>
-                <h4>Delete User</h4>
-
-                <p
-                  style={{ color: "rgba(82, 88, 102, 1)", marginBottom: "5px" }}
-                >
-                  Are you sure you want to delete selected users?
-                </p>
-              </div>
-              <div className="btn-group">
-                <button
-                  className="dcancel"
-                  onClick={() => setShowDeleteModal(false)}
-                >
-                  Cancel
-                </button>
-                <button className="dcommit" onClick={deleteUser}>
-                  Confirm
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
       <Toast toasts={toasts} removeToast={removeToast} />
     </div>
   );
 };
 
-export default OrdersPage;
+export default CreateProductPage;
