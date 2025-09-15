@@ -66,14 +66,8 @@ import OrderInfoSide from "../../../../../components/admin/orderInfoSide";
 
 import { BsArrowLeft } from "react-icons/bs";
 import { useRouter } from "next/navigation";
-import { HiCheckBadge } from "react-icons/hi2";
 import { RiUser6Line } from "react-icons/ri";
 import { HiOutlineEnvelope } from "react-icons/hi2";
-import { FaBarcode } from "react-icons/fa6";
-import { FaInstagramSquare } from "react-icons/fa";
-import { FaTiktok } from "react-icons/fa";
-import { FaXTwitter } from "react-icons/fa6";
-import { FaYoutube } from "react-icons/fa";
 import { RiUserForbidLine } from "react-icons/ri";
 import { RiDeleteBinLine } from "react-icons/ri";
 import Backdrop from "../../../../../components/ui/common/backdrop";
@@ -241,6 +235,7 @@ const OrdersPage = ({ params }) => {
         hasPrev: retrievedData.pagination.has_prev,
         perPage: retrievedData.pagination.per_page,
         offset: retrievedData.pagination.offset,
+        lastPage: retrievedData.pagination.last_page,
         totalPages: retrievedData.pagination.total_pages,
       };
       setPagination(paginationData);

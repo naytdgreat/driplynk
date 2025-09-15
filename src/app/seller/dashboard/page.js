@@ -46,7 +46,7 @@ import {
 import { useRouter } from "next/navigation";
 import { format, set } from "date-fns";
 import TableOptions from "../../../../components/admin/tableOptions";
-import { IoWarning } from "react-icons/io5";
+import { IoInformationCircle, IoWarning } from "react-icons/io5";
 import { MdError } from "react-icons/md";
 import AddSeller from "../../../../components/admin/addSeller";
 import CustomSelect from "../../../../components/ui/forms/select";
@@ -54,6 +54,7 @@ import { useAuth } from "@/hooks/useAuth";
 import SellerSidebar from "../../../../components/seller/sidebar/sidebar";
 import SellerNavigation from "../../../../components/seller/navigation/sellerNavigation";
 import { FaXTwitter } from "react-icons/fa6";
+import Backdrop from "../../../../components/ui/common/backdrop";
 
 const Dashboard = () => {
   const router = useRouter();
@@ -247,6 +248,12 @@ const Dashboard = () => {
     { id: 20, dark: "rgba(149, 165, 166, 1)", light: "rgba(245, 245, 245, 1)" }, // Silver
   ];
 
+  const [showAddProduct, setShowAddProduct] = useState(false);
+  const [addType, setAddType] = useState("single");
+  const handleAddSelection = () => {
+    addType === "single" ? router.push("/seller/inventory/add-product") : null;
+  };
+
   return (
     <div className="admin">
       <SellerSidebar />
@@ -258,7 +265,7 @@ const Dashboard = () => {
               <h2>Dashboard</h2>
               <span>Welcome back to DripLynk</span>
             </div>
-            <button onClick={() => setAddSellerDisplay(true)}>
+            <button onClick={() => setShowAddProduct(true)}>
               <HiOutlinePlusSmall /> Add Product
             </button>
           </div>
@@ -779,6 +786,49 @@ const Dashboard = () => {
       </main>
       {addSellerDisplay && (
         <AddSeller onClose={() => setAddSellerDisplay(false)} />
+      )}
+      {showAddProduct && (
+        <div style={{ position: "absolute" }} className={`cart-remove show`}>
+          <Backdrop />
+          <div style={{ left: "0px" }} className="action-container">
+            <div className="action-modal">
+              <div className="body">
+                <div>
+                  <span className="blue">
+                    <IoInformationCircle />
+                  </span>
+                </div>
+                <h4>Add Product</h4>
+
+                <div className="btn-grouped">
+                  <button
+                    onClick={() => setAddType("single")}
+                    className={addType === "single" ? "active" : ""}
+                  >
+                    Singular Upload
+                  </button>
+                  <button
+                    onClick={() => setAddType("batch")}
+                    className={addType === "batch" ? "active" : ""}
+                  >
+                    Batch Upload
+                  </button>
+                </div>
+              </div>
+              <div className="btn-group">
+                <button
+                  className="dcommit"
+                  onClick={() => setShowAddProduct(false)}
+                >
+                  Cancel
+                </button>
+                <button className="blue" onClick={() => handleAddSelection()}>
+                  Continue
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

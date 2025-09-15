@@ -1,13 +1,9 @@
 "use client";
-import Link from "next/link";
+
 import "../../../styles/admin.css";
-
 import { RiCheckboxCircleFill } from "react-icons/ri";
-
 import { HiOutlinePlusSmall } from "react-icons/hi2";
-
 import { useEffect, useState } from "react";
-
 import { RiExpandUpDownLine } from "react-icons/ri";
 import BulletWithBg from "../../../../components/ui/common/bulletWithBg";
 import BadgeWithIcon from "../../../../components/ui/common/badgeWithIcon";
@@ -125,6 +121,7 @@ const Inventory = () => {
         hasPrev: retrievedData.pagination.has_prev,
         perPage: retrievedData.pagination.per_page,
         offset: retrievedData.pagination.offset,
+        lastPage: retrievedData.pagination.last_page,
         totalPages: retrievedData.pagination.total_pages,
       };
 

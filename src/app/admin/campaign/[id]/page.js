@@ -1,81 +1,20 @@
 "use client";
-import Link from "next/link";
 import "../../../../styles/admin.css";
-import { PiCalendarBlank, PiCubeLight } from "react-icons/pi";
-import { BiExpandVertical, BiFontSize } from "react-icons/bi";
-import { MdArrowForwardIos } from "react-icons/md";
-import {
-  RiCheckboxCircleFill,
-  RiCheckLine,
-  RiLayoutGridLine,
-} from "react-icons/ri";
-import { PiUsersThree } from "react-icons/pi";
-import { CgLock, CgNotes } from "react-icons/cg";
-import { RiReceiptLine } from "react-icons/ri";
-import { RiMegaphoneLine } from "react-icons/ri";
-import { RiSettings2Line } from "react-icons/ri";
-import { PiHeadphones } from "react-icons/pi";
-import { HiOutlinePlusSmall } from "react-icons/hi2";
-import { RiStarSmileLine } from "react-icons/ri";
-import { BsFileEarmarkBarGraph } from "react-icons/bs";
 import { use, useEffect, useState } from "react";
-import Badge from "../../../../../components/ui/common/badge";
-import BulletText from "../../../../../components/ui/common/bullets";
-import { RiArrowRightUpFill } from "react-icons/ri";
-import { RiArrowLeftDownFill } from "react-icons/ri";
-import { RiStore2Line } from "react-icons/ri";
-import { RiExpandUpDownLine } from "react-icons/ri";
-import BulletWithBg from "../../../../../components/ui/common/bulletWithBg";
-import BadgeWithIcon from "../../../../../components/ui/common/badgeWithIcon";
-import { PiIntersectThreeLight } from "react-icons/pi";
-import { TbPointFilled } from "react-icons/tb";
-import { BsJournalText } from "react-icons/bs";
-import { FaRegCircle } from "react-icons/fa";
 import { CiCalendar } from "react-icons/ci";
-import { GoClock } from "react-icons/go";
-import { TbHanger } from "react-icons/tb";
 import AdminNavigation from "../../../../../components/admin/navigation/adminNavigation";
-import Progress from "../../../../../components/ui/common/progress";
-import { SlOptionsVertical } from "react-icons/sl";
-import TableOptions from "../../../../../components/admin/tableOptions";
-import SelectOne from "../../../../../components/ui/forms/select";
 import CustomSelect from "../../../../../components/ui/forms/select";
-import Input from "../../../../../components/ui/forms/input";
 import { DateRange } from "react-date-range";
 import { format } from "date-fns";
 import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
-
 import api from "@/api/api";
-import { current } from "@reduxjs/toolkit";
-import { ca } from "date-fns/locale";
-import {
-  cleanAndFormat,
-  formatDate,
-  formatToNumber,
-  getStockLevel,
-  sortResult,
-  trimString,
-} from "@/common/commonFunctions";
-import Pagination from "../../../../../components/admin/pagination";
+import { cleanAndFormat } from "@/common/commonFunctions";
 import AdminSidebar from "../../../../../components/admin/sidebar/sidebar";
-import { HiInformationCircle } from "react-icons/hi2";
 import { IoWarning } from "react-icons/io5";
-import { MdError } from "react-icons/md";
-import OrderInfoSide from "../../../../../components/admin/orderInfoSide";
 
 import { BsArrowLeft } from "react-icons/bs";
 import { useRouter } from "next/navigation";
-import { HiCheckBadge } from "react-icons/hi2";
-import { RiUser6Line } from "react-icons/ri";
-import { HiOutlineEnvelope } from "react-icons/hi2";
-import { FaBarcode } from "react-icons/fa6";
-import { FaInstagramSquare } from "react-icons/fa";
-import { FaTiktok } from "react-icons/fa";
-import { FaXTwitter } from "react-icons/fa6";
-import { FaYoutube } from "react-icons/fa";
-import { RiUserForbidLine } from "react-icons/ri";
-import { RiDeleteBinLine } from "react-icons/ri";
 import Backdrop from "../../../../../components/ui/common/backdrop";
 import { Toast, useToast } from "@/hooks/toast";
 import { useForm } from "react-hook-form";

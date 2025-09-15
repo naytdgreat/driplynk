@@ -444,12 +444,6 @@ const CreateProductPage = () => {
             </div>
             <div className="right">
               <button
-                onClick={() => setShowDeleteModal(true)}
-                className="danger-light"
-              >
-                <RiDeleteBinLine /> Delete Product
-              </button>
-              <button
                 className="default"
                 onClick={handleSubmit(onSubmit)}
                 disabled={!isFormValid()}
