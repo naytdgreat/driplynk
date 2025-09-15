@@ -9,7 +9,7 @@ import { useForm } from "react-hook-form";
 import InputTwo from "../forms/inputTwo";
 import Wishlist from "@/app/wishlist/page";
 import Link from "next/link";
-import { trimString } from "@/common/commonFunctions";
+import { formatToNumber, trimString } from "@/common/commonFunctions";
 
 const Product = ({ onWishlist, product, onWishlistChange }) => {
   const {
@@ -263,12 +263,13 @@ const Product = ({ onWishlist, product, onWishlistChange }) => {
               </h4>
               <span className="price">
                 $
-                {(
-                  product.price -
-                  (product.discount / 100) * product.price
-                ).toFixed(2)}
+                {formatToNumber(
+                  product.price - (product.discount / 100) * product.price
+                )}
               </span>
-              <span className="old-price">${product.price.toFixed(2)}</span>
+              <span className="old-price">
+                ${formatToNumber(product.price)}
+              </span>
             </div>
             <span
               onClick={handleAddToCart}

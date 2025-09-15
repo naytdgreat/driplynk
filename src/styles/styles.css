@@ -650,7 +650,7 @@
   }
 }
 .main > aside {
-  width: 275px;
+  min-width: 250px;
   padding: 32px;
   border-radius: 16px;
   border: 1px solid rgba(225, 228, 234, 1);
@@ -1908,6 +1908,10 @@
   background-color: rgba(255, 241, 235, 1);
   color: rgba(255, 132, 71, 1);
 }
+.action-modal > .body > div > span.blue {
+  background-color: rgba(235, 241, 255, 1);
+  color: rgba(51, 92, 255, 1);
+}
 
 .action-modal > .body > h4 {
   margin-bottom: 10px;
@@ -1917,6 +1921,26 @@
   display: flex;
   justify-content: space-around;
   gap: 4%;
+}
+.action-modal > .body > .btn-grouped {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+.action-modal > .body > .btn-grouped > button {
+  height: 40px;
+  border: none;
+  width: 100%;
+  border-radius: 10px;
+}
+
+.action-modal > .body > .btn-grouped > button {
+  color: rgba(113, 119, 132, 1);
+  background-color: rgba(242, 245, 248, 1);
+}
+.action-modal > .body > .btn-grouped > button.active {
+  color: white;
+  background-color: rgba(0, 123, 255, 1);
 }
 
 .action-modal > .btn-group > button {
@@ -1951,6 +1975,10 @@
   background-color: transparent;
   color: rgba(82, 88, 102, 1);
   border: 1px solid rgba(225, 228, 234, 1);
+}
+.action-modal > .btn-group > button.blue {
+  color: white;
+  background-color: rgba(0, 123, 255, 1);
 }
 
 .cart-div {

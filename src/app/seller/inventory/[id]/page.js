@@ -130,6 +130,17 @@ const UpdateProductPage = ({ params }) => {
   const [subCategories, setSubCategories] = useState([]);
   const [product, setProduct] = useState(null);
 
+  const urlToFile = async (url, filename) => {
+    try {
+      const response = await api.get(url, { responseType: "blob" });
+      const blob = response.data;
+      return new File([blob], filename, { type: blob.type });
+    } catch (error) {
+      console.error("Error converting URL to file:", error);
+      return null;
+    }
+  };
+
   const fetchProduct = async () => {
     try {
       setLoading(true);
@@ -158,26 +169,48 @@ const UpdateProductPage = ({ params }) => {
           productData.product_variants &&
           productData.product_variants.length > 0
         ) {
-          const formattedVariants = productData.product_variants.map(
-            (variant) => ({
-              variant_id: variant.variant_id,
-              color: variant.color,
-              style: variant.style,
-              stock_level: variant.total_stock,
-              images: {
-                main_image: {
-                  file: null,
-                  preview: variant.images.main_image,
-                  existing: variant.images.main_image,
+          // Convert existing images to files
+          const formattedVariants = await Promise.all(
+            productData.product_variants.map(async (variant) => {
+              // Convert main image
+              const mainImageFile = variant.images.main_image
+                ? await urlToFile(
+                    variant.images.main_image,
+                    `main_image_${variant.variant_id}.jpg`
+                  )
+                : null;
+
+              // Convert side images
+              const sideImageFiles = await Promise.all(
+                variant.images.side_images.map(async (img, index) => {
+                  const file = await urlToFile(
+                    img,
+                    `side_image_${variant.variant_id}_${index}.jpg`
+                  );
+                  return file;
+                })
+              );
+
+              return {
+                variant_id: variant.variant_id,
+                color: variant.color,
+                style: variant.style,
+                stock_level: variant.total_stock,
+                images: {
+                  main_image: {
+                    file: mainImageFile,
+                    preview: variant.images.main_image,
+                    existing: variant.images.main_image,
+                  },
+                  side_images: variant.images.side_images.map((img, index) => ({
+                    file: sideImageFiles[index] || null,
+                    preview: img,
+                    existing: img,
+                  })),
                 },
-                side_images: variant.images.side_images.map((img) => ({
-                  file: null,
-                  preview: img,
-                  existing: img,
-                })),
-              },
-              available_sizes: variant.available_sizes,
-              status: variant.status,
+                available_sizes: variant.available_sizes,
+                status: variant.status,
+              };
             })
           );
 
@@ -458,17 +491,11 @@ const UpdateProductPage = ({ params }) => {
           );
         });
 
-        // Add main image if it's a new file
+        // Add main image (either new file or converted existing file)
         if (variant.images.main_image.file) {
           formData.append(
             `product_variants[${index}][main_image]`,
             variant.images.main_image.file
-          );
-        } else if (variant.images.main_image.existing) {
-          // Keep existing image by sending the URL
-          formData.append(
-            `product_variants[${index}][main_image_existing]`,
-            variant.images.main_image.existing
           );
         }
 
@@ -478,12 +505,6 @@ const UpdateProductPage = ({ params }) => {
             formData.append(
               `product_variants[${index}][side_images][${sideIndex}]`,
               sideImage.file
-            );
-          } else if (sideImage.existing) {
-            // Keep existing side image by sending the URL
-            formData.append(
-              `product_variants[${index}][side_images_existing][${sideIndex}]`,
-              sideImage.existing
             );
           }
         });
@@ -994,6 +1015,7 @@ const UpdateProductPage = ({ params }) => {
           </div>
         </div>
       </main>
+
       <Toast toasts={toasts} removeToast={removeToast} />
     </div>
   );

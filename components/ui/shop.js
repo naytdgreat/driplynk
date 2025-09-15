@@ -5,6 +5,7 @@ import Filter from "../../components/ui/products/filter";
 import Product from "../../components/ui/products/product";
 import Sort from "../../components/ui/products/sort";
 import "../../src/styles/styles.css";
+import "../../src/styles/admin.css";
 import { useAuth } from "@/hooks/useAuth";
 import api from "@/api/api";
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -13,7 +14,7 @@ import "swiper/css/navigation";
 import "swiper/css/pagination";
 import {
   Navigation as SwiperNavigation,
-  Pagination,
+  Pagination as SwiperPagination,
   Mousewheel,
   Keyboard,
   Autoplay,
@@ -30,6 +31,8 @@ import Badge from "./common/badge";
 import Link from "next/link";
 import { CgClose } from "react-icons/cg";
 import CampaignInfo from "../campaignInfo";
+import Pagination from "../admin/pagination";
+//import Pagination from "../../../../components/admin/pagination";
 
 function useScreenSize() {
   // Initialize state with undefined to handle SSR
@@ -130,7 +133,11 @@ export default function Shop({ gender }) {
   const { width } = useScreenSize();
   const [four, setFour] = useState(false);
   const ref = useRef(null);
-  const [pagination, setPagination] = useState();
+  const [pagination, setPagination] = useState({
+    currentPage: 1,
+    total: 0,
+    hasNext: false,
+  });
   const [filterParams, setFilterParams] = useState({
     gender: gender,
     page: 1,
@@ -146,20 +153,28 @@ export default function Shop({ gender }) {
 
   const { isAuthenticated, user } = useAuth();
 
-  const fetchProducts = async (more = false) => {
+  const fetchProducts = async () => {
     try {
       setLoading(true);
       const data = await getProducts(params);
       const retrievedProducts = data?.data?.products || [];
-
-      if (more) {
-        setProducts((prevProducts) => [...prevProducts, ...retrievedProducts]);
-      } else {
-        setProducts(retrievedProducts);
-      }
-      setPagination(data?.data?.pagination || null);
+      const paginationDataRetrieved = data?.data?.pagination || null;
+      setProducts(retrievedProducts);
+      const paginationData = {
+        currentPage: paginationDataRetrieved.current_page,
+        total: paginationDataRetrieved.total,
+        hasNext: paginationDataRetrieved.has_next,
+        hasPrev: paginationDataRetrieved.has_prev,
+        perPage: paginationDataRetrieved.per_page,
+        offset: paginationDataRetrieved.offset,
+        lastPage: paginationDataRetrieved.last_page,
+        totalPages: paginationDataRetrieved.total_pages,
+      };
+      setPagination(paginationData);
+      console.log(data);
     } catch (err) {
       setError(err.message);
+      console.log(err.message);
     } finally {
       setLoading(false);
     }
@@ -169,20 +184,30 @@ export default function Shop({ gender }) {
     if (gender === "unisex") fetchProducts();
   }, [params]);
 
-  const fetchFilteredProducts = async (more = false) => {
+  const fetchFilteredProducts = async () => {
     try {
       setLoading(true);
       const data = await getFilteredProducts(filterParams);
       const retrievedProducts = data?.data?.products || [];
-
-      if (more) {
-        setProducts((prevProducts) => [...prevProducts, ...retrievedProducts]);
-      } else {
-        setProducts(retrievedProducts);
+      const paginationDataRetrieved = data?.data?.pagination || null;
+      setProducts(retrievedProducts);
+      if (paginationDataRetrieved) {
+        const paginationData = {
+          currentPage: paginationDataRetrieved.current_page,
+          total: paginationDataRetrieved.total,
+          hasNext: paginationDataRetrieved.has_next,
+          hasPrev: paginationDataRetrieved.has_prev,
+          perPage: paginationDataRetrieved.per_page,
+          offset: paginationDataRetrieved.offset,
+          totalPages: paginationDataRetrieved.total_pages,
+        };
+        setPagination(paginationData);
       }
-      setPagination(data?.data?.pagination || null);
+
+      console.log(data);
     } catch (err) {
       setError(err.message);
+      console.log(err.message);
     } finally {
       setLoading(false);
     }
@@ -299,7 +324,7 @@ export default function Shop({ gender }) {
     if (data.type === "available") {
       setFilterParams((prevParams) => ({
         ...prevParams,
-        available: data.available,
+        availability: data.available,
       }));
     }
   };
@@ -398,7 +423,7 @@ export default function Shop({ gender }) {
             }}
             modules={[
               SwiperNavigation,
-              Pagination,
+              SwiperPagination,
               Mousewheel,
               Keyboard,
               Autoplay,
@@ -464,7 +489,7 @@ export default function Shop({ gender }) {
         </aside>
         <div className="content">
           {loading && <div>Loading </div>}
-          {error && <div>{error} </div>}
+          {error && <div className="errrrr">{error} </div>}
           {!loading && !error && (
             <div className={`product-list ${four ? "setfour" : ""}`}>
               {products.length > 0 ? (
@@ -487,11 +512,23 @@ export default function Shop({ gender }) {
             </div>
           )}
 
-          <div className="more">
+          {pagination && (
+            <Pagination
+              data={pagination}
+              onPageChange={(newPage) => {
+                setParams((prevParams) => ({
+                  ...prevParams,
+                  page: newPage,
+                }));
+              }}
+            />
+          )}
+
+          {/* <div className="more">
             {pagination && pagination.has_next && (
-              <button onClick={() => moreProducts()}>Load More Reviews</button>
+              <button onClick={() => moreProducts()}>Load More</button>
             )}
-          </div>
+          </div> */}
         </div>
       </div>
     </div>

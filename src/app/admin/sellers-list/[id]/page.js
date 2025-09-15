@@ -134,6 +134,7 @@ const SellerProfilePage = ({ params }) => {
         hasPrev: retrievedData.pagination.has_prev,
         perPage: retrievedData.pagination.per_page,
         offset: retrievedData.pagination.offset,
+        lastPage: retrievedData.pagination.last_page,
         totalPages: retrievedData.pagination.total_pages,
       };
       setPagination(paginationData);

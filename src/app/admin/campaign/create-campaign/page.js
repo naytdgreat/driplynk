@@ -1,50 +1,17 @@
 "use client";
-import Link from "next/link";
 import "../../../../styles/admin.css";
-import { PiCalendarBlank, PiCubeLight } from "react-icons/pi";
-import { BiExpandVertical, BiFontSize } from "react-icons/bi";
-import { MdArrowForwardIos } from "react-icons/md";
-import {
-  RiCheckboxCircleFill,
-  RiCheckLine,
-  RiLayoutGridLine,
-} from "react-icons/ri";
-import { PiUsersThree } from "react-icons/pi";
-import { CgLock, CgNotes } from "react-icons/cg";
-import { RiReceiptLine } from "react-icons/ri";
-import { RiMegaphoneLine } from "react-icons/ri";
-import { RiSettings2Line } from "react-icons/ri";
-import { PiHeadphones } from "react-icons/pi";
-import { HiOutlinePlusSmall } from "react-icons/hi2";
-import { RiStarSmileLine } from "react-icons/ri";
-import { BsFileEarmarkBarGraph } from "react-icons/bs";
 import { use, useEffect, useState } from "react";
 import { CiCalendar } from "react-icons/ci";
-import { GoClock } from "react-icons/go";
-import { TbHanger } from "react-icons/tb";
 import AdminNavigation from "../../../../../components/admin/navigation/adminNavigation";
-import Progress from "../../../../../components/ui/common/progress";
-import { SlOptionsVertical } from "react-icons/sl";
-import TableOptions from "../../../../../components/admin/tableOptions";
-import SelectOne from "../../../../../components/ui/forms/select";
 import CustomSelect from "../../../../../components/ui/forms/select";
-import Input from "../../../../../components/ui/forms/input";
 import { DateRange } from "react-date-range";
 import { format } from "date-fns";
 import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
-
 import api from "@/api/api";
-import { current } from "@reduxjs/toolkit";
-import { ca } from "date-fns/locale";
 import { cleanAndFormat } from "@/common/commonFunctions";
-import Pagination from "../../../../../components/admin/pagination";
 import AdminSidebar from "../../../../../components/admin/sidebar/sidebar";
-import { HiInformationCircle } from "react-icons/hi2";
 import { IoWarning } from "react-icons/io5";
-import { MdError } from "react-icons/md";
-import OrderInfoSide from "../../../../../components/admin/orderInfoSide";
-
 import { BsArrowLeft } from "react-icons/bs";
 import { useRouter } from "next/navigation";
 import { RiDeleteBinLine } from "react-icons/ri";

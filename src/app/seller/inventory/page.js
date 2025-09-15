@@ -18,7 +18,7 @@ import Progress from "../../../../components/ui/common/progress";
 import CustomSelect from "../../../../components/ui/forms/select";
 import Input from "../../../../components/ui/forms/input";
 import { DateRange } from "react-date-range";
-import { format } from "date-fns";
+import { add, format } from "date-fns";
 import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
 import { RxCross2 } from "react-icons/rx";
@@ -33,7 +33,7 @@ import {
 } from "@/common/commonFunctions";
 import Pagination from "../../../../components/admin/pagination";
 import AdminSidebar from "../../../../components/admin/sidebar/sidebar";
-import { IoWarning } from "react-icons/io5";
+import { IoInformationCircle, IoWarning } from "react-icons/io5";
 import { MdError } from "react-icons/md";
 import StockSettings from "../../../../components/admin/stockSettings";
 import ProductInfo from "../../../../components/admin/productInfo";
@@ -127,6 +127,7 @@ const Inventory = () => {
         hasPrev: retrievedData.pagination.has_prev,
         perPage: retrievedData.pagination.per_page,
         offset: retrievedData.pagination.offset,
+        lastPage: retrievedData.pagination.last_page,
         totalPages: retrievedData.pagination.total_pages,
       };
 
@@ -524,6 +525,12 @@ const Inventory = () => {
     range,
   ]);
 
+  const [showAddProduct, setShowAddProduct] = useState(false);
+  const [addType, setAddType] = useState("single");
+  const handleAddSelection = () => {
+    addType === "single" ? router.push("/seller/inventory/add-product") : null;
+  };
+
   return (
     <div className="admin">
       <SellerSidebar />
@@ -536,8 +543,8 @@ const Inventory = () => {
                 <h2>Inventory</h2>
                 <span>Manage and keep track of seller products</span>
               </div>
-              <button onClick={() => setShowStockSettings(true)}>
-                <HiOutlinePlusSmall /> Stock Settings
+              <button onClick={() => setShowAddProduct(true)}>
+                <HiOutlinePlusSmall /> Add Product
               </button>
             </div>
 
@@ -1003,6 +1010,49 @@ const Inventory = () => {
                 </button>
                 <button className="dcommit" onClick={deleteProduct}>
                   Confirm
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+      {showAddProduct && (
+        <div style={{ position: "absolute" }} className={`cart-remove show`}>
+          <Backdrop />
+          <div style={{ left: "0px" }} className="action-container">
+            <div className="action-modal">
+              <div className="body">
+                <div>
+                  <span className="blue">
+                    <IoInformationCircle />
+                  </span>
+                </div>
+                <h4>Add Product</h4>
+
+                <div className="btn-grouped">
+                  <button
+                    onClick={() => setAddType("single")}
+                    className={addType === "single" ? "active" : ""}
+                  >
+                    Singular Upload
+                  </button>
+                  <button
+                    onClick={() => setAddType("batch")}
+                    className={addType === "batch" ? "active" : ""}
+                  >
+                    Batch Upload
+                  </button>
+                </div>
+              </div>
+              <div className="btn-group">
+                <button
+                  className="dcommit"
+                  onClick={() => setShowAddProduct(false)}
+                >
+                  Cancel
+                </button>
+                <button className="blue" onClick={() => handleAddSelection()}>
+                  Continue
                 </button>
               </div>
             </div>
