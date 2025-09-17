@@ -58,7 +58,8 @@ const NotificationsPage = () => {
           <SettingsSidebar />
         </div>
         <div className="content-stage">
-          <Notifications />
+          <h4>Notifications</h4>
+          <Notifications full={true} />
         </div>
       </div>
     </div>

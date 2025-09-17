@@ -7,6 +7,7 @@ import Backdrop from "../ui/common/backdrop";
 import InputTwo from "../ui/forms/inputTwo";
 import CheckboxWithLabel from "../ui/forms/checkboxWithLabel";
 import "../../src/styles/login.css";
+import { CgClose } from "react-icons/cg";
 
 const AddSubAdmin = ({ onClose, onSuccess }) => {
   const { toasts, addToast, removeToast } = useToast();
@@ -81,11 +82,7 @@ const AddSubAdmin = ({ onClose, onSuccess }) => {
             <div>
               <h3>Create Sub-Admin</h3>
             </div>
-            <img
-              onClick={toggleSideFilter}
-              src="/images/icons/close.svg"
-              alt="close"
-            />
+            <CgClose onClick={toggleSideFilter} />
           </header>
           <div className="body">
             <form className="signup-form">

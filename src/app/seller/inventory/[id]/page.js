@@ -132,12 +132,53 @@ const UpdateProductPage = ({ params }) => {
 
   const urlToFile = async (url, filename) => {
     try {
-      const response = await api.get(url, { responseType: "blob" });
-      const blob = response.data;
+      // First try the XMLHttpRequest approach
+      const blob = await new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open("GET", url, true);
+        xhr.responseType = "blob";
+        xhr.withCredentials = false;
+
+        xhr.onload = function () {
+          if (this.status === 200) {
+            resolve(this.response);
+          } else {
+            reject(new Error(`Failed to load image: ${this.status}`));
+          }
+        };
+
+        xhr.onerror = function () {
+          reject(new Error("Network error occurred while loading image"));
+        };
+
+        xhr.send();
+      });
+
       return new File([blob], filename, { type: blob.type });
     } catch (error) {
-      console.error("Error converting URL to file:", error);
-      return null;
+      console.warn("XMLHttpRequest failed, trying fetch with no-cors:", error);
+
+      // If XMLHttpRequest fails, try fetch with no-cors mode
+      try {
+        const response = await fetch(url, {
+          mode: "no-cors",
+          credentials: "omit",
+        });
+
+        if (!response.ok) {
+          throw new Error("Fetch with no-cors also failed");
+        }
+
+        const blob = await response.blob();
+        return new File([blob], filename, { type: blob.type || "image/jpeg" });
+      } catch (fetchError) {
+        console.error("All image conversion methods failed:", fetchError);
+
+        // As a last resort, create a placeholder file
+        // This ensures the form doesn't break completely
+        const placeholderBlob = new Blob([""], { type: "image/jpeg" });
+        return new File([placeholderBlob], filename, { type: "image/jpeg" });
+      }
     }
   };
 
@@ -148,7 +189,6 @@ const UpdateProductPage = ({ params }) => {
       const retrievedData = response?.data?.data || {};
       setProduct(retrievedData.product);
 
-      // Set form values after product is fetched
       if (retrievedData.product) {
         const productData = retrievedData.product;
         setValue("name", productData.name);
@@ -160,38 +200,57 @@ const UpdateProductPage = ({ params }) => {
         setValue("discount", productData.discount);
         setValue("apply_discount", productData.apply_discount.toString());
 
-        // Set category and subcategory
         setSelectedCategory(productData.category_id);
         setSelectedSubCategory(productData.subcategory_id);
 
-        // Set variants
         if (
           productData.product_variants &&
           productData.product_variants.length > 0
         ) {
-          // Convert existing images to files
-          const formattedVariants = await Promise.all(
-            productData.product_variants.map(async (variant) => {
-              // Convert main image
-              const mainImageFile = variant.images.main_image
-                ? await urlToFile(
+          // Process variants sequentially to avoid overwhelming the browser
+          const formattedVariants = [];
+
+          for (const [
+            variantIndex,
+            variant,
+          ] of productData.product_variants.entries()) {
+            try {
+              let mainImageFile = null;
+              const sideImageFiles = [];
+
+              // Convert main image if it exists
+              if (variant.images.main_image) {
+                try {
+                  mainImageFile = await urlToFile(
                     variant.images.main_image,
-                    `main_image_${variant.variant_id}.jpg`
-                  )
-                : null;
+                    `main_image_${variant.variant_id || variantIndex}.jpg`
+                  );
+                } catch (error) {
+                  console.warn("Failed to convert main image:", error);
+                  mainImageFile = null;
+                }
+              }
 
               // Convert side images
-              const sideImageFiles = await Promise.all(
-                variant.images.side_images.map(async (img, index) => {
+              for (const [
+                imgIndex,
+                img,
+              ] of variant.images.side_images.entries()) {
+                try {
                   const file = await urlToFile(
                     img,
-                    `side_image_${variant.variant_id}_${index}.jpg`
+                    `side_image_${
+                      variant.variant_id || variantIndex
+                    }_${imgIndex}.jpg`
                   );
-                  return file;
-                })
-              );
+                  sideImageFiles.push(file);
+                } catch (error) {
+                  console.warn("Failed to convert side image:", error);
+                  sideImageFiles.push(null);
+                }
+              }
 
-              return {
+              formattedVariants.push({
                 variant_id: variant.variant_id,
                 color: variant.color,
                 style: variant.style,
@@ -201,18 +260,45 @@ const UpdateProductPage = ({ params }) => {
                     file: mainImageFile,
                     preview: variant.images.main_image,
                     existing: variant.images.main_image,
+                    isConverted: !!mainImageFile,
                   },
                   side_images: variant.images.side_images.map((img, index) => ({
                     file: sideImageFiles[index] || null,
                     preview: img,
                     existing: img,
+                    isConverted: !!sideImageFiles[index],
                   })),
                 },
                 available_sizes: variant.available_sizes,
                 status: variant.status,
-              };
-            })
-          );
+              });
+            } catch (error) {
+              console.error("Error processing variant:", error);
+              // Add variant without converted images
+              formattedVariants.push({
+                variant_id: variant.variant_id,
+                color: variant.color,
+                style: variant.style,
+                stock_level: variant.total_stock,
+                images: {
+                  main_image: {
+                    file: null,
+                    preview: variant.images.main_image,
+                    existing: variant.images.main_image,
+                    isConverted: false,
+                  },
+                  side_images: variant.images.side_images.map((img) => ({
+                    file: null,
+                    preview: img,
+                    existing: img,
+                    isConverted: false,
+                  })),
+                },
+                available_sizes: variant.available_sizes,
+                status: variant.status,
+              });
+            }
+          }
 
           setVariants(formattedVariants);
           setVariantCount(formattedVariants.length);
@@ -221,7 +307,6 @@ const UpdateProductPage = ({ params }) => {
     } catch (error) {
       console.error("Failed to fetch protected data:", error);
       addToast("Failed to load product data", { type: "error" });
-      return error;
     } finally {
       setLoading(false);
     }
@@ -339,7 +424,7 @@ const UpdateProductPage = ({ params }) => {
     const file = event.target.files[0];
     if (!file) return;
 
-    const allowedTypes = ["image/jpeg", "image/png"];
+    const allowedTypes = ["image/jpeg", "image/png", "image/jpg"];
     if (!allowedTypes.includes(file.type)) {
       addToast("Only JPG and PNG files are allowed", {
         type: "error",
@@ -369,20 +454,16 @@ const UpdateProductPage = ({ params }) => {
         };
       } else if (imageType === "side_image") {
         if (sideImageIndex === null) {
-          // Add new side image
           updatedVariants[currentVariant].images.side_images.push({
             file: file,
             preview: e.target.result,
             existing: "",
           });
         } else {
-          // Replace existing side image
           updatedVariants[currentVariant].images.side_images[sideImageIndex] = {
             file: file,
             preview: e.target.result,
-            existing:
-              updatedVariants[currentVariant].images.side_images[sideImageIndex]
-                ?.existing || "",
+            existing: "",
           };
         }
       }
@@ -450,7 +531,6 @@ const UpdateProductPage = ({ params }) => {
   const onSubmit = async (data) => {
     try {
       setSubmitting(true);
-      // Prepare form data with images
       const formData = new FormData();
 
       // Add basic product info
@@ -465,9 +545,11 @@ const UpdateProductPage = ({ params }) => {
       formData.append("category_id", selectedCategory);
       formData.append("subcategory_id", selectedSubCategory);
 
+      // Add a flag to indicate we want to keep existing images if conversion failed
+      formData.append("keep_existing_images", "true");
+
       // Add variants
       variants.forEach((variant, index) => {
-        // Include variant_id for existing variants
         if (variant.variant_id) {
           formData.append(
             `product_variants[${index}][variant_id]`,
@@ -491,11 +573,17 @@ const UpdateProductPage = ({ params }) => {
           );
         });
 
-        // Add main image (either new file or converted existing file)
+        // Add main image - only if it was successfully converted
         if (variant.images.main_image.file) {
           formData.append(
             `product_variants[${index}][main_image]`,
             variant.images.main_image.file
+          );
+        } else {
+          // Send the URL so backend can handle it
+          formData.append(
+            `product_variants[${index}][main_image_url]`,
+            variant.images.main_image.existing
           );
         }
 
@@ -506,11 +594,17 @@ const UpdateProductPage = ({ params }) => {
               `product_variants[${index}][side_images][${sideIndex}]`,
               sideImage.file
             );
+          } else {
+            // Send the URL for the backend to handle
+            formData.append(
+              `product_variants[${index}][side_image_urls][${sideIndex}]`,
+              sideImage.existing
+            );
           }
         });
       });
 
-      // Send API request to UPDATE endpoint
+      // Send API request
       const response = await api.post(
         `/retailer/update-product/${productId}`,
         formData,
@@ -527,7 +621,6 @@ const UpdateProductPage = ({ params }) => {
       ) {
         setSubmitting(false);
         addToast("Product updated successfully", { type: "success" });
-        // Redirect to inventory
         router.push("/seller/inventory");
       }
     } catch (error) {

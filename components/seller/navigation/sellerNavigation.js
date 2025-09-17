@@ -21,6 +21,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { cleanAndFormat } from "@/common/commonFunctions";
 import api from "@/api/api";
 import { LuBellDot } from "react-icons/lu";
+import Notifications from "../../ui/notifications";
 
 const SellerNavigation = () => {
   const { isAuthenticated, user } = useAuth();
@@ -92,11 +93,11 @@ const SellerNavigation = () => {
   return (
     <header>
       <form>
-        <Input
+        {/* <Input
           margin="0 0 0 0"
           inputThumbnail="/images/icons/search.svg"
           placeholder="Search..."
-        />
+        /> */}
       </form>
       {isAuthenticated && (
         <div className="nav-right">
@@ -108,105 +109,24 @@ const SellerNavigation = () => {
             <div className={`notification-dropdown ${hideNot ? "hide" : ""} `}>
               <header>
                 <h4>Notifications</h4>
-                <a href="/profile/notifications/">See all</a>
+                <a href="/seller/account/notifications/">See all</a>
               </header>
-              <div>
-                <div className="notification-filters">
-                  <div>
-                    <span className="active">All</span>
-                    <span>Arrival</span>
-                    <span>Orders</span>
-                    <span>Discount</span>
-                    <span>Price Drops</span>
-                  </div>
-                </div>
-                <div style={{ padding: "15px" }}>
-                  <div>
-                    <h4>Older</h4>
-                    <div className="notifications">
-                      <div>
-                        <img src="/images/icons/user.svg" />
-                        <div>
-                          <div className="timing">
-                            <span>unread</span>
-                            <span>04:58 PM</span>
-                          </div>
-                          <div className="heading">
-                            <h3>order</h3>
-                            <img src="/images/icons/online.svg" />
-                          </div>
-                          <p>Your order #43 has been successfully paid.</p>
-                        </div>
-                      </div>
-
-                      <div>
-                        <img src="/images/icons/user.svg" />
-                        <div>
-                          <div className="timing">
-                            <span>unread</span>
-                            <span>04:40 PM</span>
-                          </div>
-                          <div className="heading">
-                            <h3>order</h3>
-                            <img src="/images/icons/online.svg" />
-                          </div>
-                          <p>Your order #42 has been cancelled successfully.</p>
-                        </div>
-                      </div>
-
-                      <div>
-                        <img src="/images/icons/user.svg" />
-                        <div>
-                          <div className="timing">
-                            <span>unread</span>
-                            <span>04:29 PM</span>
-                          </div>
-                          <div className="heading">
-                            <h3>order</h3>
-                            <img src="/images/icons/online.svg" />
-                          </div>
-                          <p>Your order #41 has been cancelled successfully.</p>
-                        </div>
-                      </div>
-
-                      <div>
-                        <img src="/images/icons/user.svg" />
-                        <div>
-                          <div className="timing">
-                            <span>unread</span>
-                            <span>09:13 AM</span>
-                          </div>
-                          <div className="heading">
-                            <h3>order</h3>
-                            <img src="/images/icons/online.svg" />
-                          </div>
-                          <p>Your order #40 has been cancelled successfully.</p>
-                        </div>
-                      </div>
-
-                      <div>
-                        <img src="/images/icons/user.svg" />
-                        <div>
-                          <div className="timing">
-                            <span>unread</span>
-                            <span>07:33 PM</span>
-                          </div>
-                          <div className="heading">
-                            <h3>order</h3>
-                            <img src="/images/icons/online.svg" />
-                          </div>
-                          <p>Your order #12 has been successfully paid.</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
+              <Notifications full={false} />
               <footer>
-                <img alt="User" src="/images/illustrations/avatar.png" />
+                <img
+                  alt="User"
+                  src={`${
+                    userInfo && userInfo.retailer_profile.avatar
+                      ? userInfo.retailer_profile.avatar
+                      : "/images/illustrations/avatar.png"
+                  }`}
+                />
                 <div>
-                  <strong>{cleanAndFormat(user.name)}</strong>
+                  <strong>
+                    {userInfo && userInfo.retailer_profile.name
+                      ? cleanAndFormat(userInfo.retailer_profile.name)
+                      : ""}
+                  </strong>
                   <span>{user.email}</span>
                 </div>
               </footer>

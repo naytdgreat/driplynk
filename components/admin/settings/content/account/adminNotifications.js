@@ -1,28 +1,73 @@
 import api from "@/api/api";
 import { useEffect, useState } from "react";
-import { CiBellOn } from "react-icons/ci";
+import { BiSolidShoppingBag } from "react-icons/bi";
+import { FaCircle } from "react-icons/fa6";
+import { MdOutlineNewLabel } from "react-icons/md";
+import { PiCubeLight } from "react-icons/pi";
+import {
+  RiDeleteBin2Line,
+  RiMegaphoneLine,
+  RiShoppingCart2Line,
+} from "react-icons/ri";
 
-const AdminNotifications = () => {
+const AdminNotifications = ({ full = false }) => {
   const [notifications, setNotifications] = useState([]);
   const [filteredNotifications, setFilteredNotifications] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState(null);
   const [activeFilter, setActiveFilter] = useState("All");
   const [availableTypes, setAvailableTypes] = useState([]);
+  const [pagination, setPagination] = useState({
+    current_page: 1,
+    per_page: 5,
+    total: 0,
+    total_pages: 1,
+    has_next: false,
+    has_prev: false,
+    last_page: 1,
+  });
 
-  const fetchNotifications = async () => {
+  const fetchNotifications = async (pageNum = 1, append = false) => {
     try {
-      setLoading(true);
+      if (append) {
+        setLoadingMore(true);
+      } else {
+        setLoading(true);
+      }
       setError(null);
-      const response = await api.get("/dashboard/notifications?limit=5");
+
+      const response = await api.get(
+        `/dashboard/notifications?page=${pageNum}&limit=5`
+      );
 
       if (response.data?.status) {
         const fetchedNotifications = response.data.data.notifications || [];
-        setNotifications(fetchedNotifications);
-        setFilteredNotifications(fetchedNotifications);
+        const paginationData = response.data.data.pagination || {
+          current_page: pageNum,
+          per_page: 5,
+          total: 0,
+          total_pages: 1,
+          has_next: false,
+          has_prev: false,
+          last_page: 1,
+        };
 
-        // Extract unique types from notifications
-        const types = [...new Set(fetchedNotifications.map((n) => n.type))];
+        if (append) {
+          // Append new notifications to existing ones
+          setNotifications((prev) => [...prev, ...fetchedNotifications]);
+        } else {
+          // Replace notifications for first page or when filter changes
+          setNotifications(fetchedNotifications);
+        }
+
+        setPagination(paginationData);
+
+        // Extract unique types from all notifications
+        const allNotifications = append
+          ? [...notifications, ...fetchedNotifications]
+          : fetchedNotifications;
+        const types = [...new Set(allNotifications.map((n) => n.type))];
         setAvailableTypes(types);
       } else {
         setError(response.data || "Failed to fetch notifications");
@@ -32,11 +77,12 @@ const AdminNotifications = () => {
       setError(err.message || "Failed to fetch notifications");
     } finally {
       setLoading(false);
+      setLoadingMore(false);
     }
   };
 
   useEffect(() => {
-    fetchNotifications();
+    fetchNotifications(1, false);
   }, []);
 
   useEffect(() => {
@@ -49,6 +95,12 @@ const AdminNotifications = () => {
       setFilteredNotifications(filtered);
     }
   }, [activeFilter, notifications]);
+
+  const handleLoadMore = () => {
+    if (pagination.has_next) {
+      fetchNotifications(pagination.current_page + 1, true);
+    }
+  };
 
   const groupNotificationsByDate = () => {
     const today = new Date();
@@ -87,15 +139,21 @@ const AdminNotifications = () => {
   const getNotificationIcon = (type) => {
     switch (type) {
       case "order":
-        return "/images/icons/shopping-cart.svg";
+        return <RiShoppingCart2Line />;
       case "arrival":
-        return "/images/icons/box.svg";
+        return <MdOutlineNewLabel />;
       case "discount":
-        return "/images/icons/discount.svg";
+        return <MdOutlineNewLabel />;
+      case "inventory":
+        return <PiCubeLight />;
+      case "campaigns":
+        return <RiMegaphoneLine />;
       case "price_drop":
-        return "/images/icons/price-tag.svg";
+        return <MdOutlineNewLabel />;
+      case "product_deletion_request":
+        return <RiDeleteBin2Line />;
       default:
-        return <CiBellOn />;
+        return <MdOutlineNewLabel />;
     }
   };
 
@@ -108,6 +166,10 @@ const AdminNotifications = () => {
 
   const handleFilterClick = (filter) => {
     setActiveFilter(filter);
+    // Reset to first page when filter changes
+    if (filter !== activeFilter) {
+      fetchNotifications(1, false);
+    }
   };
 
   const notificationGroups = groupNotificationsByDate();
@@ -157,7 +219,7 @@ const AdminNotifications = () => {
                     <div className="notifications">
                       {groupNotifications.map((notification) => (
                         <div key={notification.id}>
-                          <img src={getNotificationIcon(notification.type)} />
+                          <span>{getNotificationIcon(notification.type)}</span>
                           <div>
                             <div className="timing">
                               <span>
@@ -167,13 +229,12 @@ const AdminNotifications = () => {
                             </div>
                             <div className="heading">
                               <h3>{formatTypeName(notification.type)}</h3>
-                              <img
-                                src={
-                                  notification.is_read
-                                    ? "/images/icons/offline.svg"
-                                    : "/images/icons/online.svg"
-                                }
-                              />
+
+                              {notification.is_read ? (
+                                <FaCircle className="read" />
+                              ) : (
+                                <FaCircle className="unread" />
+                              )}
                             </div>
                             <p>{notification.message}</p>
                           </div>
@@ -183,9 +244,59 @@ const AdminNotifications = () => {
                   </div>
                 )
             )}
+
+            {pagination.has_next && full === true && (
+              <div style={{ textAlign: "center", marginTop: "20px" }}>
+                <button
+                  onClick={handleLoadMore}
+                  disabled={loadingMore}
+                  style={{
+                    padding: "10px 20px",
+                    backgroundColor: "#f0f0f0",
+                    border: "1px solid #ddd",
+                    borderRadius: "4px",
+                    cursor: loadingMore ? "not-allowed" : "pointer",
+                    opacity: loadingMore ? 0.7 : 1,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    minWidth: "120px",
+                  }}
+                >
+                  {loadingMore ? (
+                    <>
+                      <span style={{ marginRight: "8px" }}>Loading...</span>
+                      <div
+                        style={{
+                          width: "16px",
+                          height: "16px",
+                          border: "2px solid #ccc",
+                          borderTop: "2px solid #333",
+                          borderRadius: "50%",
+                          animation: "spin 1s linear infinite",
+                        }}
+                      ></div>
+                    </>
+                  ) : (
+                    "Load More"
+                  )}
+                </button>
+              </div>
+            )}
           </>
         )}
       </div>
+
+      <style jsx>{`
+        @keyframes spin {
+          0% {
+            transform: rotate(0deg);
+          }
+          100% {
+            transform: rotate(360deg);
+          }
+        }
+      `}</style>
     </div>
   );
 };
