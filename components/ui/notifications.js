@@ -1,30 +1,67 @@
 import api from "@/api/api";
 import { useEffect, useState } from "react";
 import { BiSolidShoppingBag } from "react-icons/bi";
+import { FaCircle } from "react-icons/fa6";
 import { MdOutlineNewLabel } from "react-icons/md";
-import { RiDeleteBin2Line, RiShoppingCart2Line } from "react-icons/ri";
+import { PiCubeLight } from "react-icons/pi";
+import {
+  RiDeleteBin2Line,
+  RiMegaphoneLine,
+  RiShoppingCart2Line,
+} from "react-icons/ri";
 
-const Notifications = () => {
+const Notifications = ({ full = false }) => {
   const [notifications, setNotifications] = useState([]);
   const [filteredNotifications, setFilteredNotifications] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState(null);
   const [activeFilter, setActiveFilter] = useState("All");
   const [availableTypes, setAvailableTypes] = useState([]);
+  const [pagination, setPagination] = useState({
+    total: 0,
+    page: 1,
+    limit: 5,
+    total_pages: 1,
+  });
 
-  const fetchNotifications = async () => {
+  const fetchNotifications = async (pageNum = 1, append = false) => {
     try {
-      setLoading(true);
+      if (append) {
+        setLoadingMore(true);
+      } else {
+        setLoading(true);
+      }
       setError(null);
-      const response = await api.get("/user/notifications?limit=5");
+
+      const response = await api.get(
+        `/user/notifications?page=${pageNum}&limit=5`
+      );
 
       if (response.data?.status) {
         const fetchedNotifications = response.data.data.notifications || [];
-        setNotifications(fetchedNotifications);
-        setFilteredNotifications(fetchedNotifications);
+        const paginationData = response.data.data.pagination || {
+          total: 0,
+          page: pageNum,
+          limit: 5,
+          total_pages: 1,
+        };
 
-        // Extract unique types from notifications
-        const types = [...new Set(fetchedNotifications.map((n) => n.type))];
+        if (append) {
+          // Append new notifications to existing ones
+          setNotifications((prev) => [...prev, ...fetchedNotifications]);
+        } else {
+          // Replace notifications for first page or when filter changes
+          setNotifications(fetchedNotifications);
+        }
+
+        setPagination(paginationData);
+
+        // Extract unique types from all notifications
+        const allNotifications = append
+          ? [...notifications, ...fetchedNotifications]
+          : fetchedNotifications;
+        const types = [...new Set(allNotifications.map((n) => n.type))];
         setAvailableTypes(types);
       } else {
         setError(response.data || "Failed to fetch notifications");
@@ -34,11 +71,12 @@ const Notifications = () => {
       setError(err.message || "Failed to fetch notifications");
     } finally {
       setLoading(false);
+      setLoadingMore(false);
     }
   };
 
   useEffect(() => {
-    fetchNotifications();
+    fetchNotifications(1, false);
   }, []);
 
   useEffect(() => {
@@ -51,6 +89,12 @@ const Notifications = () => {
       setFilteredNotifications(filtered);
     }
   }, [activeFilter, notifications]);
+
+  const handleLoadMore = () => {
+    if (pagination.page < pagination.total_pages) {
+      fetchNotifications(pagination.page + 1, true);
+    }
+  };
 
   const groupNotificationsByDate = () => {
     const today = new Date();
@@ -94,6 +138,10 @@ const Notifications = () => {
         return <MdOutlineNewLabel />;
       case "discount":
         return <MdOutlineNewLabel />;
+      case "inventory":
+        return <PiCubeLight />;
+      case "campaigns":
+        return <RiMegaphoneLine />;
       case "price_drop":
         return <MdOutlineNewLabel />;
       case "product_deletion_request":
@@ -112,6 +160,10 @@ const Notifications = () => {
 
   const handleFilterClick = (filter) => {
     setActiveFilter(filter);
+    // Reset to first page when filter changes
+    if (filter !== activeFilter) {
+      fetchNotifications(1, false);
+    }
   };
 
   const notificationGroups = groupNotificationsByDate();
@@ -171,13 +223,12 @@ const Notifications = () => {
                             </div>
                             <div className="heading">
                               <h3>{formatTypeName(notification.type)}</h3>
-                              <img
-                                src={
-                                  notification.is_read
-                                    ? "/images/icons/offline.svg"
-                                    : "/images/icons/online.svg"
-                                }
-                              />
+
+                              {notification.is_read ? (
+                                <FaCircle className="read" />
+                              ) : (
+                                <FaCircle className="unread" />
+                              )}
                             </div>
                             <p>{notification.message}</p>
                           </div>
@@ -187,9 +238,70 @@ const Notifications = () => {
                   </div>
                 )
             )}
+
+            {pagination.page < pagination.total_pages && full === true && (
+              <div style={{ textAlign: "center", marginTop: "20px" }}>
+                <button
+                  onClick={handleLoadMore}
+                  disabled={loadingMore}
+                  style={{
+                    padding: "10px 20px",
+                    backgroundColor: "#f0f0f0",
+                    border: "1px solid #ddd",
+                    borderRadius: "4px",
+                    cursor: loadingMore ? "not-allowed" : "pointer",
+                    opacity: loadingMore ? 0.7 : 1,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    minWidth: "120px",
+                  }}
+                >
+                  {loadingMore ? (
+                    <>
+                      <span style={{ marginRight: "8px" }}>Loading...</span>
+                      <div
+                        style={{
+                          width: "16px",
+                          height: "16px",
+                          border: "2px solid #ccc",
+                          borderTop: "2px solid #333",
+                          borderRadius: "50%",
+                          animation: "spin 1s linear infinite",
+                        }}
+                      ></div>
+                    </>
+                  ) : (
+                    "Load More"
+                  )}
+                </button>
+
+                {/* <div
+                  style={{
+                    fontSize: "12px",
+                    color: "#666",
+                    marginTop: "8px",
+                  }}
+                >
+                  Showing {notifications.length} of {pagination.total}{" "}
+                  notifications
+                </div> */}
+              </div>
+            )}
           </>
         )}
       </div>
+
+      <style jsx>{`
+        @keyframes spin {
+          0% {
+            transform: rotate(0deg);
+          }
+          100% {
+            transform: rotate(360deg);
+          }
+        }
+      `}</style>
     </div>
   );
 };

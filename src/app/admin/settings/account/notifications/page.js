@@ -64,7 +64,8 @@ const EditProfile = () => {
               <AdminAccountSidebar />
             </div>
             <div className="content-stage">
-              <AdminNotifications />
+              <h4>Notifications</h4>
+              <AdminNotifications full={true} />
             </div>
           </div>
         </div>

@@ -2,11 +2,18 @@
   display: flex;
 }
 .admin > aside {
+  min-width: 270px;
   width: 270px;
   border-right: 1px solid rgba(225, 228, 234, 1);
   padding-right: 20px;
+  transition: min-width 0.5s ease-in-out, width 0.5s ease-in-out;
+}
+.admin > aside.collapsed {
+  min-width: 80px;
+  width: 80px;
 }
 .admin > aside > header {
+  position: relative;
   padding: 0px 0px 0px 20px;
   border-bottom: 1px solid #eeeeee;
   display: flex;
@@ -25,6 +32,11 @@
   cursor: pointer;
   height: 22px;
   width: 22px;
+  background-color: white;
+}
+.admin > aside.collapsed > header > .expand {
+  position: absolute;
+  right: -30px;
 }
 .admin > aside > .links {
   margin: 10px 0px;
@@ -32,21 +44,29 @@
 .admin > aside > .links > header {
   padding: 15px;
   color: rgba(153, 160, 174, 1);
+  font-size: 13px;
+}
+.admin > aside.collapsed > .links > header {
+  text-align: center;
+  margin-right: -20px;
 }
 .admin > aside > .links > .grp {
   display: flex;
   flex-flow: column;
 }
 .admin > aside > .links > .grp > div {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 16px;
   cursor: pointer;
+  position: relative;
 }
 .admin > aside > .links > .grp > div > span {
   width: 5px;
   height: 20px;
   border-radius: 0px 3px 3px 0px;
+  position: absolute;
 }
 .admin > aside > .links > .grp > div.active > span {
   background-color: rgba(0, 123, 255, 1);
@@ -59,6 +79,13 @@
   flex-grow: 1;
   font-weight: 500;
   color: rgba(82, 88, 102, 1);
+  margin: 0px 0px 0px 18px;
+}
+.admin > aside.collapsed > .links > .grp > div > div {
+  margin: 0px 18px;
+}
+.admin > aside > .links > .grp > div > div > svg.hide {
+  display: none;
 }
 .admin > aside > .links > .grp > div:hover > div {
   background-color: rgba(245, 247, 250, 1);
@@ -73,6 +100,19 @@
   display: flex;
   align-items: center;
   gap: 10px;
+}
+.admin > aside > .links > .grp > div > div > div > span {
+  display: block;
+  transform: translateX(0);
+  opacity: 1;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.admin > aside > .links > .grp > div > div > div > span.hide {
+  transform: translateX(-10px);
+  opacity: 0;
+  pointer-events: none;
+  display: none;
 }
 .admin > aside > .links > .grp > div.active > div > div > svg {
   color: rgba(0, 123, 255, 1);
@@ -161,7 +201,7 @@
 }
 .user-card > .drpdown > header > div > span {
   color: rgba(82, 88, 102, 1);
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .user-card > .drpdown > .links {

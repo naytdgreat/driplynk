@@ -19,6 +19,8 @@ import { logoutUser } from "@/redux/actions/authActions";
 import { useDispatch, useSelector } from "react-redux";
 import { useAuth } from "@/hooks/useAuth";
 import { cleanAndFormat } from "@/common/commonFunctions";
+import { LuBellDot } from "react-icons/lu";
+import AdminNotifications from "../settings/content/account/adminNotifications";
 
 const AdminNavigation = () => {
   const { isAuthenticated, user } = useAuth();
@@ -70,116 +72,35 @@ const AdminNavigation = () => {
   return (
     <header>
       <form>
-        <Input
+        {/* <Input
           margin="0 0 0 0"
           inputThumbnail="/images/icons/search.svg"
           placeholder="Search..."
-        />
+        /> */}
       </form>
       {isAuthenticated && (
         <div className="nav-right">
           <div className="notifications">
-            <TbNotification onClick={() => setHideNot(!hideNot)} />
+            <LuBellDot
+              style={{ cursor: "pointer", fontSize: "26px" }}
+              onClick={() => setHideNot(!hideNot)}
+            />
             <div className={`notification-dropdown ${hideNot ? "hide" : ""} `}>
               <header>
                 <h4>Notifications</h4>
-                <a href="/profile/notifications/">See all</a>
+                <a href="/admin/settings/account/notifications/">See all</a>
               </header>
-              <div>
-                <div className="notification-filters">
-                  <div>
-                    <span className="active">All</span>
-                    <span>Arrival</span>
-                    <span>Orders</span>
-                    <span>Discount</span>
-                    <span>Price Drops</span>
-                  </div>
-                </div>
-                <div style={{ padding: "15px" }}>
-                  <div>
-                    <h4>Older</h4>
-                    <div className="notifications">
-                      <div>
-                        <img src="/images/icons/user.svg" />
-                        <div>
-                          <div className="timing">
-                            <span>unread</span>
-                            <span>04:58 PM</span>
-                          </div>
-                          <div className="heading">
-                            <h3>order</h3>
-                            <img src="/images/icons/online.svg" />
-                          </div>
-                          <p>Your order #43 has been successfully paid.</p>
-                        </div>
-                      </div>
-
-                      <div>
-                        <img src="/images/icons/user.svg" />
-                        <div>
-                          <div className="timing">
-                            <span>unread</span>
-                            <span>04:40 PM</span>
-                          </div>
-                          <div className="heading">
-                            <h3>order</h3>
-                            <img src="/images/icons/online.svg" />
-                          </div>
-                          <p>Your order #42 has been cancelled successfully.</p>
-                        </div>
-                      </div>
-
-                      <div>
-                        <img src="/images/icons/user.svg" />
-                        <div>
-                          <div className="timing">
-                            <span>unread</span>
-                            <span>04:29 PM</span>
-                          </div>
-                          <div className="heading">
-                            <h3>order</h3>
-                            <img src="/images/icons/online.svg" />
-                          </div>
-                          <p>Your order #41 has been cancelled successfully.</p>
-                        </div>
-                      </div>
-
-                      <div>
-                        <img src="/images/icons/user.svg" />
-                        <div>
-                          <div className="timing">
-                            <span>unread</span>
-                            <span>09:13 AM</span>
-                          </div>
-                          <div className="heading">
-                            <h3>order</h3>
-                            <img src="/images/icons/online.svg" />
-                          </div>
-                          <p>Your order #40 has been cancelled successfully.</p>
-                        </div>
-                      </div>
-
-                      <div>
-                        <img src="/images/icons/user.svg" />
-                        <div>
-                          <div className="timing">
-                            <span>unread</span>
-                            <span>07:33 PM</span>
-                          </div>
-                          <div className="heading">
-                            <h3>order</h3>
-                            <img src="/images/icons/online.svg" />
-                          </div>
-                          <p>Your order #12 has been successfully paid.</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <AdminNotifications full={false} />
 
               <footer>
-                <img alt="User" src="/images/illustrations/avatar.png" />
+                <img
+                  alt="User"
+                  src={`${
+                    user.avatar
+                      ? user.avatar
+                      : "/images/illustrations/avatar.png"
+                  }`}
+                />
                 <div>
                   <strong>{cleanAndFormat(user.name)}</strong>
                   <span>{user.email}</span>

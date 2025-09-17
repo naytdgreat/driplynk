@@ -7,6 +7,7 @@ import Backdrop from "../ui/common/backdrop";
 import InputTwo from "../ui/forms/inputTwo";
 import CheckboxWithLabel from "../ui/forms/checkboxWithLabel";
 import "../../src/styles/login.css";
+import { CgClose } from "react-icons/cg";
 
 const AddSeller = ({ onClose }) => {
   const { toasts, addToast, removeToast } = useToast();
@@ -172,11 +173,7 @@ const AddSeller = ({ onClose }) => {
             <div>
               <h3>Add seller via API</h3>
             </div>
-            <img
-              onClick={toggleSideFilter}
-              src="/images/icons/close.svg"
-              alt="close"
-            />
+            <CgClose onClick={() => toggleSideFilter()} />
           </header>
           <div className="body">
             <form className="signup-form">
@@ -188,13 +185,8 @@ const AddSeller = ({ onClose }) => {
                     name="source"
                     {...register("source", { required: "API Source required" })}
                   >
-                    <option value="">Select API Source</option>
+                    <option value="kulican">Select API Source</option>
                     <option value="jade">Jade</option>
-                    {/* {countries.map((country) => (
-                      <option key={country.countryCode} value={country.name}>
-                        {country.name}
-                      </option>
-                    ))} */}
                   </select>
                 </div>
                 {errors.source && (
@@ -276,9 +268,7 @@ const AddSeller = ({ onClose }) => {
               {previewUrl ? (
                 <div className="img-holder">
                   <img src={previewUrl} alt="photo" />
-                  <span onClick={removePhoto}>
-                    <img src="/images/icons/close.svg" />
-                  </span>
+                  <CgClose onClick={removePhoto} />
                 </div>
               ) : (
                 <div className="img-insert">

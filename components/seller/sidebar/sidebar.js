@@ -7,27 +7,35 @@ import { PiUsersThree } from "react-icons/pi";
 import { RiStore2Line } from "react-icons/ri";
 import { CgNotes } from "react-icons/cg";
 import { RiReceiptLine } from "react-icons/ri";
-import { RiMegaphoneLine } from "react-icons/ri";
 import { RiSettings2Line } from "react-icons/ri";
 import { PiHeadphones } from "react-icons/pi";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { containsPath } from "@/common/commonFunctions";
+import { useState } from "react";
 
 const SellerSidebar = () => {
   const router = useRouter();
   const pathname = usePathname(); // e.g., "/products"
+  const [collapseSidebar, setCollapseSidebar] = useState(false);
 
   return (
-    <aside>
+    <aside className={collapseSidebar ? "collapsed" : ""}>
       <header>
         <Link href="/admin">
           <img
             className="logo"
-            src="/images/icons/driplynk-logo.svg"
+            src={
+              collapseSidebar
+                ? "/images/illustrations/driplynk-favicon.svg"
+                : "/images/icons/driplynk-logo.svg"
+            }
             alt="driplynk logo"
           />
         </Link>
-        <BiExpandVertical className="expand" />
+        <BiExpandVertical
+          onClick={() => setCollapseSidebar(!collapseSidebar)}
+          className="expand"
+        />
       </header>
       <div className="links">
         <header>MAIN</header>
@@ -41,9 +49,10 @@ const SellerSidebar = () => {
             <span></span>
             <div>
               <div>
-                <RiLayoutGridLine /> <span>Dashboard</span>
+                <RiLayoutGridLine />{" "}
+                <span className={collapseSidebar ? "hide" : ""}>Dashboard</span>
               </div>
-              <MdArrowForwardIos />
+              <MdArrowForwardIos className={collapseSidebar ? "hide" : ""} />
             </div>
           </div>
           <div
@@ -55,9 +64,10 @@ const SellerSidebar = () => {
             <span></span>
             <div>
               <div>
-                <PiCubeLight /> <span>Inventory</span>
+                <PiCubeLight />
+                <span className={collapseSidebar ? "hide" : ""}>Inventory</span>
               </div>
-              <MdArrowForwardIos />
+              <MdArrowForwardIos className={collapseSidebar ? "hide" : ""} />
             </div>
           </div>
           <div
@@ -69,9 +79,10 @@ const SellerSidebar = () => {
             <span></span>
             <div>
               <div>
-                <CgNotes /> <span>Orders</span>
+                <CgNotes />
+                <span className={collapseSidebar ? "hide" : ""}>Orders</span>
               </div>
-              <MdArrowForwardIos />
+              <MdArrowForwardIos className={collapseSidebar ? "hide" : ""} />
             </div>
           </div>
           <div
@@ -83,9 +94,10 @@ const SellerSidebar = () => {
             <span></span>
             <div>
               <div>
-                <RiReceiptLine /> <span>Payments</span>
+                <RiReceiptLine />
+                <span className={collapseSidebar ? "hide" : ""}>Payments</span>
               </div>
-              <MdArrowForwardIos />
+              <MdArrowForwardIos className={collapseSidebar ? "hide" : ""} />
             </div>
           </div>
         </div>
@@ -102,9 +114,10 @@ const SellerSidebar = () => {
             <span></span>
             <div>
               <div>
-                <RiSettings2Line /> <span>Settings</span>
+                <RiSettings2Line />
+                <span className={collapseSidebar ? "hide" : ""}>Settings</span>
               </div>
-              <MdArrowForwardIos />
+              <MdArrowForwardIos className={collapseSidebar ? "hide" : ""} />
             </div>
           </div>
           <div
@@ -116,9 +129,10 @@ const SellerSidebar = () => {
             <span></span>
             <div>
               <div>
-                <PiHeadphones /> <span>Support</span>
+                <PiHeadphones />
+                <span className={collapseSidebar ? "hide" : ""}>Support</span>
               </div>
-              <MdArrowForwardIos />
+              <MdArrowForwardIos className={collapseSidebar ? "hide" : ""} />
             </div>
           </div>
         </div>

@@ -219,7 +219,15 @@ html.dark h6 {
   color: rgba(14, 18, 27, 1);
   font-size: 16px;
 }
-
+.notifications > div > div > .heading > svg {
+  font-size: 6px;
+}
+.notifications > div > div > .heading > svg.read {
+  color: #3b82f6;
+}
+.notifications > div > div > .heading > svg.unread {
+  color: #3b82f6;
+}
 .notifications > div > div > p {
   color: rgba(82, 88, 102, 1);
   font-size: 16px;
