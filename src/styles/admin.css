@@ -1270,8 +1270,7 @@ div.badge-verify > div.verified > .socials > svg {
 .swiper-slide {
   text-align: center;
   font-size: 18px;
-  background: #444;
-
+  background-color: white;
   /* Center slide text vertically */
   display: flex;
   justify-content: center;
