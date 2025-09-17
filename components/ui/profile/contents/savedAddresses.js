@@ -6,8 +6,11 @@ import { useForm } from "react-hook-form";
 import useCountries from "@/hooks/useCountries";
 import AddAddress from "./addAddress";
 import api from "@/api/api";
+import { CgTrash } from "react-icons/cg";
+import { Toast, useToast } from "@/hooks/toast";
 
 const SavedAddresses = () => {
+  const { toasts, addToast, removeToast } = useToast();
   const { countries, loading, error } = useCountries();
   const [addresses, setAddresses] = useState([]);
   const [sideFilter, setSideFilter] = useState(false);
@@ -78,6 +81,41 @@ const SavedAddresses = () => {
     fetchAddresses();
   };
 
+  const makeDefault = async (name) => {
+    const data = { address_name: name };
+    try {
+      const response = await api.put("/user/default-address", data);
+      //console.log(response);
+      if (
+        response.data.statusCode === 200 ||
+        response.data.statusCode === 201
+      ) {
+        fetchAddresses();
+        addToast("Address made default", { type: "success" });
+      }
+    } catch (error) {
+      addToast("Unable to make address default", {
+        type: "error",
+        heading: "Failed",
+      });
+    }
+  };
+
+  const deleteAddress = async (name) => {
+    try {
+      const response = await api.delete(`/user/address/${name}`);
+      if (response.data.statusCode === 200) {
+        addToast("Address Removed", { type: "error" });
+      }
+    } catch (error) {
+      addToast("Unable to remove address", {
+        type: "error",
+      });
+    }
+  };
+
+  //const deleteAddress = () => {};
+
   return (
     <>
       <div className="addresses full">
@@ -92,7 +130,23 @@ const SavedAddresses = () => {
                     <div>
                       <h4>
                         {address.address_name}
-                        {address.default === true ? <span>Default</span> : ""}
+                        {address.default === "true" ? <span>Default</span> : ""}
+
+                        <span className="options">
+                          {address.default !== "true" && (
+                            <span
+                              onClick={() => makeDefault(address.address_name)}
+                            >
+                              Make Default
+                            </span>
+                          )}
+                          <span
+                            onClick={() => deleteAddress(address.address_name)}
+                            className="delete"
+                          >
+                            <CgTrash />
+                          </span>
+                        </span>
                       </h4>
                       <p>{`${address.street}, ${address.state}, ${address.zip_code}`}</p>
                     </div>
@@ -109,6 +163,7 @@ const SavedAddresses = () => {
         </button>
       </div>
       {sideFilter && <AddAddress onClose={() => updateAddress()} />}
+      <Toast toasts={toasts} removeToast={removeToast} />
     </>
   );
 };

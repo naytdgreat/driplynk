@@ -56,7 +56,7 @@ const AccountDropdown = ({ onLogout }) => {
           <div className="head">
             <img
               src={
-                isAuthenticated
+                isAuthenticated && user.avatar
                   ? user.avatar
                   : "/images/illustrations/avatar.png"
               }

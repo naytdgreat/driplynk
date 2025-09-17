@@ -2325,6 +2325,34 @@ hr {
   color: rgba(43, 48, 59, 1);
   font-weight: 500;
 }
+.addresses > .address-group > div > div > h4 > span.options {
+  display: none;
+}
+.addresses > .address-group > div:hover > div > h4 > span.options {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  background-color: transparent;
+}
+.addresses > .address-group > div:hover > div > h4 > span.options > span {
+  background-color: rgba(225, 228, 234, 1);
+  padding: 3px 12px;
+  border-radius: 16px;
+  color: rgba(43, 48, 59, 1);
+  font-weight: 500;
+  cursor: pointer;
+}
+.addresses
+  > .address-group
+  > div:hover
+  > div
+  > h4
+  > span.options
+  > span.delete {
+  background-color: #f9d9d8;
+  color: #b3261e;
+}
+
 .addresses > .address-group > div > div > p {
   font-size: 14px;
   color: rgba(113, 119, 132, 1);

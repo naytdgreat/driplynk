@@ -32,6 +32,7 @@ import Link from "next/link";
 import { CgClose } from "react-icons/cg";
 import CampaignInfo from "../campaignInfo";
 import Pagination from "../admin/pagination";
+import Loader from "./loader";
 //import Pagination from "../../../../components/admin/pagination";
 
 function useScreenSize() {
@@ -407,7 +408,9 @@ export default function Shop({ gender }) {
       <Navigation />
       <section>
         {campaignLoading ? (
-          <div>Loading campaigns...</div>
+          <div>
+            <Loader />
+          </div>
         ) : campaigns.length > 0 ? (
           <Swiper
             cssMode={true}

@@ -26,6 +26,10 @@ const InformationSidebar = () => {
     }
   }, [shouldRedirect, router]);
 
+  const emailUs = () => {
+    window.open("mailto:support@driplynk.com", "_blank");
+  };
+
   return (
     <>
       <aside>
@@ -43,7 +47,7 @@ const InformationSidebar = () => {
           </div>
           <GoChevronRight />
         </div>
-        <div>
+        <div onClick={() => emailUs()}>
           <div>
             <MdOutlineEmail />
             <span>Email Us</span>

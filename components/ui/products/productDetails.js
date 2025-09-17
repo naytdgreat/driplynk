@@ -139,9 +139,7 @@ const ProductDetailPage = ({ data }) => {
         addToast("Item Added To Cart", { type: "success" });
       }
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
-      //show login modal
-      addToast("Unable to add to cart", {
+      addToast(error.response.data.errors.error, {
         type: "error",
         heading: "Failed",
       });
@@ -805,7 +803,7 @@ const ProductDetailPage = ({ data }) => {
               Add to wishlist <img src="/images/icons/heart-line.svg" />
             </button>
             <button onClick={handleAddToCart} className="active">
-              Add to Cart(0)
+              Add to Cart
             </button>
           </div>
           <div className="desc" onClick={toggleDescDisplay}>

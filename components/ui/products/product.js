@@ -95,9 +95,8 @@ const Product = ({ onWishlist, product, onWishlistChange }) => {
         addToast("Item Added To Cart", { type: "success" });
       }
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       //show login modal
-      addToast("Unable to add to cart", {
+      addToast(error.response.data.errors.error, {
         type: "error",
         heading: "Failed",
       });
