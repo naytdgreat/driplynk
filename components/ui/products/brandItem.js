@@ -77,7 +77,7 @@ const BrandItem = ({ brand, onFavoriteChange }) => {
         className="thumbnail"
         style={{
           backgroundImage: `url(${
-            brand.avatar ? brand.avatar : "/images/illustrations/avatar.png"
+            brand.avatar ? brand.avatar : "/images/illustrations/storefront.jpg"
           })`,
         }}
       >
@@ -92,7 +92,9 @@ const BrandItem = ({ brand, onFavoriteChange }) => {
           <TbShoppingBagHeart />
         </span>
       </div>
-      <Link href={`/brands/${brand.id}`}>{brand.name}</Link>
+      <Link href={`/brands/${brand.id}`}>
+        {brand.name ? brand.name : `Seller ${brand.id}`}
+      </Link>
     </div>
   );
 };

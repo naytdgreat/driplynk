@@ -208,9 +208,15 @@ export default function CartPage({ params }) {
   const handleChangeCartName = async () => {
     try {
       const response = await changeCartName(cartId, name);
+      console.log(response);
       if (response) {
         setCartName(name);
         setModalDisplay(!modalDisplay);
+      } else {
+        addToast(`Failed to rename cart. Please try again.`, {
+          type: "error",
+          heading: "Rename Failed",
+        });
       }
     } catch (error) {
       console.error("Failed to change cart name:", error);

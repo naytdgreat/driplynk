@@ -94,8 +94,10 @@ const Carts = () => {
         </div>
       </div>
       <div className="cart-list">
-        {loading && <Loader />}
-        {myCarts &&
+        {loading ? (
+          <Loader />
+        ) : (
+          myCarts &&
           (myCarts.length > 0
             ? myCarts.map((cart) => {
                 // Calculate total for this cart
@@ -129,7 +131,8 @@ const Carts = () => {
                   </div>
                 );
               })
-            : "No cart added")}
+            : "No cart added")
+        )}
       </div>
       <div className={`cart-remove ${showAlert ? "show" : ""}`}>
         <Backdrop />

@@ -427,11 +427,11 @@ export default function Brand({ gender, params }) {
             </div>
           )}
 
-          <div className="more">
+          {/* <div className="more">
             {pagination && pagination.has_next && (
               <button onClick={() => moreProducts()}>Load More Reviews</button>
             )}
-          </div>
+          </div> */}
         </div>
       </div>
     </div>
