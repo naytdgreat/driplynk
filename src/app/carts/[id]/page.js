@@ -13,6 +13,7 @@ import AddAddress from "../../../../components/ui/profile/contents/addAddress";
 import { useAuth } from "@/hooks/useAuth";
 import Link from "next/link";
 import { BsArrowRight, BsChevronRight } from "react-icons/bs";
+import { cleanAndFormat, formatToNumber } from "@/common/commonFunctions";
 
 export default function CartPage({ params }) {
   const { toasts, addToast, removeToast } = useToast();
@@ -466,7 +467,7 @@ export default function CartPage({ params }) {
                       </div>
                       <div className="details">
                         <div className="top">
-                          <h4>{product.product_name}</h4>
+                          <h4>{cleanAndFormat(product.product_name)}</h4>
                           <img
                             onClick={() => removeCartItem(product.cart_item_id)}
                             src="/images/icons/close-red.svg"
@@ -494,7 +495,7 @@ export default function CartPage({ params }) {
 
                         <div className="pricing">
                           <span className="price">
-                            ${parseInt(product.price).toFixed(2)}
+                            ${formatToNumber(parseInt(product.price))}
                           </span>
                           <span className="old-price">
                             {/* ${product.oldPrice.toFixed(2)} */}
@@ -527,20 +528,20 @@ export default function CartPage({ params }) {
           </header>
           <div className="sum-item">
             <span>Subtotal Product:</span>
-            <span>${subtotal.toFixed(2)}</span>
+            <span>${formatToNumber(subtotal)}</span>
           </div>
           <div className="sum-item">
             <span>Delivery Fee:</span>
-            <span>${deliveryFee.toFixed(2)}</span>
+            <span>${formatToNumber(deliveryFee)}</span>
           </div>
           <div className="sum-item">
             <span>Discount Amount:</span>
-            <span className="discount">-${discountAmount.toFixed(2)}</span>
+            <span className="discount">-${formatToNumber(discountAmount)}</span>
           </div>
           <hr />
           <div className="sum-item">
             <span>Total Amount:</span>
-            <span className="total">${total.toFixed(2)}</span>
+            <span className="total">${formatToNumber(total)}</span>
           </div>
           <div className="promo-code">
             <div>

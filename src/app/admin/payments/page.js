@@ -307,7 +307,7 @@ const PaymentsPage = () => {
               <div className="summaries">
                 <div>
                   <span className="top">Total Sales</span>
-                  <h2>${paymentStatistics.totalSales}</h2>
+                  <h2>${formatToNumber(paymentStatistics.totalSales)}</h2>
                   <Badge
                     text={paymentStatistics.percentage_change.total_sales + "%"}
                     type={
@@ -322,7 +322,7 @@ const PaymentsPage = () => {
                 </div>
                 <div>
                   <span className="top">Total Payments</span>
-                  <h2>${paymentStatistics.totalPayments}</h2>
+                  <h2>${formatToNumber(paymentStatistics.totalPayments)}</h2>
                   <Badge
                     text={
                       paymentStatistics.percentage_change.total_payments + "%"
