@@ -17,6 +17,7 @@ import AdminAccountSidebar from "../../../../../../components/seller/settings/si
 import AdminNotifications from "../../../../../../components/seller/settings/content/account/adminNotifications";
 import SellerSidebar from "../../../../../../components/seller/sidebar/sidebar";
 import SellerNavigation from "../../../../../../components/seller/navigation/sellerNavigation";
+import Notifications from "../../../../../../components/ui/notifications";
 
 const EditProfile = () => {
   const { isAuthenticated, user } = useAuth();
@@ -61,7 +62,8 @@ const EditProfile = () => {
               <AdminAccountSidebar />
             </div>
             <div className="content-stage">
-              <AdminNotifications />
+              <h4>Notifications</h4>
+              <Notifications full={true} />
             </div>
           </div>
         </div>

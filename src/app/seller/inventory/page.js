@@ -46,6 +46,8 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import SellerSidebar from "../../../../components/seller/sidebar/sidebar";
 import SellerNavigation from "../../../../components/seller/navigation/sellerNavigation";
+import Loader from "../../../../components/ui/loader";
+import TableOptionsInventorySeller from "../../../../components/admin/tableOptionsInventorySeller";
 
 async function getCategories() {
   try {
@@ -306,11 +308,11 @@ const Inventory = () => {
         };
         //console.log(selectedIDs);
         const data = { product_ids: selectedIDs() };
-        response = await api.delete(`/dashboard/batch-products`, {
+        response = await api.delete(`/retailer/batch-products`, {
           data: data,
         });
       } else {
-        response = await api.delete(`/dashboard/product/${selectedId}`);
+        response = await api.delete(`/retailer/product/${selectedId}`);
       }
 
       console.log(response);
@@ -448,11 +450,6 @@ const Inventory = () => {
         {
           value: "delete-selected",
           label: "Delete Selected",
-          color: "red",
-        },
-        {
-          value: "flag-selected",
-          label: "Flag Selected",
           color: "red",
         },
       ]);
@@ -742,7 +739,7 @@ const Inventory = () => {
                     {loading ? (
                       <tr>
                         <td colSpan="8">
-                          <Loader />.
+                          <Loader />
                         </td>
                       </tr>
                     ) : products.length > 0 ? (
@@ -892,7 +889,7 @@ const Inventory = () => {
                               />
                             </td>
                             <td>
-                              <TableOptionsInventory
+                              <TableOptionsInventorySeller
                                 productId={product.id}
                                 checked={product.checked}
                                 onOpen={() => handleOpen(product.id)}
@@ -936,53 +933,6 @@ const Inventory = () => {
           productId={selectedId}
           onClose={() => setShowProdDetails(false)}
         />
-      )}
-      {showFlagProduct && (
-        <div className={`cart-remove show`}>
-          <Backdrop />
-          <div style={{ left: "0px" }} className="action-container">
-            <div className="action-modal">
-              <div className="body" style={{ textAlign: "left" }}>
-                <div>
-                  <span className="orange">
-                    <IoWarning />
-                  </span>
-                </div>
-                <h4>Flag Product</h4>
-                <p style={{ color: "rgba(82, 88, 102, 1)" }}>
-                  This will flag product on seller dashboard, labelled as
-                  Flagged and removed from shopping page to stop incoming orders
-                  for this product(s). Are you sure you want to flag selected
-                  product(s)?
-                </p>
-                <p
-                  style={{ color: "rgba(82, 88, 102, 1)", marginBottom: "5px" }}
-                >
-                  Are you sure you want to flag selected product(s)?
-                </p>
-                <h5 style={{ marginBottom: "5px" }}>Note to seller</h5>
-                <textarea
-                  className="modal-textarea"
-                  placeholder="Drop note"
-                  {...register("note", {
-                    required: "note is required",
-                  })}
-                ></textarea>
-              </div>
-              <div className="btn-group">
-                <button
-                  className="dcancel"
-                  onClick={() => setShowFlagProduct(false)}
-                >
-                  Cancel
-                </button>
-                <button className="dcommit" onClick={flagProduct}>
-                  Confirm
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
       )}
       {showDeleteModal && (
         <div className={`cart-remove show`}>
@@ -1038,12 +988,12 @@ const Inventory = () => {
                   >
                     Singular Upload
                   </button>
-                  <button
+                  {/* <button
                     onClick={() => setAddType("batch")}
                     className={addType === "batch" ? "active" : ""}
                   >
                     Batch Upload
-                  </button>
+                  </button> */}
                 </div>
               </div>
               <div className="btn-group">

@@ -449,7 +449,7 @@ const CreateProductPage = () => {
                 onClick={handleSubmit(onSubmit)}
                 disabled={!isFormValid()}
               >
-                <BiCheckCircle /> {submitting ? "Saving..." : "Save Product"}
+                <BiCheckCircle /> {submitting ? <Loader /> : "Save Product"}
               </button>
             </div>
           </div>

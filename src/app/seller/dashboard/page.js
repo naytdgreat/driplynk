@@ -94,7 +94,7 @@ const Dashboard = () => {
   const fetchPaymentStatistics = async () => {
     try {
       setPaymentStatsLoading(true);
-      const response = await api.get("/dashboard/sales-growth-rate", {});
+      const response = await api.get("/retailer/payments-statistics", {});
       const retrievedData = response?.data?.data || {};
       setPaymentStatistics({
         total_sales: retrievedData.total_sales,
@@ -114,7 +114,7 @@ const Dashboard = () => {
   const fetchOrderStatistics = async () => {
     try {
       setOrderStatsLoading(true);
-      const response = await api.get("/dashboard/order-growth-rate", {});
+      const response = await api.get("/retailer/order-statistics", {});
       const retrievedData = response?.data?.data || {};
       setOrderStatistics({
         total_orders: retrievedData.total_orders,
@@ -270,13 +270,13 @@ const Dashboard = () => {
               <HiOutlinePlusSmall /> Add Product
             </button>
           </div>
-          <div className="summaries">
+          <div style={{ gap: "2%" }} className="summaries">
             {paymentStatsLoading ? (
               <Loader />
             ) : paymentStatistics ? (
-              <div>
+              <div style={{ width: "32%" }}>
                 <span className="top">Total Sales</span>
-                <h2>${paymentStatistics.total_sales || 0}</h2>
+                <h2>${formatToNumber(paymentStatistics.total_sales) || 0}</h2>
                 <Badge
                   type={
                     (paymentStatistics.percentage_change?.total_sales || 0) > 0
@@ -296,7 +296,7 @@ const Dashboard = () => {
               <Loader />
             ) : orderStatistics ? (
               <>
-                <div>
+                <div style={{ width: "32%" }}>
                   <span className="top">Total Orders</span>
                   <h2>{orderStatistics.total_orders || 0}</h2>
                   <Badge
@@ -310,7 +310,7 @@ const Dashboard = () => {
                     }%`}
                   />
                 </div>
-                <div>
+                <div style={{ width: "32%" }}>
                   <span className="top">Total Customers</span>
                   <h2>{orderStatistics.total_customers || 0}</h2>
                   <Badge
@@ -582,7 +582,7 @@ const Dashboard = () => {
                         <h6>{item.category_name?.toUpperCase()}</h6>
                         <div>
                           <span className="amount">
-                            ${item.total_sales?.toLocaleString() || 0}
+                            ${formatToNumber(parseFloat(item.total_sales))}
                           </span>
                         </div>
                       </div>
@@ -808,12 +808,12 @@ const Dashboard = () => {
                   >
                     Singular Upload
                   </button>
-                  <button
+                  {/* <button
                     onClick={() => setAddType("batch")}
                     className={addType === "batch" ? "active" : ""}
                   >
                     Batch Upload
-                  </button>
+                  </button> */}
                 </div>
               </div>
               <div className="btn-group">

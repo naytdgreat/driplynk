@@ -47,6 +47,7 @@ import {
   formatDate,
   formatToNumber,
   getYearRange,
+  sortResult,
   trimString,
 } from "@/common/commonFunctions";
 import { useRouter } from "next/navigation";
@@ -183,7 +184,9 @@ const Dashboard = () => {
         params: { limit: 6, year: year },
       });
       const retrievedData = response?.data?.data || {};
-      setMostSellingProducts(retrievedData.products);
+      setMostSellingProducts(
+        sortResult(retrievedData.products, "total_sales", "desc")
+      );
     } catch (error) {
       console.error("Failed to fetch protected data:", error);
       return error;
@@ -350,7 +353,7 @@ const Dashboard = () => {
             ) : (
               <div>
                 <span className="top">Total Sales</span>
-                <h2>${salesGrowth.currentSales}</h2>
+                <h2>${formatToNumber(parseFloat(salesGrowth.currentSales))}</h2>
                 <Badge
                   type={salesGrowth.percentageChange > 0 ? "success" : "danger"}
                   text={`${salesGrowth.percentageChange}%`}
@@ -526,7 +529,7 @@ const Dashboard = () => {
                         <h6>{item.category_name.toUpperCase()}</h6>
                         <div>
                           <span className="amount">
-                            ${item.total_sales.toLocaleString()}
+                            ${formatToNumber(parseFloat(item.total_sales))}
                           </span>
                           {/* <Badge
                             type={
