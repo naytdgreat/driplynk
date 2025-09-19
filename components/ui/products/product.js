@@ -9,7 +9,12 @@ import { useForm } from "react-hook-form";
 import InputTwo from "../forms/inputTwo";
 import Wishlist from "@/app/wishlist/page";
 import Link from "next/link";
-import { formatToNumber, trimString } from "@/common/commonFunctions";
+import {
+  cleanAndFormat,
+  formatToNumber,
+  trimString,
+} from "@/common/commonFunctions";
+import Loader from "../loader";
 
 const Product = ({ onWishlist, product, onWishlistChange }) => {
   const {
@@ -152,14 +157,18 @@ const Product = ({ onWishlist, product, onWishlistChange }) => {
   };
 
   const [carts, setCarts] = useState([]);
+  const [cartsLoading, setCartsLoading] = useState(false);
   const fetchCarts = async () => {
     try {
+      setCartsLoading(true);
       const response = await api.get("/user/carts");
       const retrievedCarts = response?.data?.data?.carts || [];
       setCarts(retrievedCarts);
     } catch (error) {
       console.error("Failed to fetch protected data:", error);
       //show login modal
+    } finally {
+      setCartsLoading(false);
     }
   };
 
@@ -190,9 +199,12 @@ const Product = ({ onWishlist, product, onWishlistChange }) => {
     setDisplayCreateCart(!displayCreateCart);
   };
 
+  const [creating, setCreating] = useState(false);
+
   const createCart = async () => {
     const data = { name: getValues("name") };
     try {
+      setCreating(true);
       const response = await api.post("/user/cart", data);
       if (response.data.statusCode === 201) {
         setDisplayCreateCart(false);
@@ -207,6 +219,8 @@ const Product = ({ onWishlist, product, onWishlistChange }) => {
         type: "error",
         heading: "Failed",
       });
+    } finally {
+      setCreating(false);
     }
   };
 
@@ -291,7 +305,7 @@ const Product = ({ onWishlist, product, onWishlistChange }) => {
         <div style={{ left: "0px" }} className="action-container">
           <div className="action-modal">
             <header>
-              <h4>Select Cart</h4>{" "}
+              <h4>Select Cart</h4>
               <span onClick={() => setDisplayCarts(!displayCarts)}>
                 <img src="/images/icons/close.svg" />
               </span>
@@ -303,28 +317,32 @@ const Product = ({ onWishlist, product, onWishlistChange }) => {
                   Select which cart to add items to
                 </p>
                 <div className="address-group">
-                  {carts.length > 0
-                    ? carts.map((cart) => (
-                        <div key={cart.id}>
-                          <img src="/images/icons/shopping-cart.svg" />
-                          <div>
-                            <h4
-                              onClick={() => addToCart(cart.id)}
-                              style={{ marginBottom: "0px", cursor: "pointer" }}
-                            >
-                              {cart.name}
-                            </h4>
-                          </div>
-                          {/* <input
+                  {cartsLoading ? (
+                    <Loader />
+                  ) : carts.length > 0 ? (
+                    carts.map((cart) => (
+                      <div key={cart.id}>
+                        <img src="/images/icons/shopping-cart.svg" />
+                        <div>
+                          <h4
+                            onClick={() => addToCart(cart.id)}
+                            style={{ marginBottom: "0px", cursor: "pointer" }}
+                          >
+                            {cleanAndFormat(cart.name)}
+                          </h4>
+                        </div>
+                        {/* <input
                             type="radio"
                             name="cart"
                             value={cart.id}
                             checked={activeCart === cart.id} // Check based on selectedAddressId
                             onChange={() => handleDefaultCart(cart.id)}
                           /> */}
-                        </div>
-                      ))
-                    : "No Cart added"}
+                      </div>
+                    ))
+                  ) : (
+                    "No Cart added"
+                  )}
                 </div>
                 <hr />
                 <button onClick={toggleCreateCart}>
@@ -341,7 +359,7 @@ const Product = ({ onWishlist, product, onWishlistChange }) => {
         <div style={{ left: "0px" }} className="action-container">
           <div className="action-modal">
             <header>
-              <h4> Not Logged In</h4>{" "}
+              <h4> Not Logged In</h4>
               <span onClick={() => setDisplayLoginModal(!displayLoginModal)}>
                 <img src="/images/icons/close.svg" />
               </span>
@@ -371,7 +389,7 @@ const Product = ({ onWishlist, product, onWishlistChange }) => {
         <div style={{ left: "0px" }} className="action-container">
           <div className="action-modal">
             <header>
-              <h4> Create New Cart</h4>{" "}
+              <h4> Create New Cart</h4>
               <span onClick={() => setDisplayCreateCart(false)}>
                 <img src="/images/icons/close.svg" />
               </span>
@@ -393,7 +411,7 @@ const Product = ({ onWishlist, product, onWishlistChange }) => {
                 onClick={handleCreateCart}
                 disabled={Object.keys(errors).length > 0 || !watch("name")}
               >
-                Create Cart
+                {creating ? <Loader /> : "Create Cart"}
               </button>
             </div>
           </div>
