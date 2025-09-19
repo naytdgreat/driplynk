@@ -6,6 +6,7 @@ import Backdrop from "../ui/common/backdrop";
 import InputTwo from "../ui/forms/inputTwo";
 import Progress from "../ui/common/progress";
 import "../../src/styles/login.css";
+import Loader from "../ui/loader";
 
 const StockSettings = ({ onClose }) => {
   const { toasts, addToast, removeToast } = useToast();
@@ -195,7 +196,7 @@ const StockSettings = ({ onClose }) => {
           </header>
           <div className="body">
             {loading ? (
-              <div>Loading stock settings...</div>
+              <Loader />
             ) : error ? (
               <div className="error-message">{error}</div>
             ) : (
@@ -289,7 +290,7 @@ const StockSettings = ({ onClose }) => {
               onClick={handleSubmit}
               disabled={!isFormValid() || Object.keys(errors).length > 0}
             >
-              {loading ? "Saving..." : "Save Settings"}
+              {loading ? <Loader /> : "Save Settings"}
             </button>
           </div>
         </div>

@@ -27,6 +27,7 @@ import { Toast, useToast } from "@/hooks/toast";
 import { useForm } from "react-hook-form";
 import PasswordStrength from "../../../../../../../components/ui/forms/passwordStrength";
 import SubmitButton from "../../../../../../../components/ui/forms/submitButton";
+import Loader from "../../../../../../../components/ui/loader";
 
 const EditProfile = () => {
   const { isAuthenticated, user } = useAuth();
@@ -163,7 +164,7 @@ const EditProfile = () => {
                 />
                 <SubmitButton
                   type="submit"
-                  text={isLoading ? "Loading" : "Change Password"}
+                  text={isLoading ? <Loader /> : "Change Password"}
                   loading={isLoading} // Pass loading state to the button
                   disabled={
                     isLoading || // Disable while loading

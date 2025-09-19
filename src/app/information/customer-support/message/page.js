@@ -16,6 +16,7 @@ import { Toast, useToast } from "@/hooks/toast";
 import SubmitButton from "../../../../../components/ui/forms/submitButton";
 import Textarea from "../../../../../components/ui/forms/textarea";
 import Input from "../../../../../components/ui/forms/input";
+import Loader from "../../../../../components/ui/loader";
 
 const EditProfile = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -145,7 +146,7 @@ const EditProfile = () => {
 
               <SubmitButton
                 type="submit"
-                text={isLoading ? "Submitting..." : "Submit"}
+                text={isLoading ? <Loader /> : "Submit"}
                 disabled={
                   Object.keys(errors).length > 0 ||
                   !watch("name") ||

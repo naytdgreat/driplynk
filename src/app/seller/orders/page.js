@@ -69,6 +69,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import SellerSidebar from "../../../../components/seller/sidebar/sidebar";
 import SellerNavigation from "../../../../components/seller/navigation/sellerNavigation";
+import Loader from "../../../../components/ui/loader";
 
 const OrdersPage = () => {
   const { isAuthenticated, user } = useAuth();
@@ -275,7 +276,7 @@ const OrdersPage = () => {
               </div>
             </div>
             {statsLoading ? (
-              <div>Loading stats...</div>
+              <Loader />
             ) : (
               <div className="summaries">
                 <div>

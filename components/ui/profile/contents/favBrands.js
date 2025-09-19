@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import BrandItem from "../brandItem";
 import { Toast, useToast } from "@/hooks/toast";
 import api from "@/api/api";
+import Loader from "../../loader";
 
 const FavBrands = () => {
   const [loading, setLoading] = useState(false);
@@ -60,7 +61,7 @@ const FavBrands = () => {
       <h4 className="tab-header">Favourite Brands</h4>
       <div className="fav-brands">
         {loading ? (
-          <div>Loading...</div>
+          <Loader />
         ) : brands.length > 0 ? (
           brands.map((brand) => (
             <BrandItem

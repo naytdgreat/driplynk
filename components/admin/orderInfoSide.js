@@ -20,6 +20,7 @@ import {
   formatToNumber,
   trimString,
 } from "@/common/commonFunctions";
+import Loader from "../ui/loader";
 
 const OrderInfoSide = ({ orderId, onClose }) => {
   const { toasts, addToast, removeToast } = useToast();
@@ -82,7 +83,7 @@ const OrderInfoSide = ({ orderId, onClose }) => {
           </header>
           {loading ? (
             <div className="body">
-              <p>Loading...</p>
+              <Loader />
             </div>
           ) : order ? (
             <div className="body">

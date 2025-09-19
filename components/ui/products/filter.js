@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import Loader from "../loader";
 
 async function getCategories() {
   try {
@@ -55,7 +56,7 @@ const Filter = ({ name, onSelect }) => {
       {open && name === "Category" && (
         <div className="items">
           {loading ? (
-            <div>Loading categories...</div>
+            <Loader />
           ) : error ? (
             <div>Error: {error}</div>
           ) : categories.length > 0 ? (

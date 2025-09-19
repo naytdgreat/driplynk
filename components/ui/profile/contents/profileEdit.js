@@ -5,6 +5,7 @@ import Backdrop from "../../common/backdrop";
 import { Toast, useToast } from "@/hooks/toast";
 import api from "@/api/api";
 import { cleanAndFormat } from "@/common/commonFunctions";
+import Loader from "../../loader";
 
 const ProfileEdit = () => {
   const { toasts, addToast, removeToast } = useToast();
@@ -118,7 +119,7 @@ const ProfileEdit = () => {
   };
 
   if (loading) {
-    return <div>Loading...</div>;
+    return <Loader />;
   }
 
   if (!userInfo) {

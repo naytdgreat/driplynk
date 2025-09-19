@@ -55,6 +55,7 @@ import { MdError } from "react-icons/md";
 import AddSeller from "../../../../components/admin/addSeller";
 import CustomSelect from "../../../../components/ui/forms/select";
 import { useAuth } from "@/hooks/useAuth";
+import Loader from "../../../../components/ui/loader";
 
 const Dashboard = () => {
   const router = useRouter();
@@ -345,7 +346,7 @@ const Dashboard = () => {
           </div>
           <div className="summaries">
             {salesGrowthLoading ? (
-              ""
+              <Loader />
             ) : (
               <div>
                 <span className="top">Total Sales</span>
@@ -357,7 +358,7 @@ const Dashboard = () => {
               </div>
             )}
             {orderGrowthLoading ? (
-              ""
+              <Loader />
             ) : (
               <div>
                 <span className="top">Total Orders</span>
@@ -369,7 +370,7 @@ const Dashboard = () => {
               </div>
             )}
             {customerGrowthLoading ? (
-              ""
+              <Loader />
             ) : (
               <div>
                 <span className="top">Total Customers</span>
@@ -384,7 +385,7 @@ const Dashboard = () => {
             )}
 
             {orderGrowthLoading ? (
-              ""
+              <Loader />
             ) : (
               <div>
                 <span className="top">Total Vendors</span>
@@ -410,9 +411,7 @@ const Dashboard = () => {
                 </button>
               </header>
               <div className="products">
-                {mostSellingProductsLoading && (
-                  <div className="loading">Loading...</div>
-                )}
+                {mostSellingProductsLoading && <Loader />}
                 {!mostSellingProductsLoading && mostSellingProducts.length > 0
                   ? (() => {
                       const topSellingProducts = chunkArray(
@@ -555,7 +554,7 @@ const Dashboard = () => {
                 </button>
               </header>
               {sellersLoading ? (
-                <div>Loading sellers...</div>
+                <Loader />
               ) : (
                 <table className="admintable">
                   <thead>
@@ -745,7 +744,7 @@ const Dashboard = () => {
                 </button>
               </header>
               {usersLoading ? (
-                <div>Loading...</div>
+                <Loader />
               ) : (
                 <table className="admintable">
                   <thead>

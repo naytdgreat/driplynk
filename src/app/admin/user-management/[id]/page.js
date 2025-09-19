@@ -75,6 +75,7 @@ import { Toast, useToast } from "@/hooks/toast";
 import { useForm } from "react-hook-form";
 import { RxCross2 } from "react-icons/rx";
 import { useAuth } from "@/hooks/useAuth";
+import Loader from "../../../../../components/ui/loader";
 
 const OrdersPage = ({ params }) => {
   const { isAuthenticated, user } = useAuth();
@@ -378,7 +379,7 @@ const OrdersPage = ({ params }) => {
               </div>
             </div>
             {userLoading ? (
-              <div>Loading</div>
+              <Loader />
             ) : userInfo ? (
               <div className="seller-profile">
                 <div>
@@ -604,7 +605,9 @@ const OrdersPage = ({ params }) => {
                   <tbody>
                     {loading ? (
                       <tr>
-                        <td colSpan={5}>Loading orders...</td>
+                        <td colSpan={5}>
+                          <Loader />
+                        </td>
                       </tr>
                     ) : orders.length > 0 ? (
                       orders.map((order) => {

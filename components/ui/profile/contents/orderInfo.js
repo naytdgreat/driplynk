@@ -1,6 +1,7 @@
 import api from "@/api/api";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import Loader from "../../loader";
 
 const OrderInfo = ({ orderId }) => {
   const [orderInfo, setOrderInfo] = useState({}); // Initialize as empty object
@@ -36,7 +37,7 @@ const OrderInfo = ({ orderId }) => {
         Order Information
       </h4>
       {loading ? (
-        "Loading..."
+        <Loader />
       ) : (
         <div>
           <div className="header-status">

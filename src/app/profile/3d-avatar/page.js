@@ -22,6 +22,7 @@ import { useAuth } from "@/hooks/useAuth";
 import Link from "next/link";
 import ProfileTabs from "../../../../components/ui/profile/profileTabs";
 import api from "@/api/api";
+import Loader from "../../../../components/ui/loader";
 
 const ThreeDAvatarPage = () => {
   const router = useRouter();
@@ -85,11 +86,7 @@ const ThreeDAvatarPage = () => {
           <ProfileSidebar />
         </div>
         <div className="content-stage">
-          {loading ? (
-            <div>Loading...</div>
-          ) : (
-            <ThreeDAvatar bodyData={bodyData} />
-          )}
+          {loading ? <Loader /> : <ThreeDAvatar bodyData={bodyData} />}
         </div>
       </div>
     </div>

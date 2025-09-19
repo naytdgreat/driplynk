@@ -283,3 +283,60 @@ export function calculateDateProgress(
 
   return Math.max(0.0, Math.min(100.0, Number(percentage.toFixed(2))));
 }
+
+export function getTimeAgo(datetimeString) {
+  const inputDate = new Date(datetimeString.replace(" ", "T"));
+  const now = new Date();
+
+  const diffInMs = now - inputDate;
+  const diffInSeconds = Math.floor(diffInMs / 1000);
+  const diffInMinutes = Math.floor(diffInSeconds / 60);
+  const diffInHours = Math.floor(diffInMinutes / 60);
+  const diffInDays = Math.floor(diffInHours / 24);
+
+  // Helper function to check if same day
+  const isSameDay = (date1, date2) =>
+    date1.getFullYear() === date2.getFullYear() &&
+    date1.getMonth() === date2.getMonth() &&
+    date1.getDate() === date2.getDate();
+
+  // Check for yesterday
+  const yesterday = new Date(now);
+  yesterday.setDate(yesterday.getDate() - 1);
+  const isYesterday = isSameDay(inputDate, yesterday);
+
+  // Check for this week (within last 7 days but not today or yesterday)
+  const daysAgo = diffInDays;
+  const isThisWeek = daysAgo > 1 && daysAgo < 7;
+
+  // Check for this month
+  const isThisMonth =
+    inputDate.getMonth() === now.getMonth() &&
+    inputDate.getFullYear() === now.getFullYear() &&
+    daysAgo >= 7;
+
+  if (diffInSeconds < 10) {
+    return "Just now";
+  } else if (diffInSeconds < 60) {
+    return `${diffInSeconds} seconds ago`;
+  } else if (diffInMinutes < 60) {
+    return `${diffInMinutes} minute${diffInMinutes !== 1 ? "s" : ""} ago`;
+  } else if (diffInHours < 24 && isSameDay(inputDate, now)) {
+    return `${diffInHours} hour${diffInHours !== 1 ? "s" : ""} ago`;
+  } else if (isYesterday) {
+    return "Yesterday";
+  } else if (isThisWeek) {
+    return "This week";
+  } else if (isThisMonth) {
+    return "This month";
+  } else if (diffInDays < 30) {
+    const weeks = Math.floor(diffInDays / 7);
+    return `${weeks} week${weeks !== 1 ? "s" : ""} ago`;
+  } else if (diffInDays < 365) {
+    const months = Math.floor(diffInDays / 30);
+    return `${months} month${months !== 1 ? "s" : ""} ago`;
+  } else {
+    const years = Math.floor(diffInDays / 365);
+    return `${years} year${years !== 1 ? "s" : ""} ago`;
+  }
+}

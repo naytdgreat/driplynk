@@ -1,3 +1,5 @@
+import { cleanAndFormat, getTimeAgo } from "@/common/commonFunctions";
+
 const Review = ({ data }) => {
   // Create an array for 5 stars
   const stars = [];
@@ -25,7 +27,7 @@ const Review = ({ data }) => {
       <p>"{data.review}"</p>
       <div className="info">
         <div>
-          {data.name}
+          {cleanAndFormat(data.name)}
           <img src="/images/icons/checkmark-green.svg" alt="verified" />{" "}
         </div>
 
@@ -35,7 +37,7 @@ const Review = ({ data }) => {
             src="/images/icons/offline.svg"
             alt="separator"
           />
-          <span>2 days ago</span>
+          <span>{getTimeAgo(data.created_at)}</span>
         </div>
       </div>
     </div>

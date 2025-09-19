@@ -9,6 +9,7 @@ import CheckboxWithLabel from "../ui/forms/checkboxWithLabel";
 import { RiCheckboxCircleFill } from "react-icons/ri";
 import "../../src/styles/login.css";
 import { set } from "date-fns";
+import Loader from "../ui/loader";
 
 async function getCategories() {
   try {
@@ -149,7 +150,7 @@ const CustomCategorySelect = ({ onClose, categories }) => {
           </header>
           <div className="categories">
             {loading ? (
-              <div>Loading</div>
+              <Loader />
             ) : categories.length > 0 ? (
               categories.map((category) => {
                 return (

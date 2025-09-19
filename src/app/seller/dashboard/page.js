@@ -55,6 +55,7 @@ import SellerSidebar from "../../../../components/seller/sidebar/sidebar";
 import SellerNavigation from "../../../../components/seller/navigation/sellerNavigation";
 import { FaXTwitter } from "react-icons/fa6";
 import Backdrop from "../../../../components/ui/common/backdrop";
+import Loader from "../../../../components/ui/loader";
 
 const Dashboard = () => {
   const router = useRouter();
@@ -271,7 +272,7 @@ const Dashboard = () => {
           </div>
           <div className="summaries">
             {paymentStatsLoading ? (
-              <div>Loading payment statistics...</div>
+              <Loader />
             ) : paymentStatistics ? (
               <div>
                 <span className="top">Total Sales</span>
@@ -292,7 +293,7 @@ const Dashboard = () => {
             )}
 
             {orderStatsLoading ? (
-              <div>Loading order statistics...</div>
+              <Loader />
             ) : orderStatistics ? (
               <>
                 <div>
@@ -331,7 +332,7 @@ const Dashboard = () => {
           </div>
           <div className="overview">
             {sellerLoading ? (
-              <div>Loading...</div>
+              <Loader />
             ) : sellerProfile ? (
               <div
                 style={{ marginBottom: "20px" }}
@@ -681,7 +682,7 @@ const Dashboard = () => {
                 </button>
               </header>
               {productsLoading ? (
-                <div>Loading...</div>
+                <Loader />
               ) : (
                 <table className="admintable">
                   <thead>

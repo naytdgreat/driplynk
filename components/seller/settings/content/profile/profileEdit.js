@@ -6,6 +6,7 @@ import api from "@/api/api";
 import Backdrop from "../../../../ui/common/backdrop";
 import Input from "../../../../ui/forms/input";
 import { cleanAndFormat } from "@/common/commonFunctions";
+import Loader from "../../../../ui/loader";
 
 const SellerProfileEdit = () => {
   const { toasts, addToast, removeToast } = useToast();
@@ -137,7 +138,7 @@ const SellerProfileEdit = () => {
   };
 
   if (loading) {
-    return <div>Loading...</div>;
+    return <Loader />;
   }
 
   if (!userInfo) {

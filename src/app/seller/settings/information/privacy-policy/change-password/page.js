@@ -22,6 +22,7 @@ import SubmitButton from "../../../../../../../components/ui/forms/submitButton"
 import InformationSidebar from "../../../../../../../components/seller/settings/sidebars/informationSidebar";
 import SellerSidebar from "../../../../../../../components/seller/sidebar/sidebar";
 import SellerNavigation from "../../../../../../../components/seller/navigation/sellerNavigation";
+import Loader from "../../../../../../../components/ui/loader";
 
 const EditProfile = () => {
   const router = useRouter();
@@ -159,7 +160,7 @@ const EditProfile = () => {
                 />
                 <SubmitButton
                   type="submit"
-                  text={isLoading ? "Loading" : "Change Password"}
+                  text={isLoading ? <Loader /> : "Change Password"}
                   loading={isLoading} // Pass loading state to the button
                   disabled={
                     isLoading || // Disable while loading

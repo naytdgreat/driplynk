@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import BrandSort from "../../../components/ui/products/brandSort.js";
 import BrandItem from "../../../components/ui/products/brandItem";
 import { useAuth } from "@/hooks/useAuth";
+import Loader from "../../../components/ui/loader";
 
 async function getBrands(params = {}) {
   try {
@@ -124,7 +125,7 @@ const Brands = () => {
         </div>
       </div>
       <div className="brands-main">
-        {loading && <div>Loading </div>}
+        {loading && <Loader />}
         {error && <div>{error} </div>}
         {!loading &&
           !error &&

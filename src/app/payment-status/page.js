@@ -7,6 +7,7 @@ import Sort from "../../../components/ui/products/sort";
 import "../../../src/styles/styles.css";
 import { useAuth } from "@/hooks/useAuth";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
+import Loader from "../../../components/ui/loader";
 
 async function getProducts(params = {}) {
   try {
@@ -113,7 +114,7 @@ export default function Home() {
       </div>
       <div className="main">
         <div className="content">
-          {loading && <div>Loading </div>}
+          {loading && <Loader />}
           {error && <div>{error} </div>}
           {!loading && !error && (
             <div className={`product-list`}>

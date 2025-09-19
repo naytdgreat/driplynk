@@ -106,7 +106,7 @@ const OrderItemsReview = ({ orderId }) => {
     const result = await addReview(reviewData);
     const response = result?.response?.data;
 
-    if (response.statusCode === 200) {
+    if (response.statusCode === 200 || response.statusCode === 201) {
       addToast("Review added successfully", { type: "success" });
       setTimeout(() => {
         // Reset the form
@@ -119,7 +119,6 @@ const OrderItemsReview = ({ orderId }) => {
       console.log(response);
       addToast(response.message, {
         type: "error",
-        heading: "Failed",
       });
     }
   };

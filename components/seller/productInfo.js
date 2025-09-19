@@ -12,6 +12,7 @@ import "swiper/css/thumbs";
 // import required modules
 import { FreeMode, Navigation, Thumbs } from "swiper/modules";
 import { cleanAndFormat, formatToNumber } from "@/common/commonFunctions";
+import Loader from "../ui/loader";
 
 async function getProduct(slug) {
   try {
@@ -109,7 +110,7 @@ const ProductInfo = ({ productId, onClose }) => {
             />
           </header>
           <div className="content-wrapper">
-            {loading && <div>Loading...</div>}
+            {loading && <Loader />}
             {product && (
               <div className="body">
                 <div className="prodet">

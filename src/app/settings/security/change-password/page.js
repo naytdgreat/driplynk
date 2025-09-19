@@ -23,6 +23,7 @@ import { Toast, useToast } from "@/hooks/toast";
 import { useForm } from "react-hook-form";
 import CheckboxWithLabel from "../../../../../components/ui/forms/checkboxWithLabel";
 import api from "@/api/api";
+import Loader from "../../../../../components/ui/loader";
 
 const ChangePasswordPage = () => {
   const router = useRouter();
@@ -144,7 +145,7 @@ const ChangePasswordPage = () => {
             />
             <SubmitButton
               type="submit"
-              text={isLoading ? "Loading" : "Change Password"}
+              text={isLoading ? <Loader /> : "Change Password"}
               loading={isLoading} // Pass loading state to the button
               disabled={
                 isLoading || // Disable while loading

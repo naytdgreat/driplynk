@@ -7,6 +7,8 @@ import Backdrop from "../../../components/ui/common/backdrop";
 import { Toast, useToast } from "@/hooks/toast";
 import api from "@/api/api";
 import { useAuth } from "@/hooks/useAuth";
+import { cleanAndFormat, formatToNumber } from "@/common/commonFunctions";
+import Loader from "../../../components/ui/loader";
 
 const Carts = () => {
   const router = useRouter();
@@ -19,9 +21,12 @@ const Carts = () => {
 
   const { toasts, addToast, removeToast } = useToast();
   const [myCarts, setMyCarts] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const deleteCart = async (id) => {
     try {
+      setDeleting(true);
       const response = await api.delete(`/user/cart/${id}`);
       const retrievedCarts = response?.data?.data?.carts || [];
       if (response.data.data.statusCode === 200) {
@@ -31,11 +36,14 @@ const Carts = () => {
       console.error("Failed to fetch protected data:", error);
       return false;
       //show login modal
+    } finally {
+      setDeleting(false);
     }
   };
 
   const fetchCarts = async (more = false) => {
     try {
+      setLoading(true);
       const response = await api.get("/user/carts");
       const retrievedCarts = response?.data?.data?.carts || [];
       if (more) {
@@ -46,6 +54,8 @@ const Carts = () => {
     } catch (error) {
       console.error("Failed to fetch protected data:", error);
       //show login modal
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -84,6 +94,7 @@ const Carts = () => {
         </div>
       </div>
       <div className="cart-list">
+        {loading && <Loader />}
         {myCarts &&
           (myCarts.length > 0
             ? myCarts.map((cart) => {
@@ -99,11 +110,11 @@ const Carts = () => {
                   <div key={cart.id}>
                     <div className="top">
                       <div>
-                        <h4>{cart.name}</h4>
-                        <h4>${total}</h4>
+                        <h4>{cleanAndFormat(cart.name)}</h4>
+                        <h4>${formatToNumber(total)}</h4>
                       </div>
                       <div>
-                        <span>Date</span>{" "}
+                        <span>Date</span>
                         <span>{cart.created_at.substring(0, 10)}</span>
                       </div>
                     </div>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Review from "./review";
 import Backdrop from "../common/backdrop";
+import Loader from "../loader";
 
 const ProductReviewOverview = ({
   product_id,
@@ -42,16 +43,18 @@ const ProductReviewOverview = ({
           </button>
         </header>
         <div className={`reviews ${display}`}>
-          {loading && reviews.length === 0
-            ? "Loading reviews..."
-            : reviews.length > 0
-            ? reviews.map((review) => <Review key={review.id} data={review} />)
-            : "No reviews yet"}
+          {loading && reviews.length === 0 ? (
+            <Loader />
+          ) : reviews.length > 0 ? (
+            reviews.map((review) => <Review key={review.id} data={review} />)
+          ) : (
+            "No reviews yet"
+          )}
         </div>
         <div className="more">
           {pagination && pagination.has_next && (
             <button onClick={onLoadMore} disabled={loading}>
-              {loading ? "Loading..." : "Load More Reviews"}
+              {loading ? <Loader /> : "Load More Reviews"}
             </button>
           )}
         </div>

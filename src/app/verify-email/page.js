@@ -12,6 +12,7 @@ import { useSearchParams } from "next/navigation";
 import axios from "axios";
 import { useSelector } from "react-redux";
 import { selectTempData } from "@/redux/selectors/uiSelectors";
+import Loader from "../../../components/ui/loader";
 
 async function sendOtp(data) {
   try {
@@ -198,7 +199,7 @@ const OtpVerificationPage = () => {
               <input type="hidden" {...register("otp")} />
               <SubmitButton
                 type="submit"
-                text={isLoading ? "loading" : "Verify"}
+                text={isLoading ? <Loader /> : "Verify"}
                 loading={isLoading} // Pass loading state to the button
                 disabled={!isOtpComplete || isLoading} // Disable while loading or OTP incomplete
               />

@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import useCountries from "@/hooks/useCountries";
 import CheckboxWithLabel from "../../forms/checkboxWithLabel";
 import { Toast, useToast } from "@/hooks/toast";
+import Loader from "../../loader";
 
 const AddAddress = ({ onClose }) => {
   const { toasts, addToast, removeToast } = useToast();
@@ -189,7 +190,7 @@ const AddAddress = ({ onClose }) => {
                 !watch("street")
               }
             >
-              {loading ? "Loading..." : "Save"}
+              {loading ? <Loader /> : "Save"}
             </button>
           </div>
         </div>

@@ -25,6 +25,7 @@ import "../../../../styles/login.css";
 import { IoIosCheckmarkCircle } from "react-icons/io";
 import CustomCategorySelect from "../../../../../components/admin/customCategories";
 import { useAuth } from "@/hooks/useAuth";
+import Loader from "../../../../../components/ui/loader";
 
 async function getCategories() {
   try {
@@ -453,7 +454,7 @@ const EditCampaignPage = ({ params }) => {
         <main>
           <AdminNavigation />
           <div className="content">
-            <div className="loading">Loading campaign data...</div>
+            <Loader />
           </div>
         </main>
       </div>

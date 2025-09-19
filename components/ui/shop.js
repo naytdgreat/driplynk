@@ -32,6 +32,7 @@ import Link from "next/link";
 import { CgClose } from "react-icons/cg";
 import CampaignInfo from "../campaignInfo";
 import Pagination from "../admin/pagination";
+import Loader from "./loader";
 //import Pagination from "../../../../components/admin/pagination";
 
 function useScreenSize() {
@@ -407,7 +408,9 @@ export default function Shop({ gender }) {
       <Navigation />
       <section>
         {campaignLoading ? (
-          <div>Loading campaigns...</div>
+          <div>
+            <Loader />
+          </div>
         ) : campaigns.length > 0 ? (
           <Swiper
             cssMode={true}
@@ -488,10 +491,13 @@ export default function Shop({ gender }) {
           </div>
         </aside>
         <div className="content">
-          {loading && <div>Loading </div>}
+          {loading && <Loader />}
           {error && <div className="errrrr">{error} </div>}
           {!loading && !error && (
-            <div className={`product-list ${four ? "setfour" : ""}`}>
+            <div
+              style={{ marginBottom: "20px" }}
+              className={`product-list ${four ? "setfour" : ""}`}
+            >
               {products.length > 0 ? (
                 products.map((product) => {
                   const onWishlist = wishlist.some(

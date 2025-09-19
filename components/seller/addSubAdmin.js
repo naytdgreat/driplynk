@@ -7,6 +7,7 @@ import Backdrop from "../ui/common/backdrop";
 import InputTwo from "../ui/forms/inputTwo";
 import CheckboxWithLabel from "../ui/forms/checkboxWithLabel";
 import "../../src/styles/login.css";
+import Loader from "../ui/loader";
 
 const AddSubAdmin = ({ onClose, onSuccess }) => {
   const { toasts, addToast, removeToast } = useToast();
@@ -151,7 +152,7 @@ const AddSubAdmin = ({ onClose, onSuccess }) => {
                 !watch("password")
               }
             >
-              {loading ? "Loading..." : "Create Sub-Admin"}
+              {loading ? <Loader /> : "Create Sub-Admin"}
             </button>
           </div>
         </div>

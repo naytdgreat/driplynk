@@ -63,6 +63,7 @@ import { FaYoutube } from "react-icons/fa";
 import { Toast, useToast } from "@/hooks/toast";
 import Backdrop from "../../../../../components/ui/common/backdrop";
 import { useAuth } from "@/hooks/useAuth";
+import Loader from "../../../../../components/ui/loader";
 
 async function getCategories() {
   try {
@@ -334,7 +335,7 @@ const SellerProfilePage = ({ params }) => {
               </div>
             </div>
             {sellerLoading ? (
-              <div>Loading...</div>
+              <Loader />
             ) : seller ? (
               <div className="seller-profile">
                 <h3>General Information</h3>
@@ -599,7 +600,9 @@ const SellerProfilePage = ({ params }) => {
                   <tbody>
                     {loading ? (
                       <tr>
-                        <td colSpan="8">Loading...</td>
+                        <td colSpan="8">
+                          <Loader />
+                        </td>
                       </tr>
                     ) : products.length > 0 ? (
                       products.map((product) => {
