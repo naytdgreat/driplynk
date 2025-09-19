@@ -8,6 +8,7 @@ import "../../../src/styles/styles.css";
 import api from "@/api/api";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
+import Loader from "../../../components/ui/loader";
 
 function useScreenSize() {
   const [screenSize, setScreenSize] = useState({
@@ -264,7 +265,7 @@ export default function Wishlist() {
           </div>
         </aside>
         <div className="content">
-          {loading && <div className="loading">Loading...</div>}
+          {loading && <Loader />}
           {error && <div className="error">{error}</div>}
           {!loading && !error && (
             <>

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import Product from "./product";
 import { useAuth } from "@/hooks/useAuth";
 import api from "@/api/api";
+import Loader from "../loader";
 
 async function getProducts(product_id) {
   try {
@@ -66,7 +67,7 @@ const SimilarProducts = ({ product_id }) => {
 
   return (
     <>
-      {loading && <div>Loading </div>}
+      {loading && <Loader />}
       {error && <div>{error} </div>}
       {!loading && !error && (
         <div className="product-listing">

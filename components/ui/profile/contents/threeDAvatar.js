@@ -8,6 +8,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Toast, useToast } from "@/hooks/toast";
 import api from "@/api/api";
 import Backdrop from "../../common/backdrop";
+import Loader from "../../loader";
 
 const ThreeDAvatar = ({ bodyData }) => {
   const pathname = usePathname();
@@ -778,7 +779,7 @@ const ThreeDAvatar = ({ bodyData }) => {
 
         <SubmitButton
           type="submit"
-          text={loading ? "loading..." : "Save"}
+          text={loading ? <Loader /> : "Save"}
           disabled={
             loading ||
             Object.keys(errors).length > 0 ||

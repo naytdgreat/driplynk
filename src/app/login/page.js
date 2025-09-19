@@ -23,6 +23,7 @@ import { setTempData } from "@/redux/actions/uiActions";
 import api from "@/api/api";
 import axios from "axios";
 import { useEffect } from "react";
+import Loader from "../../../components/ui/loader";
 
 async function sendOtp(data) {
   try {
@@ -205,7 +206,7 @@ const LoginPage = () => {
 
               <SubmitButton
                 type="submit"
-                text={loading ? "loading..." : "Log In"}
+                text={loading ? <Loader /> : "Log In"}
                 disabled={
                   Object.keys(errors).length > 0 ||
                   !watch("email") ||

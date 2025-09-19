@@ -68,6 +68,7 @@ import TableOptionsSellers from "../../../../components/admin/tableOptionsSeller
 import Backdrop from "../../../../components/ui/common/backdrop";
 import { useAuth } from "@/hooks/useAuth";
 import { useForm } from "react-hook-form";
+import Loader from "../../../../components/ui/loader";
 
 const SellersListPage = () => {
   const router = useRouter();
@@ -338,7 +339,7 @@ const SellersListPage = () => {
               </button>
             </div>
             {statsLoading ? (
-              <div>Loading stats...</div>
+              <Loader />
             ) : (
               <div className="summaries">
                 <div>
@@ -475,7 +476,9 @@ const SellersListPage = () => {
                   <tbody>
                     {loading ? (
                       <tr>
-                        <td colSpan="8">Loading sellers...</td>
+                        <td colSpan="8">
+                          <Loader />
+                        </td>
                       </tr>
                     ) : sellers.length > 0 ? (
                       sellers.map((seller) => {

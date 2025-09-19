@@ -9,6 +9,7 @@ import { useAuth } from "@/hooks/useAuth";
 import api from "@/api/api";
 import Link from "next/link";
 import { BsFacebook, BsInstagram, BsTwitterX, BsYoutube } from "react-icons/bs";
+import Loader from "../../../../components/ui/loader";
 
 function useScreenSize() {
   // Initialize state with undefined to handle SSR
@@ -305,7 +306,7 @@ export default function Brand({ gender, params }) {
     <div className="homepage">
       <Navigation />
       {loadingInfo ? (
-        <div>Loading...</div>
+        <Loader />
       ) : (
         <section className="brand">
           <div
@@ -402,7 +403,7 @@ export default function Brand({ gender, params }) {
           </div>
         </aside>
         <div className="content">
-          {loading && <div>Loading </div>}
+          {loading && <Loader />}
           {error && <div> No products </div>}
           {!loading && !error && (
             <div className={`product-list ${four ? "setfour" : ""}`}>

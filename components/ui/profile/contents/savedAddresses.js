@@ -8,6 +8,7 @@ import AddAddress from "./addAddress";
 import api from "@/api/api";
 import { CgTrash } from "react-icons/cg";
 import { Toast, useToast } from "@/hooks/toast";
+import Loader from "../../loader";
 
 const SavedAddresses = () => {
   const { toasts, addToast, removeToast } = useToast();
@@ -120,7 +121,7 @@ const SavedAddresses = () => {
     <>
       <div className="addresses full">
         <h4 className="tab-header">Delivery Address</h4>
-        {isLoading && <div>Loading</div>}
+        {isLoading && <Loader />}
         {!isLoading && (
           <div className="address-group">
             {addresses.length > 0

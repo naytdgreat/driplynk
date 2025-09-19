@@ -67,6 +67,7 @@ import { RxCross2 } from "react-icons/rx";
 import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
+import Loader from "../../../../components/ui/loader";
 
 const OrdersPage = () => {
   const { isAuthenticated, user } = useAuth();
@@ -271,7 +272,7 @@ const OrdersPage = () => {
               </div>
             </div>
             {statsLoading ? (
-              <div>Loading stats...</div>
+              <Loader />
             ) : (
               <div className="summaries">
                 <div>
@@ -474,7 +475,9 @@ const OrdersPage = () => {
                   <tbody>
                     {loading ? (
                       <tr>
-                        <td colSpan={5}>Loading orders...</td>
+                        <td colSpan={5}>
+                          <Loader />
+                        </td>
                       </tr>
                     ) : orders.length > 0 ? (
                       orders.map((order) => {

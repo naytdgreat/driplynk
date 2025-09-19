@@ -181,6 +181,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
+import Loader from "../../loader";
 const OrderHistory = () => {
   const [orders, setOrders] = useState([]);
   const [pagination, setPagination] = useState({});
@@ -289,67 +290,64 @@ const OrderHistory = () => {
     <>
       <h4 className="tab-header">Ratings and Reviews</h4>
       <hr />
-      {loading
-        ? "Loading..."
-        : groupOrderKeys.map((group) =>
-            groupedOrders[group] && groupedOrders[group].length > 0 ? (
-              <div key={group}>
-                <h4 className="tab-header">{group}</h4>
-                <div className="history">
-                  {groupedOrders[group].map((order) => (
-                    <div key={order.id}>
-                      <span>
-                        <img src="/images/icons/star-line.svg" alt="icon" />
+      {loading ? (
+        <Loader />
+      ) : (
+        groupOrderKeys.map((group) =>
+          groupedOrders[group] && groupedOrders[group].length > 0 ? (
+            <div key={group}>
+              <h4 className="tab-header">{group}</h4>
+              <div className="history">
+                {groupedOrders[group].map((order) => (
+                  <div key={order.id}>
+                    <span>
+                      <img src="/images/icons/star-line.svg" alt="icon" />
+                    </span>
+                    <div>
+                      <span className="status">
+                        <img
+                          src="/images/icons/ellipse-dark-gray.svg"
+                          alt="icon"
+                        />
+                        {order.order_status}
                       </span>
-                      <div>
-                        <span className="status">
-                          <img
-                            src="/images/icons/ellipse-dark-gray.svg"
-                            alt="icon"
-                          />
-                          {order.order_status}
-                        </span>
-                        <header>
-                          <Link
-                            href={`/profile/ratings-and-reviews/${order.id}`}
-                          >
-                            Order Details
-                          </Link>
-                          <img
-                            src="/images/icons/ellipse-gray.svg"
-                            alt="arrow"
-                          />
-                          <span>Order {order.id}</span>
-                        </header>
-                        <div className="details">
-                          <div>
-                            <img src="/images/icons/hanger.svg" alt="icon" />
-                            <span>{order.total_items} Pieces</span>
-                          </div>
-                          <img
-                            src="/images/icons/ellipse-gray.svg"
-                            alt="divider"
-                          />
-                          <div>
-                            <img src="/images/icons/clock.svg" alt="icon" />
-                            <span>{order.time}</span>
-                          </div>
-                          <img
-                            src="/images/icons/ellipse-gray.svg"
-                            alt="divider"
-                          />
-                          <div>
-                            <img src="/images/icons/calendar.svg" alt="icon" />
-                            <span>{order.date}</span>
-                          </div>
+                      <header>
+                        <Link href={`/profile/ratings-and-reviews/${order.id}`}>
+                          Order Details
+                        </Link>
+                        <img src="/images/icons/ellipse-gray.svg" alt="arrow" />
+                        <span>Order {order.id}</span>
+                      </header>
+                      <div className="details">
+                        <div>
+                          <img src="/images/icons/hanger.svg" alt="icon" />
+                          <span>{order.total_items} Pieces</span>
+                        </div>
+                        <img
+                          src="/images/icons/ellipse-gray.svg"
+                          alt="divider"
+                        />
+                        <div>
+                          <img src="/images/icons/clock.svg" alt="icon" />
+                          <span>{order.time}</span>
+                        </div>
+                        <img
+                          src="/images/icons/ellipse-gray.svg"
+                          alt="divider"
+                        />
+                        <div>
+                          <img src="/images/icons/calendar.svg" alt="icon" />
+                          <span>{order.date}</span>
                         </div>
                       </div>
                     </div>
-                  ))}
-                </div>
+                  </div>
+                ))}
               </div>
-            ) : null
-          )}
+            </div>
+          ) : null
+        )
+      )}
     </>
   );
 };

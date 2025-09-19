@@ -15,6 +15,7 @@ import { Toast, useToast } from "@/hooks/toast";
 import Input from "../../../../../../../components/ui/forms/input";
 import Textarea from "../../../../../../../components/ui/forms/textarea";
 import SubmitButton from "../../../../../../../components/ui/forms/submitButton";
+import Loader from "../../../../../../../components/ui/loader";
 
 const EditProfile = () => {
   const { isAuthenticated, user } = useAuth();
@@ -163,7 +164,7 @@ const EditProfile = () => {
 
                   <SubmitButton
                     type="submit"
-                    text={isLoading ? "Submitting..." : "Submit"}
+                    text={isLoading ? <Loader /> : "Submit"}
                     disabled={
                       Object.keys(errors).length > 0 ||
                       !watch("name") ||

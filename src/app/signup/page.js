@@ -14,6 +14,7 @@ import { Toast, useToast } from "@/hooks/toast";
 import { setTempData } from "@/redux/actions/uiActions";
 import { useDispatch } from "react-redux";
 import RadioWithLabel from "../../../components/ui/forms/radioWithLabel";
+import Loader from "../../../components/ui/loader";
 
 const SignupPage = () => {
   const dispatch = useDispatch();
@@ -186,7 +187,7 @@ const SignupPage = () => {
               />
               <SubmitButton
                 type="submit"
-                text={isLoading ? "Loading" : "Create Account"}
+                text={isLoading ? <Loader /> : "Create Account"}
                 loading={isLoading} // Pass loading state to the button
                 disabled={
                   isLoading || // Disable while loading

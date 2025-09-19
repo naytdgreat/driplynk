@@ -741,7 +741,9 @@ const Inventory = () => {
                   <tbody>
                     {loading ? (
                       <tr>
-                        <td colSpan="8">Loading...</td>
+                        <td colSpan="8">
+                          <Loader />.
+                        </td>
                       </tr>
                     ) : products.length > 0 ? (
                       products.map((product) => {

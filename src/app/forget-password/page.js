@@ -11,6 +11,7 @@ import { Toast, useToast } from "@/hooks/toast";
 import { useDispatch, useSelector } from "react-redux";
 import { setTempData } from "@/redux/actions/uiActions";
 import axios from "axios"; // Added axios import
+import Loader from "../../../components/ui/loader";
 
 async function sendOtp(data) {
   try {
@@ -125,7 +126,7 @@ const ForgetPasswordPage = () => {
 
               <SubmitButton
                 type="submit"
-                text={isLoading ? "loading" : "Send Code"}
+                text={isLoading ? <Loader /> : "Send Code"}
                 loading={isLoading} // Pass loading state
                 disabled={
                   isLoading || // Disable while loading

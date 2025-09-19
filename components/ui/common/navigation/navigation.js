@@ -17,6 +17,7 @@ import Backdrop from "../backdrop";
 import { IoWarning } from "react-icons/io5";
 import { IoMdHeartEmpty } from "react-icons/io";
 import { RiShoppingCart2Line } from "react-icons/ri";
+import Loader from "../../loader";
 
 async function search(params = {}) {
   try {
@@ -275,7 +276,7 @@ const Navigation = () => {
                   <span onClick={() => setShowHistory(true)}>History</span>
                 </div>
                 <div className="results">
-                  {loading && <div>Searching... </div>}
+                  {loading && <Loader />}
                   {error && <div>{error} </div>}
                   {!loading &&
                     !error &&

@@ -3,6 +3,7 @@ const Loader = ({
   size = "16px",
   bColor = "#ccc",
   bTopColor = "gray",
+  margin = "10px",
 }) => {
   return (
     <>
@@ -19,7 +20,7 @@ const Loader = ({
 
       <span
         style={{
-          margin: "10px",
+          margin: margin,
           display: "inline-flex",
           width: size,
           height: size,

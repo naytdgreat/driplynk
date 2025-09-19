@@ -491,10 +491,13 @@ export default function Shop({ gender }) {
           </div>
         </aside>
         <div className="content">
-          {loading && <div>Loading </div>}
+          {loading && <Loader />}
           {error && <div className="errrrr">{error} </div>}
           {!loading && !error && (
-            <div className={`product-list ${four ? "setfour" : ""}`}>
+            <div
+              style={{ marginBottom: "20px" }}
+              className={`product-list ${four ? "setfour" : ""}`}
+            >
               {products.length > 0 ? (
                 products.map((product) => {
                   const onWishlist = wishlist.some(

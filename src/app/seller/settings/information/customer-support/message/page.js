@@ -14,6 +14,7 @@ import SubmitButton from "../../../../../../../components/ui/forms/submitButton"
 import SellerSidebar from "../../../../../../../components/seller/sidebar/sidebar";
 import SellerNavigation from "../../../../../../../components/seller/navigation/sellerNavigation";
 import InformationSidebar from "../../../../../../../components/seller/settings/sidebars/informationSidebar";
+import Loader from "../../../../../../../components/ui/loader";
 
 const EditProfile = () => {
   const { isAuthenticated, user } = useAuth();
@@ -162,7 +163,7 @@ const EditProfile = () => {
 
                   <SubmitButton
                     type="submit"
-                    text={isLoading ? "Submitting..." : "Submit"}
+                    text={isLoading ? <Loader /> : "Submit"}
                     disabled={
                       Object.keys(errors).length > 0 ||
                       !watch("name") ||

@@ -7,6 +7,7 @@ import Backdrop from "../ui/common/backdrop";
 import InputTwo from "../ui/forms/inputTwo";
 import CheckboxWithLabel from "../ui/forms/checkboxWithLabel";
 import "../../src/styles/login.css";
+import Loader from "../ui/loader";
 
 const AddSeller = ({ onClose }) => {
   const { toasts, addToast, removeToast } = useToast();
@@ -315,7 +316,7 @@ const AddSeller = ({ onClose }) => {
                 !previewUrl
               }
             >
-              {loading ? "Loading..." : "Confirm & Add Seller"}
+              {loading ? <Loader /> : "Confirm & Add Seller"}
             </button>
           </div>
         </div>

@@ -34,6 +34,7 @@ import { useForm } from "react-hook-form";
 import { Toast, useToast } from "@/hooks/toast";
 import Backdrop from "../../../../components/ui/common/backdrop";
 import { useAuth } from "@/hooks/useAuth";
+import Loader from "../../../../components/ui/loader";
 
 const UserManagement = () => {
   const { isAuthenticated, user } = useAuth();
@@ -429,7 +430,7 @@ const UserManagement = () => {
             </div>
 
             {statsLoading ? (
-              <div>Loading stats...</div>
+              <Loader />
             ) : (
               <div className="summaries">
                 <div>
@@ -539,7 +540,7 @@ const UserManagement = () => {
 
                 <div className="campaign-list">
                   {loading ? (
-                    <div>Loading...</div>
+                    <Loader />
                   ) : campaigns.length > 0 ? (
                     campaigns.map((campaign) => {
                       let pgColor = null;

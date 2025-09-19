@@ -1,6 +1,7 @@
 import api from "@/api/api";
 import { useEffect, useState } from "react";
 import { CiBellOn } from "react-icons/ci";
+import Loader from "../../../../ui/loader";
 
 const AdminNotifications = () => {
   const [notifications, setNotifications] = useState([]);
@@ -136,7 +137,7 @@ const AdminNotifications = () => {
 
       <div style={{ padding: "15px" }}>
         {loading ? (
-          <div className="loading">Loading notifications...</div>
+          <Loader />
         ) : error ? (
           <div className="error">
             {error.statusCode === 400 ? "No notifications" : ""}

@@ -40,6 +40,7 @@ import { useForm } from "react-hook-form";
 import { BiTrash } from "react-icons/bi";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
+import Loader from "../../../../components/ui/loader";
 
 async function getCategories() {
   try {
@@ -729,7 +730,9 @@ const Inventory = () => {
                   <tbody>
                     {loading ? (
                       <tr>
-                        <td colSpan="8">Loading...</td>
+                        <td colSpan="8">
+                          <Loader />
+                        </td>
                       </tr>
                     ) : products.length > 0 ? (
                       products.map((product) => {

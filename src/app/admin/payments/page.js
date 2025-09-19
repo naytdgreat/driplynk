@@ -66,6 +66,7 @@ import PaymentInfoSide from "../../../../components/admin/paymentInfo";
 import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
+import Loader from "../../../../components/ui/loader";
 
 const PaymentsPage = () => {
   const { isAuthenticated, user } = useAuth();
@@ -301,7 +302,7 @@ const PaymentsPage = () => {
               </div>
             </div>
             {statsLoading ? (
-              <div>Loading stats...</div>
+              <Loader />
             ) : (
               <div className="summaries">
                 <div>
@@ -503,7 +504,9 @@ const PaymentsPage = () => {
                   <tbody>
                     {loading ? (
                       <tr>
-                        <td colSpan={6}>Loading payments...</td>
+                        <td colSpan={6}>
+                          <Loader />
+                        </td>
                       </tr>
                     ) : orders.length > 0 ? (
                       orders.map((order) => {

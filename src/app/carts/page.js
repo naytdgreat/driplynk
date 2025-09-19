@@ -7,6 +7,7 @@ import Backdrop from "../../../components/ui/common/backdrop";
 import { Toast, useToast } from "@/hooks/toast";
 import api from "@/api/api";
 import { useAuth } from "@/hooks/useAuth";
+import { formatToNumber } from "@/common/commonFunctions";
 
 const Carts = () => {
   const router = useRouter();
@@ -100,7 +101,7 @@ const Carts = () => {
                     <div className="top">
                       <div>
                         <h4>{cart.name}</h4>
-                        <h4>${total}</h4>
+                        <h4>${formatToNumber(total)}</h4>
                       </div>
                       <div>
                         <span>Date</span>{" "}

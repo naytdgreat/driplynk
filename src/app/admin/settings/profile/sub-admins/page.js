@@ -24,6 +24,7 @@ import { SlOptionsVertical } from "react-icons/sl";
 import AdminCard from "../../../../../../components/admin/adminCard";
 import api from "@/api/api";
 import AddSubAdmin from "../../../../../../components/admin/addSubAdmin";
+import Loader from "../../../../../../components/ui/loader";
 
 const EditProfile = () => {
   const { toasts, addToast, removeToast } = useToast();
@@ -137,11 +138,7 @@ const EditProfile = () => {
                 </header>
                 <div>
                   {loading ? (
-                    <div
-                      style={{ backgroundColor: "transparent", color: "black" }}
-                    >
-                      Loading
-                    </div>
+                    <Loader />
                   ) : users.length > 0 ? (
                     users.map((user) => {
                       return (

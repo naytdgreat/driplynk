@@ -9,6 +9,7 @@ import {
   RiMegaphoneLine,
   RiShoppingCart2Line,
 } from "react-icons/ri";
+import Loader from "./loader";
 
 const Notifications = ({ full = false }) => {
   const [notifications, setNotifications] = useState([]);
@@ -192,7 +193,7 @@ const Notifications = ({ full = false }) => {
 
       <div style={{ padding: "15px" }}>
         {loading ? (
-          <div className="loading">Loading notifications...</div>
+          <Loader />
         ) : error ? (
           <div className="error">
             {error.statusCode === 400 ? "No notifications" : ""}
@@ -257,23 +258,7 @@ const Notifications = ({ full = false }) => {
                     minWidth: "120px",
                   }}
                 >
-                  {loadingMore ? (
-                    <>
-                      <span style={{ marginRight: "8px" }}>Loading...</span>
-                      <div
-                        style={{
-                          width: "16px",
-                          height: "16px",
-                          border: "2px solid #ccc",
-                          borderTop: "2px solid #333",
-                          borderRadius: "50%",
-                          animation: "spin 1s linear infinite",
-                        }}
-                      ></div>
-                    </>
-                  ) : (
-                    "Load More"
-                  )}
+                  {loadingMore ? <Loader /> : "Load More"}
                 </button>
 
                 {/* <div

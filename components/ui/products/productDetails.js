@@ -19,6 +19,9 @@ import InputTwo from "../forms/inputTwo";
 import { useForm } from "react-hook-form";
 import Link from "next/link";
 import { calculateAverageRating, trimString } from "@/common/commonFunctions";
+import Loader from "../loader";
+import { IoMdHeart, IoMdHeartDislike, IoMdHeartEmpty } from "react-icons/io";
+import RecommendedProducts from "./recommendedProducts";
 
 async function getProductReviews(product_id, params = {}) {
   try {
@@ -84,6 +87,7 @@ const ProductDetailPage = ({ data }) => {
     page: 1,
     limit: 6,
   });
+
   //
 
   const { toasts, addToast, removeToast } = useToast();
@@ -95,6 +99,36 @@ const ProductDetailPage = ({ data }) => {
 
   const dispatch = useDispatch();
   const { isAuthenticated, user } = useAuth();
+
+  const [wishlistLoading, setWishlistLoading] = useState(false);
+  const [wishlist, setWishlist] = useState([]);
+  const [liked, setLiked] = useState(false);
+
+  const fetchWishlist = async () => {
+    try {
+      setWishlistLoading(true);
+      const response = await api.get(`/user/wishlist?limit=1000&page=1`);
+      const wishlistData = response?.data?.data || response?.data || response;
+      const items = wishlistData?.wishlist || [];
+      console.log(items);
+      setLiked(
+        items.some((product) => product.id === data.data.product.id)
+          ? true
+          : false
+      );
+    } catch (error) {
+      console.error("Failed to fetch wishlist:", error);
+      setError(error.message || "Failed to load wishlist");
+    } finally {
+      setWishlistLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      fetchWishlist();
+    }
+  }, [isAuthenticated]);
 
   const [carts, setCarts] = useState([]);
 
@@ -109,25 +143,65 @@ const ProductDetailPage = ({ data }) => {
     }
   };
 
-  const addToWishlist = async (data) => {
+  // const addToWishlist = async (data) => {
+  //   try {
+  //     const response = await api.put("/user/wishlist", data);
+  //     if (
+  //       response.data.statusCode === 200 ||
+  //       response.data.statusCode === 201
+  //     ) {
+  //       addToast("Item Added To Wishlist", { type: "success" });
+  //     }
+  //   } catch (error) {
+  //     // You can access the error response like this:
+  //     const errorMsg =
+  //       error.response?.data?.message || error.message || "Unknown error";
+
+  //     if (error.response.data.statusCode === 409) {
+  //       addToast("Product already in wishlist", { type: "success" });
+  //     } else {
+  //       addToast(`Unable to add to Wishlist: ${errorMsg}`, {
+  //         type: "error",
+  //         heading: "Failed",
+  //       });
+  //     }
+  //   }
+  // };
+
+  const [addLoading, setAddLoading] = useState(false);
+  const addToWishlist = async () => {
     try {
-      const response = await api.put("/user/wishlist", data);
-      if (response.data.statusCode === 200) {
-        addToast("Item Added To Wishlist", { type: "success" });
+      setAddLoading(true);
+      if (liked) {
+        const response = await api.delete(
+          `/user/wishlist/${data.data.product.id}`
+        );
+        if (
+          response.data.statusCode === 200 ||
+          response.data.statusCode === 201
+        ) {
+          setLiked(false);
+          addToast("Item Removed From Wishlist", { type: "error" });
+        }
+      } else {
+        const response = await api.put("/user/wishlist", {
+          id: data.data.product.id,
+        });
+        if (response.data.statusCode === 201) {
+          setLiked(true);
+          addToast("Item Added To Wishlist", { type: "success" });
+        }
       }
     } catch (error) {
-      // You can access the error response like this:
       const errorMsg =
         error.response?.data?.message || error.message || "Unknown error";
-
-      if (error.response.data.statusCode === 409) {
-        addToast("Product already in wishlist", { type: "success" });
+      if (errorMsg.includes("already in wishlist")) {
+        setLiked(true); // Force set to liked if API says it's already there
       } else {
-        addToast(`Unable to add to Wishlist: ${errorMsg}`, {
-          type: "error",
-          heading: "Failed",
-        });
+        addToast(errorMsg, { type: "error", heading: "Failed" });
       }
+    } finally {
+      setAddLoading(false);
     }
   };
 
@@ -383,20 +457,31 @@ const ProductDetailPage = ({ data }) => {
   const [displayTryOn, setDisplayTryOn] = useState(false);
   const [previewUrl, setPreviewUrl] = useState(null);
 
-  const handleTryOn = async () => {
-    const data = {
-      product_id: product.id,
-      product_image: selectedVariant.images.main_image,
-      ...(isAuthenticated && { user_id: user.id }),
-    };
+  const [loading, setLoading] = useState(false);
 
-    // Trigger any additional logic when Try-On is displayed
-    const response = await getVirtualTryOnImage(data);
-    if (response.statusCode === 200) {
-      setPreviewUrl(response.data.preview_url || null);
-      setDisplayTryOn(true);
-    } else {
-      addToast(response.message, { type: "error" });
+  const handleTryOn = async () => {
+    try {
+      setLoading(true); // Start loading
+      const data = {
+        product_id: product.id,
+        product_image: selectedVariant.images.main_image,
+        ...(isAuthenticated && { user_id: user.id }),
+      };
+
+      // Trigger any additional logic when Try-On is displayed
+      const response = await getVirtualTryOnImage(data);
+
+      if (response.statusCode === 200) {
+        setPreviewUrl(response.data.preview_url || null);
+        setDisplayTryOn(true);
+      } else {
+        addToast(response.message, { type: "error" });
+      }
+    } catch (error) {
+      addToast("Failed to load virtual try-on", { type: "error" });
+      console.error("Error in handleTryOn:", error);
+    } finally {
+      setLoading(false); // Stop loading regardless of success or error
     }
   };
 
@@ -404,84 +489,6 @@ const ProductDetailPage = ({ data }) => {
   const toggleSizeSample = () => {
     setShowSizeSample((prev) => !prev);
   };
-
-  // const sampleSizes = [
-  //   { label: "3XS", chest: "32" },
-  //   { label: "2XS", chest: "34" },
-  //   { label: "XS", chest: "36" },
-  //   { label: "S", chest: "38" },
-  //   { label: "M", chest: "40" },
-  //   { label: "L", chest: "42" },
-  //   { label: "XL", chest: "44" },
-  //   { label: "2XL", chest: "46-48" },
-  //   { label: "3XL", chest: "48-50" },
-  //   { label: "4XL", chest: "50-52" },
-  // ];
-  // const sampleSizesInternational = [
-  //   {
-  //     eu: "26",
-  //     uk: "26",
-  //     us: "26",
-  //     de: "26",
-  //     es: "26",
-  //   },
-  //   {
-  //     eu: "28",
-  //     uk: "28",
-  //     us: "28",
-  //     de: "28",
-  //     es: "28",
-  //   },
-  //   {
-  //     eu: "30",
-  //     uk: "30",
-  //     us: "30",
-  //     de: "30",
-  //     es: "30",
-  //   },
-  //   {
-  //     eu: "32",
-  //     uk: "32",
-  //     us: "32",
-  //     de: "32",
-  //     es: "32",
-  //   },
-  //   {
-  //     eu: "34",
-  //     uk: "34-36",
-  //     us: "34-36",
-  //     de: "34-36",
-  //     es: "34-36",
-  //   },
-  //   {
-  //     eu: "36",
-  //     uk: "38-40",
-  //     us: "38-40",
-  //     de: "38-40",
-  //     es: "38-40",
-  //   },
-  //   {
-  //     eu: "38",
-  //     uk: "42-44",
-  //     us: "42-44",
-  //     de: "42-44",
-  //     es: "42-44",
-  //   },
-  //   {
-  //     eu: "40",
-  //     uk: "46-48",
-  //     us: "46-48",
-  //     de: "46-48",
-  //     es: "46-48",
-  //   },
-  //   {
-  //     eu: "42",
-  //     uk: "50-52", // Example UK size
-  //     us: "50-52", // Example US size
-  //     de: "50-52", // Example DE size
-  //     es: "50-52", // Example ES size
-  //   },
-  // ];
 
   const [sampleSizes, setSampleSizes] = useState([
     { label: "3XS", chest: "32" },
@@ -738,7 +745,7 @@ const ProductDetailPage = ({ data }) => {
                 src="/images/illustrations/driplynk-favicon.svg"
                 alt="heart"
               />
-              Try-On
+              {loading ? <Loader margin="0px 10px" /> : "Try-On"}
             </div>
           </div>
         </div>
@@ -800,7 +807,7 @@ const ProductDetailPage = ({ data }) => {
           </div>
           <div className="buttons">
             <button onClick={handleAddToWishlist}>
-              Add to wishlist <img src="/images/icons/heart-line.svg" />
+              Add to wishlist {liked ? <IoMdHeart /> : <IoMdHeartEmpty />}
             </button>
             <button onClick={handleAddToCart} className="active">
               Add to Cart

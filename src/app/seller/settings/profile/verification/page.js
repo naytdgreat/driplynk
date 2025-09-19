@@ -25,6 +25,7 @@ import Input from "../../../../../../components/ui/forms/input";
 import { RiStarSmileLine } from "react-icons/ri";
 import { FaInstagramSquare, FaTiktok, FaYoutube } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
+import Loader from "../../../../../../components/ui/loader";
 
 const SellerVerification = () => {
   const { toasts, addToast, removeToast } = useToast();
@@ -117,7 +118,7 @@ const SellerVerification = () => {
               <div className="profile-edit">
                 <h4 className="tab-header">Verification</h4>
                 {loading ? (
-                  <div>Loading...</div>
+                  <Loader />
                 ) : sellerProfile ? (
                   <div
                     style={{ width: "100%", marginBottom: "20px" }}

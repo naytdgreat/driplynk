@@ -95,6 +95,7 @@ import RadioWithLabel from "../../../../../components/ui/forms/radioWithLabel";
 import RadioLabeled from "../../../../../components/ui/forms/radioLabeled";
 import { LuDelete } from "react-icons/lu";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
+import Loader from "../../../../../components/ui/loader";
 
 async function getCategories() {
   try {
@@ -656,7 +657,7 @@ const UpdateProductPage = ({ params }) => {
           <SellerNavigation />
           <div className="content">
             <div className="w-full h-screen flex items-center justify-center">
-              <div className="loader"></div>
+              <Loader />
             </div>
           </div>
         </main>
@@ -701,7 +702,7 @@ const UpdateProductPage = ({ params }) => {
           <div className="list-categories">
             <div className="cat">
               {catLoading ? (
-                "Loading..."
+                <Loader />
               ) : categories.length > 0 ? (
                 categories.map((cat) => (
                   <button

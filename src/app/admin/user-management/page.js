@@ -68,6 +68,7 @@ import { Toast, useToast } from "@/hooks/toast";
 import Backdrop from "../../../../components/ui/common/backdrop";
 import TableOptionsUsers from "../../../../components/admin/tableOptionsUsers";
 import { useAuth } from "@/hooks/useAuth";
+import Loader from "../../../../components/ui/loader";
 
 const UserManagement = () => {
   const router = useRouter();
@@ -653,7 +654,9 @@ const UserManagement = () => {
                   <tbody>
                     {loading ? (
                       <tr>
-                        <td colSpan="8">Loading...</td>
+                        <td colSpan="8">
+                          <Loader />
+                        </td>
                       </tr>
                     ) : users.length > 0 ? (
                       users.map((user) => {
