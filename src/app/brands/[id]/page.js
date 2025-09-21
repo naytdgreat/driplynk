@@ -10,6 +10,7 @@ import api from "@/api/api";
 import Link from "next/link";
 import { BsFacebook, BsInstagram, BsTwitterX, BsYoutube } from "react-icons/bs";
 import Loader from "../../../../components/ui/loader";
+import { PiSealCheckFill } from "react-icons/pi";
 
 function useScreenSize() {
   // Initialize state with undefined to handle SSR
@@ -332,8 +333,10 @@ export default function Brand({ gender, params }) {
               }
             />
             <div className="name">
-              <h4>{brandInfo.name}</h4>
-              <img src="/images/icons/green-check-flower.svg" />
+              <h4>
+                {brandInfo.name ? brandInfo.name : `Seller ${brandInfo.id}`}
+              </h4>
+              <PiSealCheckFill />
             </div>
             <div className="socials">
               {socials.length > 0 &&

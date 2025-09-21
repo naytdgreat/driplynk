@@ -104,9 +104,12 @@ const SavedAddresses = () => {
 
   const deleteAddress = async (name) => {
     try {
-      const response = await api.delete(`/user/address/${name}`);
+      // URL encode the name parameter
+      const encodedName = encodeURIComponent(name);
+      const response = await api.delete(`/user/address/${encodedName}`);
       if (response.data.statusCode === 200) {
         addToast("Address Removed", { type: "error" });
+        fetchAddresses();
       }
     } catch (error) {
       addToast("Unable to remove address", {
@@ -114,8 +117,6 @@ const SavedAddresses = () => {
       });
     }
   };
-
-  //const deleteAddress = () => {};
 
   return (
     <>

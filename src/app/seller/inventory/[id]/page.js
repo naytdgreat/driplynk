@@ -131,57 +131,73 @@ const UpdateProductPage = ({ params }) => {
   const [subCategories, setSubCategories] = useState([]);
   const [product, setProduct] = useState(null);
 
-  const urlToFile = async (url, filename) => {
-    try {
-      // First try the XMLHttpRequest approach
-      const blob = await new Promise((resolve, reject) => {
-        const xhr = new XMLHttpRequest();
-        xhr.open("GET", url, true);
-        xhr.responseType = "blob";
-        xhr.withCredentials = false;
+  // Canvas-based approach for image conversion
+  const urlToFile = (url, filename) => {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = "Anonymous"; // This allows loading images from other domains
 
-        xhr.onload = function () {
-          if (this.status === 200) {
-            resolve(this.response);
-          } else {
-            reject(new Error(`Failed to load image: ${this.status}`));
-          }
-        };
+      img.onload = function () {
+        try {
+          const canvas = document.createElement("canvas");
+          canvas.width = img.width;
+          canvas.height = img.height;
 
-        xhr.onerror = function () {
-          reject(new Error("Network error occurred while loading image"));
-        };
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, img.width, img.height);
 
-        xhr.send();
-      });
-
-      return new File([blob], filename, { type: blob.type });
-    } catch (error) {
-      console.warn("XMLHttpRequest failed, trying fetch with no-cors:", error);
-
-      // If XMLHttpRequest fails, try fetch with no-cors mode
-      try {
-        const response = await fetch(url, {
-          mode: "no-cors",
-          credentials: "omit",
-        });
-
-        if (!response.ok) {
-          throw new Error("Fetch with no-cors also failed");
+          canvas.toBlob(
+            (blob) => {
+              if (blob) {
+                const file = new File([blob], filename, { type: "image/jpeg" });
+                resolve(file);
+              } else {
+                reject(new Error("Canvas to Blob conversion failed"));
+              }
+            },
+            "image/jpeg",
+            0.9
+          );
+        } catch (error) {
+          reject(new Error("Canvas drawing error: " + error.message));
         }
+      };
 
-        const blob = await response.blob();
-        return new File([blob], filename, { type: blob.type || "image/jpeg" });
-      } catch (fetchError) {
-        console.error("All image conversion methods failed:", fetchError);
+      img.onerror = function () {
+        reject(new Error("Failed to load image"));
+      };
 
-        // As a last resort, create a placeholder file
-        // This ensures the form doesn't break completely
-        const placeholderBlob = new Blob([""], { type: "image/jpeg" });
-        return new File([placeholderBlob], filename, { type: "image/jpeg" });
-      }
-    }
+      // Add a timestamp to bypass cache and CORS issues
+      img.src =
+        url + (url.includes("?") ? "&" : "?") + "t=" + new Date().getTime();
+    });
   };
+
+  // XHR fallback function
+  // const fetchImageWithXHR = (url, filename) => {
+  //   return new Promise((resolve, reject) => {
+  //     const xhr = new XMLHttpRequest();
+  //     xhr.open("GET", url, true);
+  //     xhr.responseType = "blob";
+  //     xhr.withCredentials = false;
+
+  //     xhr.onload = function () {
+  //       if (this.status === 200) {
+  //         const blob = this.response;
+  //         const file = new File([blob], filename, { type: blob.type });
+  //         resolve(file);
+  //       } else {
+  //         reject(new Error(`Failed to load image: ${this.status}`));
+  //       }
+  //     };
+
+  //     xhr.onerror = function () {
+  //       reject(new Error("Network error occurred while loading image"));
+  //     };
+
+  //     xhr.send();
+  //   });
+  // };
 
   const fetchProduct = async () => {
     try {
@@ -227,8 +243,21 @@ const UpdateProductPage = ({ params }) => {
                     `main_image_${variant.variant_id || variantIndex}.jpg`
                   );
                 } catch (error) {
-                  console.warn("Failed to convert main image:", error);
+                  console.warn(
+                    "Failed to convert main image using canvas:",
+                    error
+                  );
                   mainImageFile = null;
+
+                  // Fallback: Try the XMLHttpRequest approach if canvas fails
+                  // try {
+                  //   mainImageFile = await fetchImageWithXHR(
+                  //     variant.images.main_image,
+                  //     `main_image_${variant.variant_id || variantIndex}.jpg`
+                  //   );
+                  // } catch (xhrError) {
+                  //   console.warn("XHR fallback also failed:", xhrError);
+                  // }
                 }
               }
 
@@ -246,8 +275,24 @@ const UpdateProductPage = ({ params }) => {
                   );
                   sideImageFiles.push(file);
                 } catch (error) {
-                  console.warn("Failed to convert side image:", error);
-                  sideImageFiles.push(null);
+                  console.warn(
+                    "Failed to convert side image using canvas:",
+                    error
+                  );
+
+                  // // Fallback: Try the XMLHttpRequest approach
+                  // try {
+                  //   const file = await fetchImageWithXHR(
+                  //     img,
+                  //     `side_image_${
+                  //       variant.variant_id || variantIndex
+                  //     }_${imgIndex}.jpg`
+                  //   );
+                  //   sideImageFiles.push(file);
+                  // } catch (xhrError) {
+                  //   console.warn("XHR fallback also failed:", xhrError);
+                  //   sideImageFiles.push(null);
+                  // }
                 }
               }
 
@@ -648,6 +693,33 @@ const UpdateProductPage = ({ params }) => {
 
     return basicFieldsValid && variantsValid;
   };
+
+  // Add this useEffect to handle image loading errors
+  useEffect(() => {
+    // Add error handling for images that fail to load in the UI
+    const handleImageError = (e) => {
+      const img = e.target;
+      // Try to reload with cache busting
+      img.src =
+        img.src +
+        (img.src.includes("?") ? "&" : "?") +
+        "t=" +
+        new Date().getTime();
+    };
+
+    // Add event listeners to all images
+    const images = document.querySelectorAll("img");
+    images.forEach((img) => {
+      img.addEventListener("error", handleImageError);
+    });
+
+    return () => {
+      // Clean up event listeners
+      images.forEach((img) => {
+        img.removeEventListener("error", handleImageError);
+      });
+    };
+  }, [variants]);
 
   if (loading) {
     return (

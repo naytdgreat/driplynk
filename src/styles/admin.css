@@ -971,6 +971,16 @@
   justify-content: space-between;
   margin-bottom: 15px;
 }
+.track-order > header > button {
+  background-color: rgba(0, 123, 255, 1);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+}
+.track-order > header > button:disabled {
+  background-color: rgba(202, 207, 216, 1);
+}
 .track-order > div > div {
   display: flex;
   align-items: center;

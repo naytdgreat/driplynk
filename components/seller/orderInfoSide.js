@@ -21,8 +21,9 @@ import {
   trimString,
 } from "@/common/commonFunctions";
 import Loader from "../ui/loader";
+import BulletWithBg from "../ui/common/bulletWithBg";
 
-const OrderInfoSide = ({ orderId, onClose }) => {
+const OrderInfoSideSeller = ({ orderId, onClose }) => {
   const { toasts, addToast, removeToast } = useToast();
   const {
     register,
@@ -58,7 +59,37 @@ const OrderInfoSide = ({ orderId, onClose }) => {
   useEffect(() => {
     fetchOrder();
   }, [orderId]);
-  console.log(order);
+
+  const [orderStep, setOrderStep] = useState([
+    { status: "paid", action: "Process Order" },
+    { status: "pending", action: "Ship Order" },
+    { status: "shipped", action: "Order Delivered" },
+    { status: "delivered", action: "Order Delivered" },
+  ]);
+
+  const [processing, setProcessing] = useState(false);
+
+  const processOrder = async (step) => {
+    //find next step action to perform
+    try {
+      setProcessing(true);
+      const data = { order_id: orderId, status: orderStep[step].status };
+      const response = await api.patch(`/retailer/delivery-status`, data);
+
+      if (response.statusCode === 200) {
+        addToast("Order status updated!", {
+          type: "success",
+          heading: "Success",
+        });
+      }
+    } catch (error) {
+      addToast("Failed update order status", {
+        type: "error",
+      });
+    } finally {
+      setProcessing(false);
+    }
+  };
 
   return (
     <>
@@ -138,12 +169,70 @@ const OrderInfoSide = ({ orderId, onClose }) => {
                   <span>{order.order_info.delivery_address.country}</span>
                 </div>
               </div>
-              {/* <div className="track-order">
+              <div className="track-order">
                 <header>
-                  <h5>Track Order</h5>
+                  {order.order_info.order_status === "paid" && (
+                    <BulletWithBg
+                      pointColor="rgba(0, 123, 255, 1)"
+                      bgColor="rgba(229, 242, 255, 1)"
+                      text={cleanAndFormat(order.order_info.order_status)}
+                      bRadius="6px"
+                    />
+                  )}
+                  {order.order_info.order_status === "pending" && (
+                    <BulletWithBg
+                      pointColor="rgba(251, 55, 72, 1)"
+                      bgColor="rgba(255, 235, 236, 1)"
+                      text={cleanAndFormat(order.order_info.order_status)}
+                      bRadius="6px"
+                    />
+                  )}
+                  {order.order_info.order_status === "delivered" && (
+                    <BulletWithBg
+                      pointColor="rgba(31, 193, 107, 1)"
+                      bgColor="rgba(224, 250, 236, 1)"
+                      text={cleanAndFormat(order.order_info.order_status)}
+                      bRadius="6px"
+                    />
+                  )}
+                  {order.order_info.order_status === "shipped" && (
+                    <BulletWithBg
+                      pointColor="rgba(255, 132, 71, 1)"
+                      bgColor="rgba(255, 241, 235, 1)"
+                      text={cleanAndFormat(order.order_info.order_status)}
+                      bRadius="6px"
+                    />
+                  )}
+
+                  <button
+                    onClick={() =>
+                      processOrder(
+                        orderStep.findIndex(
+                          (step) =>
+                            step.status === order.order_info.order_status
+                        ) + 1
+                      )
+                    }
+                    disabled={order.order_info.order_status === "delivered"}
+                  >
+                    {
+                      orderStep.find(
+                        (step) => step.status === order.order_info.order_status
+                      )?.action
+                    }
+                  </button>
                 </header>
                 <div>
-                  <div className="current">
+                  <div
+                    className={
+                      0 <=
+                      orderStep.findIndex(
+                        (step) => step.status === order.order_info.order_status
+                      )
+                        ? "current"
+                        : ""
+                    }
+                  >
                     <div className="indicator">
                       <FaRegCircle />
                       <div>
@@ -162,7 +251,16 @@ const OrderInfoSide = ({ orderId, onClose }) => {
                       </div>
                     </div>
                   </div>
-                  <div>
+                  <div
+                    className={
+                      1 <=
+                      orderStep.findIndex(
+                        (step) => step.status === order.order_info.order_status
+                      )
+                        ? "current"
+                        : ""
+                    }
+                  >
                     <div className="indicator">
                       <FaRegCircle />
                       <div>
@@ -173,15 +271,24 @@ const OrderInfoSide = ({ orderId, onClose }) => {
                     </div>
                     <div className="info">
                       <div>
-                        <h5>Order Placed</h5>
-                        <span>Order details have been received</span>
+                        <h5>Pending</h5>
+                        <span>Payment is being confirmed</span>
                       </div>
                       <div>
                         <span>12:30 PM</span>
                       </div>
                     </div>
                   </div>
-                  <div>
+                  <div
+                    className={
+                      2 <=
+                      orderStep.findIndex(
+                        (step) => step.status === order.order_info.order_status
+                      )
+                        ? "current"
+                        : ""
+                    }
+                  >
                     <div className="indicator">
                       <FaRegCircle />
                       <div>
@@ -192,8 +299,36 @@ const OrderInfoSide = ({ orderId, onClose }) => {
                     </div>
                     <div className="info">
                       <div>
-                        <h5>Order Placed</h5>
-                        <span>Order details have been received</span>
+                        <h5>Shipped</h5>
+                        <span>Order is on the way</span>
+                      </div>
+                      <div>
+                        <span>12:30 PM</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div
+                    className={
+                      3 <=
+                      orderStep.findIndex(
+                        (step) => step.status === order.order_info.order_status
+                      )
+                        ? "current"
+                        : ""
+                    }
+                  >
+                    <div className="indicator">
+                      <FaRegCircle />
+                      <div>
+                        <TbPointFilled />
+                        <TbPointFilled />
+                        <TbPointFilled />
+                      </div>
+                    </div>
+                    <div className="info">
+                      <div>
+                        <h5>Delivered</h5>
+                        <span>Order has been delivered</span>
                       </div>
                       <div>
                         <span>12:30 PM</span>
@@ -201,7 +336,7 @@ const OrderInfoSide = ({ orderId, onClose }) => {
                     </div>
                   </div>
                 </div>
-              </div> */}
+              </div>
               <div className="orderinfo-summary">
                 <header>
                   <h5>Payment</h5>
@@ -264,8 +399,9 @@ const OrderInfoSide = ({ orderId, onClose }) => {
           )}
         </div>
       </div>
+      <Toast toasts={toasts} removeToast={removeToast} />
     </>
   );
 };
 
-export default OrderInfoSide;
+export default OrderInfoSideSeller;

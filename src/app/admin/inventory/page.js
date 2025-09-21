@@ -249,22 +249,14 @@ const Inventory = () => {
           status: "flagged_for_deletion",
           note: note,
         };
-        response = await api.patch(`/dashboard/products-status`, data, {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        });
+        response = await api.patch(`/dashboard/products-status`, data);
       } else {
         const data = {
           product_ids: [selectedId],
           status: "flagged_for_deletion",
           note: note,
         };
-        response = await api.patch(`/dashboard/products-status`, data, {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        });
+        response = await api.patch(`/dashboard/products-status`, data);
         //response = await api.patch(`/dashboard/product/${selectedId}`);
       }
 
