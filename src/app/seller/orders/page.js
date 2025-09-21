@@ -70,6 +70,7 @@ import { useAuth } from "@/hooks/useAuth";
 import SellerSidebar from "../../../../components/seller/sidebar/sidebar";
 import SellerNavigation from "../../../../components/seller/navigation/sellerNavigation";
 import Loader from "../../../../components/ui/loader";
+import OrderInfoSideSeller from "../../../../components/seller/orderInfoSide";
 
 const OrdersPage = () => {
   const { isAuthenticated, user } = useAuth();
@@ -622,7 +623,7 @@ const OrdersPage = () => {
         </div>
       </main>
       {orderInfoDisplay && (
-        <OrderInfoSide
+        <OrderInfoSideSeller
           orderId={selectedOrderId}
           onClose={() => setOrderInfoDisplay(false)}
         />

@@ -115,10 +115,11 @@ const OrdersPage = ({ params }) => {
 
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showUserSuspend, setShowUserSuspend] = useState(false);
-  const suspendSeller = async () => {
+
+  const suspendUser = async () => {
     try {
       const data = { user_ids: [userId], status: "suspended" };
-      const response = await api.patch(`/dashboard/user-status`, {
+      const response = await api.patch(`/dashboard/users-status`, {
         data: data,
       });
 
@@ -138,10 +139,10 @@ const OrdersPage = ({ params }) => {
     }
   };
 
-  const deleteSeller = async () => {
+  const deleteUser = async () => {
     try {
       const data = { user_ids: [userId], status: "deleted" };
-      const response = await api.patch(`/dashboard/user-status`, {
+      const response = await api.patch(`/dashboard/users-status`, {
         data: data,
       });
 
@@ -154,10 +155,9 @@ const OrdersPage = ({ params }) => {
         return true;
       }
     } catch (error) {
-      console.log(error);
-      // addToast(error.response.data.message, {
-      //   type: "error",
-      // });
+      addToast(error.response.data.message, {
+        type: "error",
+      });
     }
   };
 

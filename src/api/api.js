@@ -2,7 +2,8 @@
 import axios from "axios";
 import { refreshAccessToken } from "../redux/actions/authActions";
 
-const api = axios.create({ baseURL: "https://driplynkapi.coderigi.co/v1" });
+// Change baseURL to use the proxy path
+const api = axios.create({ baseURL: "/api" });
 
 // Helper to get current state (lazy-load store to avoid SSR issues)
 const getAccessToken = () => {

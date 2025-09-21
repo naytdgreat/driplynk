@@ -2868,6 +2868,10 @@ hr {
   align-items: center;
   margin-bottom: 15px;
 }
+.brand > .info > .name > svg {
+  font-size: 20px;
+  color: green;
+}
 .brand > .info > .socials {
   display: flex;
   justify-content: center;
