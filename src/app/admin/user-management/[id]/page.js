@@ -119,12 +119,10 @@ const OrdersPage = ({ params }) => {
   const suspendUser = async () => {
     try {
       const data = { user_ids: [userId], status: "suspended" };
-      const response = await api.patch(`/dashboard/users-status`, {
-        data: data,
-      });
+      const response = await api.patch(`/dashboard/users-status`, data);
 
       if (response.data.statusCode === 200) {
-        addToast("User deleted", { type: "success" });
+        addToast("User Suspended", { type: "success" });
         setTimeout(() => {
           setShowUserSuspend(false);
           fetchUserDetails();
@@ -142,12 +140,12 @@ const OrdersPage = ({ params }) => {
   const deleteUser = async () => {
     try {
       const data = { user_ids: [userId], status: "deleted" };
-      const response = await api.patch(`/dashboard/users-status`, {
-        data: data,
-      });
+      const response = await api.patch(`/dashboard/users-status`, data);
+
+      console.log(response);
 
       if (response.data.statusCode === 200) {
-        addToast("User(s) deleted", { type: "success" });
+        addToast("User deleted", { type: "success" });
         setTimeout(() => {
           setShowDeleteModal(false);
           fetchUserDetails();
@@ -419,6 +417,25 @@ const OrdersPage = ({ params }) => {
                             color="rgba(255, 132, 71, 1)"
                             bRadius="6px"
                             icon={<IoWarning style={{ fontSize: "16px" }} />}
+                          />
+                        )}
+
+                        {userInfo.status === "suspended" && (
+                          <BadgeWithIcon
+                            text={cleanAndFormat(userInfo.status)}
+                            type="warning"
+                            color="rgba(255, 132, 71, 1)"
+                            bRadius="6px"
+                            icon={<IoWarning style={{ fontSize: "16px" }} />}
+                          />
+                        )}
+                        {userInfo.status === "deleted" && (
+                          <BadgeWithIcon
+                            text={cleanAndFormat(userInfo.status)}
+                            type="error"
+                            color="rgba(251, 55, 72, 1)"
+                            bRadius="6px"
+                            icon={<TbTrash style={{ fontSize: "16px" }} />}
                           />
                         )}
                       </div>

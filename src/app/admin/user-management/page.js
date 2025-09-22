@@ -246,22 +246,20 @@ const UserManagement = () => {
   const [multiSelect, setMultiSelect] = useState(false);
 
   const suspendUser = async () => {
+    let data = null;
     try {
       if (multiSelect) {
         const selectedIDs = () => {
           return users.filter((user) => user.checked).map((user) => user.id);
         };
-        const data = { user_ids: selectedIDs(), status: "suspended" };
-        const response = await api.patch(`/dashboard/users-status`, {
-          data,
-        });
+        data = { user_ids: selectedIDs(), status: "suspended" };
       } else {
-        const data = { user_ids: [selectedId], status: "suspended" };
-        const response = await api.patch(`/dashboard/users-status`, {
-          data,
-        });
+        data = { user_ids: [selectedId], status: "suspended" };
       }
-      if (response.data.statusCode === 200) {
+
+      const response = await api.patch(`/dashboard/users-status`, data);
+
+      if (response.statusCode === 200) {
         addToast("User(s) deleted", { type: "success" });
         setMultiSelect(null);
         setSelectedId(null);
@@ -281,20 +279,17 @@ const UserManagement = () => {
 
   const deleteUser = async () => {
     try {
+      let data = null;
       if (multiSelect) {
         const selectedIDs = () => {
           return users.filter((user) => user.checked).map((user) => user.id);
         };
-        const data = { user_ids: selectedIDs(), status: "deleted" };
-        const response = await api.patch(`/dashboard/users-status`, {
-          data,
-        });
+        data = { user_ids: selectedIDs(), status: "deleted" };
       } else {
-        const data = { user_ids: [selectedId], status: "deleted" };
-        const response = await api.patch(`/dashboard/users-status`, {
-          data,
-        });
+        data = { user_ids: [selectedId], status: "deleted" };
       }
+
+      const response = await api.patch(`/dashboard/users-status`, data);
 
       if (response.data.statusCode === 200) {
         addToast("User(s) deleted", { type: "success" });
@@ -304,10 +299,10 @@ const UserManagement = () => {
           setShowDeleteModal(false);
           fetchUsers();
         }, 1000);
-        return true;
+        //return true;
       }
     } catch (error) {
-      console.log(error.response.data.message);
+      console.log(error);
       addToast(error.response.data.message, {
         type: "error",
       });

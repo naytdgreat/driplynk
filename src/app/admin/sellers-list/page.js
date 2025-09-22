@@ -230,26 +230,27 @@ const SellersListPage = () => {
 
   const suspendSeller = async () => {
     try {
+      let data = null;
       if (multiSelect) {
         const selectedIDs = () => {
-          return users.filter((user) => user.checked).map((user) => user.id);
+          return sellers
+            .filter((seller) => seller.checked)
+            .map((seller) => seller.id);
         };
-        const data = { user_ids: selectedIDs(), status: "suspended" };
-        const response = await api.patch(`/dashboard/users-status`, {
-          data: data,
-        });
+        data = { user_ids: selectedIDs(), status: "suspended" };
       } else {
-        const data = { user_ids: [selectedId], status: "suspended" };
-        const response = await api.patch(`/dashboard/users-status`, {
-          data: data,
-        });
+        data = { user_ids: [selectedId], status: "suspended" };
       }
+
+      const response = await api.patch(`/dashboard/users-status`, data);
+
       if (response.data.statusCode === 200) {
-        addToast("Seller(s) deleted", { type: "success" });
+        addToast("Seller(s) suspended", { type: "success" });
         setMultiSelect(null);
         setSelectedId(null);
         setTimeout(() => {
-          setShowDeleteModal(false);
+          setShowSuspendModal(false);
+          fetchSellers();
         }, 1000);
         return true;
       }
@@ -263,31 +264,29 @@ const SellersListPage = () => {
 
   const deleteSeller = async () => {
     try {
+      let data = null;
       if (multiSelect) {
         const selectedIDs = () => {
-          return users.filter((user) => user.checked).map((user) => user.id);
+          return sellers
+            .filter((seller) => seller.checked)
+            .map((seller) => seller.id);
         };
-        const data = { user_ids: selectedIDs(), status: "deleted" };
-        const response = await api.patch(`/dashboard/users-status`, {
-          data: data,
-        });
+        data = { user_ids: selectedIDs(), status: "deleted" };
       } else {
-        const data = { user_ids: [selectedId], status: "deleted" };
-        const response = await api.patch(`/dashboard/users-status`, {
-          data: data,
-        });
+        data = { user_ids: [selectedId], status: "deleted" };
       }
+      const response = await api.patch(`/dashboard/users-status`, data);
       if (response.data.statusCode === 200) {
         addToast("Seller(s) deleted", { type: "success" });
         setMultiSelect(null);
         setSelectedId(null);
         setTimeout(() => {
           setShowDeleteModal(false);
+          fetchSellers();
         }, 1000);
         return true;
       }
     } catch (error) {
-      console.log(error.response.data.message);
       addToast(error.response.data.message, {
         type: "error",
       });
@@ -456,7 +455,7 @@ const SellersListPage = () => {
                       </th>
                       <th>
                         <div className="theader">
-                          <span>Status</span>
+                          <span>Verification Status</span>
                           <RiExpandUpDownLine
                             onClick={() => handleSort("status")}
                           />
@@ -504,7 +503,9 @@ const SellersListPage = () => {
                                       )
                                     }
                                   >
-                                    {trimString(seller.name, 60)}
+                                    {seller.name
+                                      ? trimString(seller.name, 60)
+                                      : `Seller ${seller.id}`}
                                   </h4>
                                   <span>{seller.email}</span>
                                 </div>
@@ -537,9 +538,11 @@ const SellersListPage = () => {
                             </td>
                             <td>{formatDate(date)}</td>
                             <td>
-                              {seller.status === "unverified" && (
+                              {seller.verification_status === "unverified" && (
                                 <BadgeWithIcon
-                                  text={cleanAndFormat(seller.status)}
+                                  text={cleanAndFormat(
+                                    seller.verification_status
+                                  )}
                                   type="error"
                                   color="rgba(251, 55, 72, 1)"
                                   bRadius="6px"
@@ -548,9 +551,11 @@ const SellersListPage = () => {
                                   }
                                 />
                               )}
-                              {seller.status === "pending" && (
+                              {seller.verification_status === "pending" && (
                                 <BadgeWithIcon
-                                  text={cleanAndFormat(seller.status)}
+                                  text={cleanAndFormat(
+                                    seller.verification_status
+                                  )}
                                   type="warning"
                                   color="rgba(255, 132, 71, 1)"
                                   bRadius="6px"
@@ -559,9 +564,11 @@ const SellersListPage = () => {
                                   }
                                 />
                               )}
-                              {seller.status === "verified" && (
+                              {seller.verification_status === "verified" && (
                                 <BadgeWithIcon
-                                  text={cleanAndFormat(seller.status)}
+                                  text={cleanAndFormat(
+                                    seller.verification_status
+                                  )}
                                   type="success"
                                   color="rgba(31, 193, 107, 1)"
                                   bRadius="6px"

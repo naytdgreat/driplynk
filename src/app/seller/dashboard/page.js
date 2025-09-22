@@ -741,7 +741,7 @@ const Dashboard = () => {
                             </td>
 
                             <td>
-                              {product.available_stocks}/{product.total_stock}{" "}
+                              {product.available_stocks}/{product.total_stock}
                             </td>
 
                             <td>
