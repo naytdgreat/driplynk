@@ -44,6 +44,7 @@ import {
   cleanAndFormat,
   formatToNumber,
   getStockLevel,
+  sortResult,
   trimString,
 } from "@/common/commonFunctions";
 import Pagination from "../../../../../components/admin/pagination";
@@ -64,6 +65,8 @@ import { Toast, useToast } from "@/hooks/toast";
 import Backdrop from "../../../../../components/ui/common/backdrop";
 import { useAuth } from "@/hooks/useAuth";
 import Loader from "../../../../../components/ui/loader";
+import { useForm } from "react-hook-form";
+import TableOptionsInventory from "../../../../../components/admin/tableOptionsInventory";
 
 async function getCategories() {
   try {
@@ -89,63 +92,13 @@ const SellerProfilePage = ({ params }) => {
   }, [router]);
 
   const { id } = use(params);
-  const { toasts, addToast, removeToast } = useToast();
   const sellerId = id;
 
-  const [loading, setLoading] = useState(false);
   const [sellerLoading, setSellerLoading] = useState(false);
-  const [categoryLoading, setCategoryLoading] = useState(false);
-  const [products, setProducts] = useState([]);
   const [seller, setSeller] = useState(null);
-  const [pagination, setPagination] = useState({});
-  const [categories, setCategories] = useState([]);
+  const [socials, setSocials] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [selectAction, setSelectAction] = useState(null);
-
-  const fetchCategories = async () => {
-    try {
-      setCategoryLoading(true);
-      const categories = await getCategories();
-      setCategories(categories?.data?.categories || []);
-    } catch (error) {
-      console.error("Failed to fetch categories:", error);
-    } finally {
-      setCategoryLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchCategories();
-  }, []);
-
-  const fetchProducts = async () => {
-    try {
-      setLoading(true);
-      const response = await api.get("/dashboard/products", {
-        params: {
-          page: currentPage,
-        },
-      });
-      const retrievedData = response?.data?.data || [];
-      setProducts(retrievedData.products);
-      const paginationData = {
-        currentPage: retrievedData.pagination.current_page,
-        total: retrievedData.pagination.total,
-        hasNext: retrievedData.pagination.has_next,
-        hasPrev: retrievedData.pagination.has_prev,
-        perPage: retrievedData.pagination.per_page,
-        offset: retrievedData.pagination.offset,
-        lastPage: retrievedData.pagination.last_page,
-        totalPages: retrievedData.pagination.total_pages,
-      };
-      setPagination(paginationData);
-    } catch (error) {
-      console.error("Failed to fetch protected data:", error);
-      return error;
-    } finally {
-      setLoading(false);
-    }
-  };
 
   useEffect(() => {
     fetchProducts();
@@ -157,7 +110,9 @@ const SellerProfilePage = ({ params }) => {
       const response = await api.get(`/dashboard/seller/${sellerId}`, {});
       const retrievedData = response?.data?.data || [];
       setSeller(retrievedData);
-      setSocials(retrievedData.socials || []);
+      setSocials(
+        retrievedData.socials ? JSON.parse(retrievedData.socials) : null
+      );
     } catch (error) {
       console.error("Failed to fetch protected data:", error);
       return error;
@@ -170,20 +125,15 @@ const SellerProfilePage = ({ params }) => {
     fetchSeller();
   }, []);
 
-  console.log(seller);
-
   const [showSuspendModal, setShowSuspendModal] = useState(false);
-  const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   const suspendSeller = async () => {
     try {
-      const data = { seller_ids: [sellerId], status: "suspended" };
-      const response = await api.patch(`/dashboard/seller-status`, {
-        data: data,
-      });
+      const data = { user_ids: [sellerId], status: "suspended" };
+      const response = await api.patch(`/dashboard/users-status`, data);
 
       if (response.data.statusCode === 200) {
-        addToast("Seller deleted", { type: "success" });
+        addToast("Seller suspended", { type: "success" });
         setTimeout(() => {
           setShowSuspendModal(false);
           fetchSeller();
@@ -200,10 +150,8 @@ const SellerProfilePage = ({ params }) => {
 
   const deleteSeller = async () => {
     try {
-      const data = { seller_ids: [sellerId], status: "deleted" };
-      const response = await api.patch(`/dashboard/seller-status`, {
-        data: data,
-      });
+      const data = { user_ids: [sellerId], status: "deleted" };
+      const response = await api.patch(`/dashboard/users-status`, data);
 
       if (response.data.statusCode === 200) {
         addToast("Seller deleted", { type: "success" });
@@ -214,10 +162,9 @@ const SellerProfilePage = ({ params }) => {
         return true;
       }
     } catch (error) {
-      console.log(error);
-      // addToast(error.response.data.message, {
-      //   type: "error",
-      // });
+      addToast(error.response.data.message, {
+        type: "error",
+      });
     }
   };
 
@@ -238,26 +185,16 @@ const SellerProfilePage = ({ params }) => {
         `/dashboard/sellers-verification-status`,
         data
       );
-      if (response.data.data.statusCode === 200) {
+      if (response.data.statusCode === 200) {
         addToast("Seller Verified", { type: "success" });
         return true;
       }
     } catch (error) {
-      //console.log(error);
-      addToast(error.message, {
+      addToast(error.response.data.message, {
         type: "error",
       });
     }
   };
-
-  const handleSort = () => {
-    console.log("Sorting...");
-  };
-  const [actionOpen, setActionOpen] = useState(false);
-  const toggleActions = () => {
-    setActionOpen(!actionOpen);
-  };
-  const [selectedValue, setSelectedValue] = useState("");
 
   const [state, setState] = useState([
     {
@@ -266,15 +203,169 @@ const SellerProfilePage = ({ params }) => {
       key: "selection",
     },
   ]);
-  const [showDateRangeCalendar, setShowDateRangeCalendar] = useState(false);
 
-  const handleDateRangeChange = (item) => {
-    setState([item.selection]);
+  //extends starts here
+  const { toasts, addToast, removeToast } = useToast();
+  const [loading, setLoading] = useState(false);
+  const [categoryLoading, setCategoryLoading] = useState(false);
+  const [products, setProducts] = useState([]);
+  const [pagination, setPagination] = useState({});
+  const [categories, setCategories] = useState([]);
+  const [queryParams, setQueryParams] = useState({
+    page: 1,
+  });
+  const [showStockSettings, setShowStockSettings] = useState(false);
+  const [selections, setSelections] = useState([]);
+  const [sortBy, setSortBy] = useState(null);
+  const [order, setOrder] = useState("asc");
+
+  const fetchCategories = async () => {
+    try {
+      setCategoryLoading(true);
+      const categories = await getCategories();
+      setCategories(categories?.data?.categories || []);
+    } catch (error) {
+      console.error("Failed to fetch categories:", error);
+    } finally {
+      setCategoryLoading(false);
+    }
   };
 
-  const toggleDateRangeCalendar = () => {
-    setShowDateRangeCalendar(!showDateRangeCalendar);
+  useEffect(() => {
+    fetchCategories();
+  }, []);
+
+  const fetchProducts = async () => {
+    try {
+      const queryString = Object.keys(queryParams)
+        .map(
+          (key) =>
+            `${encodeURIComponent(key)}=${encodeURIComponent(queryParams[key])}`
+        )
+        .join("&");
+      const response = await fetch(
+        "https://driplynkapi.coderigi.co/v1" +
+          `/product/brand/${sellerId}${queryString ? `?${queryString}` : ""}`
+      );
+
+      //console.log(response.json);
+
+      // if (!response.ok) {
+      //   throw new Error("Failed to fetch products");
+      // }
+      // return await response.json();
+      const results = await response.json();
+      console.log(results);
+      if (results.statusCode === 200) {
+        const productsWithSelection = results.data.products.map((product) => ({
+          ...product,
+          checked: false,
+        }));
+        setProducts(
+          order
+            ? sortResult(productsWithSelection, sortBy, order)
+            : productsWithSelection
+        );
+        const paginationData = {
+          currentPage: results.data.pagination.current_page,
+          total: results.data.pagination.total,
+          hasNext: results.data.pagination.has_next,
+          hasPrev: results.data.pagination.has_prev,
+          perPage: results.data.pagination.per_page,
+          offset: results.data.pagination.offset,
+          lastPage: results.data.pagination.last_page,
+          totalPages: results.data.pagination.total_pages,
+        };
+        setPagination(paginationData);
+      }
+      if (results.statusCode === 404) setProducts([]);
+    } catch (error) {
+      // console.error("Error fetching product:", error);
+      throw error;
+    }
   };
+
+  // const fetchProducts = async () => {
+  //   try {
+  //     setLoading(true);
+  //     const response = await api.get("/dashboard/products", {
+  //       params: queryParams,
+  //     });
+  //     const retrievedData = response?.data?.data || [];
+
+  //     // Add checked property directly to each product
+  //     const productsWithSelection = retrievedData.products.map((product) => ({
+  //       ...product,
+  //       checked: false,
+  //     }));
+
+  //     setProducts(
+  //       order
+  //         ? sortResult(productsWithSelection, sortBy, order)
+  //         : productsWithSelection
+  //     );
+
+  //     const paginationData = {
+  //       currentPage: retrievedData.pagination.current_page,
+  //       total: retrievedData.pagination.total,
+  //       hasNext: retrievedData.pagination.has_next,
+  //       hasPrev: retrievedData.pagination.has_prev,
+  //       perPage: retrievedData.pagination.per_page,
+  //       offset: retrievedData.pagination.offset,
+  //       lastPage: retrievedData.pagination.last_page,
+  //       totalPages: retrievedData.pagination.total_pages,
+  //     };
+
+  //     setPagination(paginationData);
+  //   } catch (error) {
+  //     console.error("Failed to fetch protected data:", error);
+  //     if (error.response.data.statusCode === 404) {
+  //       console.log("We have 404");
+  //       setProducts([]);
+  //     }
+  //     return error;
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+
+  useEffect(() => {
+    fetchProducts();
+  }, [queryParams]);
+
+  const handleSort = (selSortBy) => {
+    console.log(sortBy, selSortBy);
+    if (sortBy === selSortBy) {
+      setProducts(sortResult(products, selSortBy, order));
+      setSortBy(selSortBy);
+      setOrder(order === "asc" ? "desc" : "asc");
+    } else {
+      setProducts(sortResult(products, selSortBy, "asc"));
+      setSortBy(selSortBy);
+      setOrder("desc");
+    }
+  };
+
+  const [actionOpen, setActionOpen] = useState(false);
+  const toggleActions = () => {
+    setActionOpen(!actionOpen);
+  };
+  const [selectedValue, setSelectedValue] = useState(null);
+  const [selectedCategory, setSelectedCategory] = useState(null);
+  const [selectedStockLevel, setSelectedStockLevel] = useState(null);
+  const [availability, setAvailability] = useState(null);
+  const [selectedDateRange, setSelectedDateRange] = useState(null);
+  const [selectedStatus, setSelectedStatus] = useState(null);
+  const [selectedAction, setSelectedAction] = useState(null);
+  const [gender, setGender] = useState(null);
+
+  const [range, setRange] = useState([
+    {
+      startDate: null,
+      endDate: null,
+      key: "selection",
+    },
+  ]);
 
   const shades = [
     { id: 1, dark: "rgba(51, 92, 255, 1)", light: "rgba(235, 241, 255, 1)" }, // Blue
@@ -298,6 +389,319 @@ const SellerProfilePage = ({ params }) => {
     { id: 19, dark: "rgba(230, 126, 34, 1)", light: "rgba(255, 245, 235, 1)" }, // Pumpkin
     { id: 20, dark: "rgba(149, 165, 166, 1)", light: "rgba(245, 245, 245, 1)" }, // Silver
   ];
+
+  const [selectedId, setSelectedId] = useState(null);
+  const [showProdDetails, setShowProdDetails] = useState(false);
+  const handleSelectId = (productId) => {
+    setSelectedId(productId);
+    setShowProdDetails(true);
+  };
+
+  const handleShowFlagModal = (productId) => {
+    setSelectedId(productId);
+    setShowFlagProduct(true);
+  };
+
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const handleShowDeleteModal = (productId) => {
+    setSelectedId(productId);
+    setShowDeleteModal(true);
+  };
+
+  const {
+    register,
+    watch,
+    handleSubmit,
+    getValues,
+    formState: { errors },
+  } = useForm({
+    mode: "onChange", // Add this line
+  });
+
+  // const flagProduct = () => {
+  //   console.log("flag product with ID: " + selectedId);
+  // };
+
+  const flagProduct = async () => {
+    try {
+      const note = getValues("note");
+      let response = null;
+
+      if (multiSelect) {
+        const selectedIDs = () => {
+          return products
+            .filter((product) => product.checked)
+            .map((product) => product.id);
+        };
+        //console.log(selectedIDs);
+        const data = {
+          product_ids: selectedIDs(),
+          status: "flagged_for_deletion",
+          note: note,
+        };
+        response = await api.patch(`/dashboard/products-status`, data);
+      } else {
+        const data = {
+          product_ids: [selectedId],
+          status: "flagged_for_deletion",
+          note: note,
+        };
+        response = await api.patch(`/dashboard/products-status`, data);
+        //response = await api.patch(`/dashboard/product/${selectedId}`);
+      }
+
+      console.log(response);
+      if (response.data.statusCode === 200) {
+        addToast("Product(s) deleted", { type: "success" });
+        setMultiSelect(null);
+        setSelectedId(null);
+        setTimeout(() => {
+          setShowFlagProduct(false);
+          fetchProducts();
+        }, 1000);
+
+        return true;
+      }
+    } catch (error) {
+      console.log(error);
+      // addToast(error.response.data.message, {
+      //   type: "error",
+      // });
+      //show login modal
+    }
+  };
+
+  const deleteProduct = async () => {
+    try {
+      let response = null;
+
+      if (multiSelect) {
+        const selectedIDs = () => {
+          return products
+            .filter((product) => product.checked)
+            .map((product) => product.id);
+        };
+        //console.log(selectedIDs);
+        const data = { product_ids: selectedIDs() };
+        response = await api.delete(`/dashboard/batch-products`, {
+          data: data,
+        });
+      } else {
+        response = await api.delete(`/dashboard/product/${selectedId}`);
+      }
+
+      console.log(response);
+      if (response.data.statusCode === 200) {
+        addToast("Product(s) deleted", { type: "success" });
+        setMultiSelect(null);
+        setSelectedId(null);
+        setTimeout(() => {
+          setShowDeleteModal(false);
+          fetchProducts();
+        }, 1000);
+
+        return true;
+      }
+    } catch (error) {
+      console.log(error.response.data.message);
+      addToast(error.response.data.message, {
+        type: "error",
+      });
+      //show login modal
+    }
+  };
+
+  const [showFlagProduct, setShowFlagProduct] = useState(false);
+  const [showCheckboxes, setShowCheckboxes] = useState(false);
+  const [checkedProducts, setCheckedProducts] = useState();
+  const [multiSelect, setMultiSelect] = useState(false);
+
+  const [actions, setActions] = useState([
+    { value: "select", label: "select" },
+    {
+      value: "select-all",
+      label: "Select All",
+      color: "red",
+    },
+  ]);
+
+  const [selectAll, setSelectAll] = useState(false);
+
+  const handleSelection = (productId) => {
+    console.log(productId);
+
+    setProducts((prevProducts) => {
+      const updatedProducts = prevProducts.map((product) =>
+        product.id === productId
+          ? { ...product, checked: !product.checked }
+          : product
+      );
+      // Get all checked products
+      const checked = updatedProducts.filter((product) => product.checked);
+      if (checked.length > 0) {
+      }
+      setCheckedProducts(checked);
+      //
+
+      return updatedProducts;
+    });
+  };
+
+  const handleOpen = (productId) => {
+    setSelectedId(productId);
+    setShowProdDetails(true);
+  };
+
+  const handleSelectProduct = (productId) => {
+    console.log("clicked");
+    setShowCheckboxes(true);
+    handleSelection(productId);
+  };
+
+  const handleSelectAll = () => {
+    if (selectAll) {
+      setProducts((prevProducts) =>
+        prevProducts.map((product) => ({
+          ...product,
+          checked: false,
+        }))
+      );
+      setSelectAll(false);
+    } else {
+      setProducts((prevProducts) =>
+        prevProducts.map((product) => ({
+          ...product,
+          checked: true,
+        }))
+      );
+      setSelectAll(true);
+    }
+  };
+
+  useEffect(() => {
+    if (selectedAction === "select") {
+      setShowCheckboxes(true);
+    } else if (selectedAction === "select-all") {
+      setShowCheckboxes(true);
+      //mark all
+      setProducts((prevProducts) =>
+        prevProducts.map((product) => ({
+          ...product,
+          checked: true,
+        }))
+      );
+      setSelectAll(true);
+    } else if (selectedAction === "delete-selected") {
+      setMultiSelect(true);
+
+      //show delete modal
+      setShowDeleteModal(true);
+    } else if (selectedAction === "flag-selected") {
+      setMultiSelect(true);
+
+      //show delete modal
+      setShowFlagProduct(true);
+    } else {
+      setShowCheckboxes(false);
+      setProducts((prevProducts) =>
+        prevProducts.map((product) => ({
+          ...product,
+          checked: false,
+        }))
+      );
+    }
+  }, [selectedAction]);
+
+  useEffect(() => {
+    if (products.some((product) => product.checked === true)) {
+      console.log("an item selected");
+      setActions([
+        { value: "select", label: "select" },
+        {
+          value: "select-all",
+          label: "Select All",
+          color: "red",
+        },
+        {
+          value: "delete-selected",
+          label: "Delete Selected",
+          color: "red",
+        },
+        {
+          value: "flag-selected",
+          label: "Flag Selected",
+          color: "red",
+        },
+      ]);
+    } else {
+      setActions([
+        { value: "select", label: "select" },
+        {
+          value: "select-all",
+          label: "Select All",
+          color: "red",
+        },
+      ]);
+    }
+  }, [products]);
+
+  const handleSearch = (data) => {
+    setQueryParams((prevParams) => ({
+      ...prevParams,
+      search: data.search,
+      page: 1,
+    }));
+  };
+
+  const [showDateRangeCalendar, setShowDateRangeCalendar] = useState(false);
+  const handleDateRangeChange = (item) => {
+    setRange([item.selection]);
+  };
+
+  const toggleDateRangeCalendar = () => {
+    setShowDateRangeCalendar(!showDateRangeCalendar);
+  };
+
+  const resetDateRange = () => {
+    setRange([
+      {
+        startDate: null,
+        endDate: null,
+        key: "selection",
+      },
+    ]);
+    // Also update query params if needed
+    setQueryParams((prevParams) => ({
+      ...prevParams,
+      date_from: null,
+      date_to: null,
+    }));
+  };
+
+  useEffect(() => {
+    setQueryParams((prevParams) => ({
+      ...prevParams,
+      gender: gender,
+      availability: availability,
+      category_id: selectedCategory,
+      // stock_level: selectedStockLevel,
+      status: selectedStatus,
+      date_min: range[0]?.startDate
+        ? format(range[0].startDate, "yyyy-MM-dd")
+        : null,
+      date_max: range[0]?.endDate
+        ? format(range[0].endDate, "yyyy-MM-dd")
+        : null,
+    }));
+  }, [
+    selectedCategory,
+    gender,
+    availability,
+    selectedStockLevel,
+    selectedStatus,
+    range,
+  ]);
+  //ends here
 
   return (
     <div className="admin">
@@ -345,37 +749,63 @@ const SellerProfilePage = ({ params }) => {
                       <RiStarSmileLine />
                       <h4>Verification Status</h4>
                     </header>
-                    {seller.verification_status === "verified" && (
-                      <div className="verified">
-                        {/* <h4>{seller.name}</h4> */}
-                        <span>Verified</span>
-                        <div className="badge-container">
-                          <img
-                            className="verified-badge"
-                            src="/images/illustrations/verified-badge.png"
-                          />
-                          <div>
-                            <span>
-                              <img
-                                className="retailer-logo"
-                                src={
-                                  seller.avatar
-                                    ? seller.avatar
-                                    : "/images/illustrations/nike-logo.png"
-                                }
-                              />
-                            </span>
+                    {seller.status === "verified" &&
+                      seller.category === "SR" && (
+                        <div className="verified">
+                          <span>Verified</span>
+                          <div
+                            style={{ width: "auto" }}
+                            className="badge-container"
+                          >
+                            <img
+                              className="verified-badge"
+                              src="/images/illustrations/verified-badge.png"
+                            />
+                            <div>
+                              <span>
+                                <img
+                                  style={{ width: "85px", height: "85px" }}
+                                  className="retailer-logo"
+                                  src={
+                                    seller.avatar
+                                      ? seller.avatar
+                                      : "/images/illustrations/nike-logo.png"
+                                  }
+                                />
+                              </span>
+                            </div>
                           </div>
                         </div>
-                        <div className="socials">
-                          <FaInstagramSquare />
-                          <FaTiktok />
-                          <FaXTwitter />
-                          <FaYoutube />
+                      )}
+                    {seller.status === "verified" &&
+                      seller.category === "API" && (
+                        <div className="verified">
+                          <span>Verified</span>
+                          <div
+                            style={{ width: "auto" }}
+                            className="badge-container"
+                          >
+                            <img
+                              className="verified-badge"
+                              src="/images/illustrations/verified-api.png"
+                            />
+                            <div>
+                              <span>
+                                <img
+                                  style={{ width: "85px", height: "85px" }}
+                                  className="retailer-logo"
+                                  src={
+                                    seller.avatar
+                                      ? seller.avatar
+                                      : "/images/illustrations/nike-logo.png"
+                                  }
+                                />
+                              </span>
+                            </div>
+                          </div>
                         </div>
-                      </div>
-                    )}
-                    {seller.verification_status !== "verified" && (
+                      )}
+                    {seller.status !== "verified" && (
                       <div className="unverified">
                         <img src="/images/illustrations/unverified.png" />
                         <span>Verify brand</span>
@@ -385,11 +815,15 @@ const SellerProfilePage = ({ params }) => {
                   <div className="details">
                     <header>
                       <img
-                        src="/images/illustrations/nike-logo.png"
+                        src={
+                          seller.avatar
+                            ? seller.avatar
+                            : "/images/illustrations/nike-logo.png"
+                        }
                         alt="seller logo"
                       />
                       <div>
-                        <h3>Nike</h3>
+                        <h3>{seller.name}</h3>
                         <BulletWithBg
                           bRadius={"4px"}
                           pointColor={"rgba(51, 92, 255, 1)"}
@@ -424,28 +858,52 @@ const SellerProfilePage = ({ params }) => {
                         <label>Instagram</label>
                         <div>
                           <span className="link">https://</span>
-                          <span>www.instagram.com/nike/</span>
+                          <span>
+                            {socials
+                              ? socials.find(
+                                  (medium) => medium.platform === "instagram"
+                                )?.link
+                              : ""}
+                          </span>
                         </div>
                       </div>
                       <div>
                         <label>Tiktok</label>
                         <div>
                           <span className="link">https://</span>
-                          <span>www.tiktok.com/nike/</span>
+                          <span>
+                            {socials
+                              ? socials.find(
+                                  (medium) => medium.platform === "tiktok"
+                                )?.link
+                              : ""}
+                          </span>
                         </div>
                       </div>
                       <div>
                         <label>X</label>
                         <div>
                           <span className="link">https://</span>
-                          <span>www.x.com/nike/</span>
+                          <span>
+                            {socials
+                              ? socials.find(
+                                  (medium) => medium.platform === "x"
+                                )?.link
+                              : ""}
+                          </span>
                         </div>
                       </div>
                       <div>
                         <label>Youtube</label>
                         <div>
                           <span className="link">https://</span>
-                          <span>www.youtube.com/nike/</span>
+                          <span>
+                            {socials
+                              ? socials.find(
+                                  (medium) => medium.platform === "youtube"
+                                )?.link
+                              : ""}
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -458,50 +916,83 @@ const SellerProfilePage = ({ params }) => {
 
             <div className="overview">
               <div style={{ border: "none", padding: "0" }} className={`full`}>
-                <div className="invent-filters">
+                {/* <div className="invent-filters">
                   <div className="table-filters">
-                    <form>
+                    <form onSubmit={handleSubmit(handleSearch)}>
                       <Input
                         margin="0 0 0 0"
                         inputThumbnail="/images/icons/search.svg"
                         placeholder="Search..."
+                        errors={errors.search}
+                        {...register("search", {})}
                       />
                     </form>
 
                     {!categoryLoading && categories.length > 0 && (
                       <CustomSelect
                         options={categories.map((category) => ({
-                          value: category.name,
+                          value: category.id,
                           label: category.name,
                         }))}
-                        value={selectedValue}
-                        onChange={setSelectedValue}
-                        placeholder="category"
+                        value={selectedCategory}
+                        onChange={setSelectedCategory}
+                        placeholder="Category"
                         searchable={false}
                       />
                     )}
                     <CustomSelect
                       options={[
-                        { value: "all", label: "All levels" },
-                        { value: "low", label: "Low" },
-                        { value: "limited", label: "Limited" },
-                        { value: "high", label: "High" },
+                        { value: "unisex", label: "Unisex" },
+                        { value: "male", label: "Male" },
+                        { value: "female", label: "Female" },
+                        { value: "kids", label: "Kids" },
                       ]}
-                      value={selectedValue}
-                      onChange={setSelectedValue}
-                      placeholder="Stock Level"
+                      value={gender}
+                      onChange={setGender}
+                      placeholder="Gender"
                       searchable={false}
                     />
+
+                    <CustomSelect
+                      options={[
+                        { value: "", label: "All" },
+                        { value: "just_in", label: "Just In" },
+                        { value: "restocked", label: "Restocked" },
+                        { value: "limited_stock", label: "Limited Stock" },
+                        { value: "out_of_stock", label: "Out of Stock" },
+                        { value: "in_stock", label: "In Stock" },
+                      ]}
+                      value={availability}
+                      onChange={setAvailability}
+                      placeholder="Availability"
+                      searchable={false}
+                    />
+
                     <div className="date-range-container">
                       <button
                         className="date-range-button"
                         onClick={toggleDateRangeCalendar}
                       >
-                        {`${format(
-                          state[0].startDate,
-                          "MMM dd, yyyy"
-                        )} - ${format(state[0].endDate, "MMM dd, yyyy")}`}
-                        <CiCalendar />
+                        {range[0]?.startDate ? (
+                          <>
+                            {`${format(
+                              range[0].startDate,
+                              "MMM dd, yyyy"
+                            )} - ${format(range[0].endDate, "MMM dd, yyyy")}`}
+                            <RxCross2
+                              className="cancel-icon"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                resetDateRange();
+                              }}
+                            />
+                          </>
+                        ) : (
+                          <>
+                            Date
+                            <CiCalendar />
+                          </>
+                        )}
                       </button>
                       {showDateRangeCalendar && (
                         <div className="date-range-calendar">
@@ -509,7 +1000,7 @@ const SellerProfilePage = ({ params }) => {
                             editableDateInputs={true}
                             onChange={handleDateRangeChange}
                             moveRangeOnFirstSelection={false}
-                            ranges={state}
+                            ranges={range}
                           />
                         </div>
                       )}
@@ -521,33 +1012,38 @@ const SellerProfilePage = ({ params }) => {
                         { value: "live", label: "Live" },
                         { value: "pending", label: "Pending" },
                         { value: "inactive", label: "Inactive" },
+                        { value: "deleted", label: "Deleted" },
                       ]}
-                      value={selectedValue}
-                      onChange={setSelectedValue}
+                      value={selectedStatus}
+                      onChange={setSelectedStatus}
                       placeholder="Status"
                       searchable={false}
                     />
                   </div>
                   <div>
                     <CustomSelect
-                      options={[
-                        { value: "select", label: "select" },
-                        { value: "select-all", label: "Select All" },
-                      ]}
-                      value={selectedValue}
-                      onChange={setSelectedValue}
+                      options={actions}
+                      value={selectedAction}
+                      onChange={setSelectedAction}
                       placeholder="Actions"
                       searchable={false}
                     />
                   </div>
-                </div>
+                </div> */}
 
                 <table className="admintable">
                   <thead>
                     <tr>
-                      <td></td>
                       <th>
                         <div className="theader">
+                          <input
+                            onChange={() => handleSelectAll()}
+                            checked={selectAll}
+                            style={{
+                              display: `${!showCheckboxes ? "none" : ""}`,
+                            }}
+                            type="checkbox"
+                          />
                           <span>Product Name</span>
                           <RiExpandUpDownLine
                             onClick={() => handleSort("name")}
@@ -558,18 +1054,18 @@ const SellerProfilePage = ({ params }) => {
                         <div className="theader">
                           <span>Category</span>
                           <RiExpandUpDownLine
-                            onClick={() => handleSort("category")}
+                            onClick={() => handleSort("category_name")}
                           />
                         </div>
                       </th>
-                      <th>
+                      {/* <th>
                         <div className="theader">
                           <span>Date & Time</span>
                           <RiExpandUpDownLine
                             onClick={() => handleSort("date")}
                           />
                         </div>
-                      </th>
+                      </th> */}
                       <th>
                         <div className="theader">
                           <span>Status</span>
@@ -590,7 +1086,7 @@ const SellerProfilePage = ({ params }) => {
                         <div className="theader">
                           <span>Stock Level</span>
                           <RiExpandUpDownLine
-                            onClick={() => handleSort("stock")}
+                            onClick={() => handleSort("available_stocks")}
                           />
                         </div>
                       </th>
@@ -642,15 +1138,32 @@ const SellerProfilePage = ({ params }) => {
 
                         return (
                           <tr key={product.id}>
-                            <td>
-                              <input type="checkbox" />
-                            </td>
                             <td width={"300px"}>
-                              <div className="card-two">
-                                <img src={productImg} />
-                                <div>
-                                  <h4>{trimString(product.name, 60)}</h4>
-                                  <span>{product.code}</span>
+                              <div
+                                style={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: "10px",
+                                }}
+                              >
+                                <input
+                                  onChange={() => handleSelection(product.id)}
+                                  checked={product.checked}
+                                  style={{
+                                    display: `${!showCheckboxes ? "none" : ""}`,
+                                  }}
+                                  type="checkbox"
+                                />
+                                <div className="card-two">
+                                  <img src={productImg} />
+                                  <div>
+                                    <h4
+                                      onClick={() => handleSelectId(product.id)}
+                                    >
+                                      {trimString(product.name, 60)}
+                                    </h4>
+                                    <span>{product.code}</span>
+                                  </div>
                                 </div>
                               </div>
                             </td>
@@ -662,7 +1175,7 @@ const SellerProfilePage = ({ params }) => {
                                 bRadius="6px"
                               />
                             </td>
-                            <td>{product.date || "12 Sept, 2025 09:00AM"}</td>
+                            {/* <td>{product.date || "12 Sept, 2025 09:00AM"}</td> */}
                             <td>
                               {product.status === "out_of_stock" && (
                                 <BadgeWithIcon
@@ -685,6 +1198,28 @@ const SellerProfilePage = ({ params }) => {
                                     <RiCheckboxCircleFill
                                       style={{ fontSize: "16px" }}
                                     />
+                                  }
+                                />
+                              )}
+                              {product.status === "deleted" && (
+                                <BadgeWithIcon
+                                  text={cleanAndFormat(product.status)}
+                                  type="error"
+                                  color="rgba(251, 55, 72, 1)"
+                                  bRadius="6px"
+                                  icon={
+                                    <BiTrash style={{ fontSize: "16px" }} />
+                                  }
+                                />
+                              )}
+                              {product.status === "flagged_for_deletion" && (
+                                <BadgeWithIcon
+                                  text={cleanAndFormat(product.status)}
+                                  type="error"
+                                  color="rgba(251, 55, 72, 1)"
+                                  bRadius="6px"
+                                  icon={
+                                    <BiTrash style={{ fontSize: "16px" }} />
                                   }
                                 />
                               )}
@@ -712,7 +1247,16 @@ const SellerProfilePage = ({ params }) => {
                               />
                             </td>
                             <td>
-                              <TableOptions productId={product.id} />
+                              <TableOptionsInventory
+                                productId={product.id}
+                                checked={product.checked}
+                                onOpen={() => handleOpen(product.id)}
+                                onSelect={() => handleSelectProduct(product.id)}
+                                onFlag={() => handleShowFlagModal(product.id)}
+                                onDelete={() =>
+                                  handleShowDeleteModal(product.id)
+                                }
+                              />
                             </td>
                           </tr>
                         );
@@ -728,7 +1272,10 @@ const SellerProfilePage = ({ params }) => {
                 <Pagination
                   data={pagination}
                   onPageChange={(newPage) => {
-                    setCurrentPage(newPage);
+                    setQueryParams((prevParams) => ({
+                      ...prevParams,
+                      page: newPage,
+                    }));
                   }}
                 />
               </div>
