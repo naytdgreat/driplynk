@@ -67,6 +67,7 @@ import { useAuth } from "@/hooks/useAuth";
 import Loader from "../../../../../components/ui/loader";
 import { useForm } from "react-hook-form";
 import TableOptionsInventory from "../../../../../components/admin/tableOptionsInventory";
+import { BiTrash } from "react-icons/bi";
 
 async function getCategories() {
   try {
