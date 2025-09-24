@@ -21,6 +21,7 @@ const StockSettings = ({ onClose }) => {
   });
 
   const [loading, setLoading] = useState(false);
+  const [processing, setProcessing] = useState(false);
   const [error, setError] = useState(null);
   const [stockSettings, setStockSettings] = useState([]);
   const [formFields, setFormFields] = useState([]);
@@ -71,7 +72,7 @@ const StockSettings = ({ onClose }) => {
 
   const handleSubmit = async () => {
     try {
-      setLoading(true);
+      setProcessing(true);
       const formData = getValues();
 
       // Prepare data for API call
@@ -136,7 +137,7 @@ const StockSettings = ({ onClose }) => {
         heading: "Error",
       });
     } finally {
-      setLoading(false);
+      setProcessing(false);
     }
   };
 
@@ -290,7 +291,7 @@ const StockSettings = ({ onClose }) => {
               onClick={handleSubmit}
               disabled={!isFormValid() || Object.keys(errors).length > 0}
             >
-              {loading ? <Loader /> : "Save Settings"}
+              {processing ? <Loader margin="0px" /> : "Save Settings"}
             </button>
           </div>
         </div>

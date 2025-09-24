@@ -169,8 +169,10 @@ const Navigation = () => {
 
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [shouldRedirect, setShouldRedirect] = useState(false);
+  const [logoutProcessing, setLogoutProcessing] = useState(false);
 
   const handleLogout = () => {
+    setLogoutProcessing(true);
     dispatch(logoutUser());
     setShouldRedirect(true);
   };

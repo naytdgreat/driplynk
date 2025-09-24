@@ -180,14 +180,14 @@ const SellerProfilePage = ({ params }) => {
 
   const verifySeller = async () => {
     try {
-      const data = { user_ids: [parseInt(sellerId)], status: "verified" };
+      const data = { user_ids: [parseInt(seller.user_id)], status: "verified" };
       const response = await api.patch(
         `/dashboard/sellers-verification-status`,
         data
       );
       if (response.data.statusCode === 200) {
         addToast("Seller Verified", { type: "success" });
-        return true;
+        fetchSeller();
       }
     } catch (error) {
       addToast(error.response.data.message, {
@@ -285,50 +285,6 @@ const SellerProfilePage = ({ params }) => {
     }
   };
 
-  // const fetchProducts = async () => {
-  //   try {
-  //     setLoading(true);
-  //     const response = await api.get("/dashboard/products", {
-  //       params: queryParams,
-  //     });
-  //     const retrievedData = response?.data?.data || [];
-
-  //     // Add checked property directly to each product
-  //     const productsWithSelection = retrievedData.products.map((product) => ({
-  //       ...product,
-  //       checked: false,
-  //     }));
-
-  //     setProducts(
-  //       order
-  //         ? sortResult(productsWithSelection, sortBy, order)
-  //         : productsWithSelection
-  //     );
-
-  //     const paginationData = {
-  //       currentPage: retrievedData.pagination.current_page,
-  //       total: retrievedData.pagination.total,
-  //       hasNext: retrievedData.pagination.has_next,
-  //       hasPrev: retrievedData.pagination.has_prev,
-  //       perPage: retrievedData.pagination.per_page,
-  //       offset: retrievedData.pagination.offset,
-  //       lastPage: retrievedData.pagination.last_page,
-  //       totalPages: retrievedData.pagination.total_pages,
-  //     };
-
-  //     setPagination(paginationData);
-  //   } catch (error) {
-  //     console.error("Failed to fetch protected data:", error);
-  //     if (error.response.data.statusCode === 404) {
-  //       console.log("We have 404");
-  //       setProducts([]);
-  //     }
-  //     return error;
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-
   useEffect(() => {
     fetchProducts();
   }, [queryParams]);
@@ -424,6 +380,7 @@ const SellerProfilePage = ({ params }) => {
 
   const flagProduct = async () => {
     try {
+      st;
       const note = getValues("note");
       let response = null;
 
@@ -724,7 +681,6 @@ const SellerProfilePage = ({ params }) => {
               <div className="right">
                 <CustomSelect
                   options={[
-                    { value: "reject", label: "Reject Seller" },
                     { value: "suspend", label: "Suspend Seller" },
                     { value: "delete", label: "Delete Seller" },
                   ]}
@@ -749,7 +705,7 @@ const SellerProfilePage = ({ params }) => {
                       <RiStarSmileLine />
                       <h4>Verification Status</h4>
                     </header>
-                    {seller.status === "verified" &&
+                    {seller.verification_status === "verified" &&
                       seller.category === "SR" && (
                         <div className="verified">
                           <span>Verified</span>
@@ -777,7 +733,7 @@ const SellerProfilePage = ({ params }) => {
                           </div>
                         </div>
                       )}
-                    {seller.status === "verified" &&
+                    {seller.verification_status === "verified" &&
                       seller.category === "API" && (
                         <div className="verified">
                           <span>Verified</span>
@@ -805,7 +761,7 @@ const SellerProfilePage = ({ params }) => {
                           </div>
                         </div>
                       )}
-                    {seller.status !== "verified" && (
+                    {seller.verification_status !== "verified" && (
                       <div className="unverified">
                         <img src="/images/illustrations/unverified.png" />
                         <span>Verify brand</span>
