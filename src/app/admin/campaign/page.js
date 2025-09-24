@@ -23,6 +23,7 @@ import {
   calculateDateProgress,
   cleanAndFormat,
   formatDate,
+  formatToNumber,
   sortResult,
   trimString,
 } from "@/common/commonFunctions";
@@ -35,6 +36,7 @@ import { Toast, useToast } from "@/hooks/toast";
 import Backdrop from "../../../../components/ui/common/backdrop";
 import { useAuth } from "@/hooks/useAuth";
 import Loader from "../../../../components/ui/loader";
+import CampaignItem from "../../../../components/admin/campaignItem";
 
 const UserManagement = () => {
   const { isAuthenticated, user } = useAuth();
@@ -51,10 +53,10 @@ const UserManagement = () => {
   const [pagination, setPagination] = useState({});
   const [currentPage, setCurrentPage] = useState(1);
   const [campaignStatistics, setCampaignstatistics] = useState({
-    totalUsers: 0,
-    activeUsers: 0,
-    suspendedUsers: 0,
-    pendingUsers: 0,
+    totalSales: 0,
+    activeCampaigns: 0,
+    endedCampaigns: 0,
+    allTimeCampaigns: 0,
   });
 
   const fetchCampaignStatistics = async () => {
@@ -210,67 +212,87 @@ const UserManagement = () => {
   const [selectedAction, setSelectedAction] = useState(null);
   const [multiSelect, setMultiSelect] = useState(false);
 
-  const suspendUser = async () => {
+  const deleteCampaign = async () => {
     try {
-      if (multiSelect) {
-        const selectedIDs = () => {
-          return campaigns
+      let selectedIDs = [];
+      selectedId
+        ? (selectedIDs = [selectedId])
+        : (selectedIDs = campaigns
             .filter((campaign) => campaign.checked)
-            .map((campaign) => campaign.id);
-        };
-        const data = { user_ids: selectedIDs };
-        const response = await api.delete(`/dashboard/batch-campaigns`, {
-          data: data,
+            .map((campaign) => campaign.id));
+
+      console.log(selectedIDs);
+
+      if (selectedIDs.length > 0) {
+        // Delete campaigns sequentially
+        for (const selectedId of selectedIDs) {
+          const response = await api.patch(
+            `/dashboard/update-campaign-status/${selectedId}`,
+            { status: "deleted" }
+          );
+
+          if (response.data.data.statusCode !== 200) {
+            throw new Error(`Failed to delete campaign ${selectedId}`);
+          }
+        }
+
+        addToast(`Successfully deleted ${selectedIDs.length} campaign(s)`, {
+          type: "success",
         });
+
+        // Refresh the campaigns list
+        fetchCampaigns();
+
+        // Reset selection states
+        setShowCheckboxes(false);
+        setSelectedAction(null);
+        setMultiSelect(false);
+        setShowDeleteModal(false);
       } else {
-        const response = await api.delete(`/dashboard/userss/${selectedId}`);
-      }
-      const retrievedCarts = response?.data?.data?.carts || [];
-      if (response.data.data.statusCode === 200) {
-        addToast("User(s) deleted", { type: "success" });
-        setMultiSelect(null);
-        setSelectedId(null);
-        return true;
+        addToast("No campaign selected", { type: "error" });
+        setShowDeleteModal(false);
       }
     } catch (error) {
-      console.log(error.response.data.message);
-      addToast(error.response.data.message, {
+      console.log(error.response?.data?.message || error.message);
+      addToast("Failed to delete campaigns", {
         type: "error",
       });
     }
   };
 
-  const deleteCampaign = async () => {
-    try {
-      if (multiSelect) {
-        const selectedIDs = () => {
-          return campaigns
-            .filter((campaign) => campaign.checked)
-            .map((campaign) => campaign.id);
-        };
-        const data = { user_ids: selectedIDs() };
-        const response = await api.patch(`/patch/update-campaign-status`, {
-          data: data,
-        });
-      } else {
-        const response = await api.patch(
-          `/patch/update-campaign-status/${selectedId}`
-        );
-      }
-      const retrievedCarts = response?.data?.data?.carts || [];
-      if (response.data.data.statusCode === 200) {
-        addToast("User(s) deleted", { type: "success" });
-        setMultiSelect(null);
-        setSelectedId(null);
-        return true;
-      }
-    } catch (error) {
-      console.log(error.response.data.message);
-      addToast(error.response.data.message, {
-        type: "error",
-      });
-    }
+  const handleSingleDelete = (id) => {
+    setSelectedId(id);
+    setShowDeleteModal(true);
   };
+
+  const handleOpen = (id) => {
+    router.push(`/admin/campaign/${id}`);
+  };
+
+  // const handleSingleDelete = async (id) => {
+
+  //   try {
+  //     const response = await api.patch(`/patch/update-campaign-status/${id}`);
+
+  //     if (response.data.data.statusCode === 200) {
+  //       addToast("Campaign deleted successfully", { type: "success" });
+
+  //       // Remove the deleted campaign from the local state for immediate UI update
+  //       setCampaigns((prevCampaigns) =>
+  //         prevCampaigns.filter((campaign) => campaign.id !== id)
+  //       );
+
+  //       fetchCampaigns();
+  //       return true;
+  //     }
+  //   } catch (error) {
+  //     console.log(error.response?.data?.message || error.message);
+  //     addToast(error.response?.data?.message || "Failed to delete campaign", {
+  //       type: "error",
+  //     });
+  //     return false;
+  //   }
+  // };
 
   const [actions, setActions] = useState([
     { value: "select", label: "Select" },
@@ -280,38 +302,22 @@ const UserManagement = () => {
     },
   ]);
 
-  const handleSelection = (productId) => {
-    console.log(productId);
-
+  const handleSelection = (campaignId, isChecked) => {
     setCampaigns((prevCampaigns) => {
-      const updatedUsers = prevCampaigns.map((campaign) =>
-        campaign.id === productId
-          ? { ...campaign, checked: !campaign.checked }
+      const updatedCampaigns = prevCampaigns.map((campaign) =>
+        campaign.id === campaignId
+          ? { ...campaign, checked: isChecked }
           : campaign
       );
+
       // Get all checked campaigns
-      const checked = updatedUsers.filter((campaign) => campaign.checked);
-      if (checked.length > 0) {
-      }
-      setCheckedUsers(checked);
-      //
+      const checkedCampaigns = updatedCampaigns.filter(
+        (campaign) => campaign.checked
+      );
+      setCheckedUsers(checkedCampaigns);
 
-      return updatedUsers;
+      return updatedCampaigns;
     });
-  };
-
-  const handleOpen = (userId) => {
-    router.push(`/admin/campaign-management/${userId}`);
-  };
-
-  const handleSelectUser = (userId) => {
-    setShowCheckboxes(true);
-    handleSelection(userId);
-  };
-
-  const handleShowSuspend = (userId) => {
-    setSelectedId(userId);
-    setShowUserSuspend(true);
   };
 
   const handleShowDeleteModal = (userId) => {
@@ -320,23 +326,14 @@ const UserManagement = () => {
   };
 
   const handleSelectAll = () => {
-    if (selectAll) {
-      setCampaigns((prevCampaigns) =>
-        prevCampaigns.map((campaigns) => ({
-          ...campaigns,
-          checked: false,
-        }))
-      );
-      setSelectAll(false);
-    } else {
-      setCampaigns((prevCampaigns) =>
-        prevCampaigns.map((campaigns) => ({
-          ...campaigns,
-          checked: true,
-        }))
-      );
-      setSelectAll(true);
-    }
+    const newCheckedState = !selectAll;
+    setCampaigns((prevCampaigns) =>
+      prevCampaigns.map((campaign) => ({
+        ...campaign,
+        checked: newCheckedState,
+      }))
+    );
+    setSelectAll(newCheckedState);
   };
 
   useEffect(() => {
@@ -344,7 +341,7 @@ const UserManagement = () => {
       setShowCheckboxes(true);
     } else if (selectedAction === "select-all") {
       setShowCheckboxes(true);
-      //mark all
+      // Mark all campaigns as checked
       setCampaigns((prevCampaigns) =>
         prevCampaigns.map((campaign) => ({
           ...campaign,
@@ -363,6 +360,7 @@ const UserManagement = () => {
           checked: false,
         }))
       );
+      setSelectAll(false);
     }
   }, [selectedAction]);
 
@@ -408,7 +406,10 @@ const UserManagement = () => {
     }));
   }, [selectedRole, selectedStatus, range]);
 
-  console.log(campaigns);
+  const [showOptions, setShowOptions] = useState(false);
+  const toggleOptions = () => {
+    setShowOptions(!showOptions);
+  };
 
   return (
     <div className="admin">
@@ -435,7 +436,7 @@ const UserManagement = () => {
               <div className="summaries">
                 <div>
                   <span className="top">Total Sales</span>
-                  <h2>${campaignStatistics.totalSales}</h2>
+                  <h2>${formatToNumber(campaignStatistics.totalSales)}</h2>
                   <span className="stats-period">This month</span>
                 </div>
                 <div>
@@ -553,92 +554,14 @@ const UserManagement = () => {
                       }
 
                       return (
-                        <div className="campaign" key={campaign.id}>
-                          <div className="illustration">
-                            <img
-                              src={campaign.media[0]}
-                              alt="Campaign illustration"
-                            />
-                          </div>
-                          <div className="body">
-                            <div className="toggle">
-                              {showCheckboxes && (
-                                <input
-                                  type="checkbox"
-                                  checked={campaign.checked}
-                                  onChange={() => handleSelection(campaign.id)}
-                                />
-                              )}
-
-                              {campaign.status === "active" &&
-                                !showCheckboxes && (
-                                  <FaToggleOn className="on" />
-                                )}
-                              {campaign.status !== "active" &&
-                                !showCheckboxes && (
-                                  <RiToggleLine className="on" />
-                                )}
-
-                              <div className="options">
-                                <SlOptions />
-                                <div></div>
-                              </div>
-                            </div>
-                            <div className="title">
-                              <h4>{trimString(campaign.title, 60)}</h4>
-                              <Badge text={campaign.code} type="sky" />
-                              {campaign.external_link && (
-                                <span className="link">
-                                  <AiOutlineLink /> Linked
-                                </span>
-                              )}
-                            </div>
-                            <p>{campaign.description}</p>
-                            <div className="date">
-                              <div className="stock-level">
-                                <span>
-                                  Start Date: {formatDate(campaign.start_date)}
-                                </span>
-                                <span>
-                                  End Date: {formatDate(campaign.end_date)}
-                                </span>
-                              </div>
-                              <Progress
-                                progressBg="rgba(225, 228, 234, 1)"
-                                progressColor={pgColor}
-                                width={calculateDateProgress(
-                                  campaign.start_date,
-                                  campaign.end_date
-                                )}
-                              />
-                            </div>
-                            <div className="keynotes">
-                              <BulletWithBg
-                                pointColor="rgba(82, 88, 102, 1)"
-                                bgColor="transparent"
-                                text={cleanAndFormat(campaign.gender)}
-                                bRadius="6px"
-                                border="1px solid rgba(225, 228, 234, 1)"
-                              />
-                              <BulletWithBg
-                                pointColor="rgba(14, 18, 27, 1)"
-                                bgColor="rgba(242, 245, 248, 1)"
-                                text="Custom"
-                                bRadius="6px"
-                              />
-                              <BulletWithBg
-                                pointColor="rgba(0, 123, 255, 1)"
-                                bgColor="rgba(242, 245, 248, 1)"
-                                text="App & Email"
-                                bRadius="6px"
-                              />
-                            </div>
-                            <div className="use-count">
-                              <span>USED:</span>
-                              <span>{campaign.total_uses}</span>
-                            </div>
-                          </div>
-                        </div>
+                        <CampaignItem
+                          key={campaign.id}
+                          campaign={campaign}
+                          showCheckboxes={showCheckboxes}
+                          onSelect={handleSelection} // Just pass the function reference
+                          onOpen={handleOpen}
+                          onDelete={handleSingleDelete}
+                        />
                       );
                     })
                   ) : (

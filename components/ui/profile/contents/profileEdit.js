@@ -178,6 +178,7 @@ const ProfileEdit = () => {
           inputThumbnail="/images/icons/mail.svg"
           hasShow={false}
           errors={errors.email}
+          disabled={true}
           width="full"
           {...register("email", {
             required: "Email is required",

@@ -56,6 +56,7 @@ import SellerNavigation from "../../../../components/seller/navigation/sellerNav
 import { FaXTwitter } from "react-icons/fa6";
 import Backdrop from "../../../../components/ui/common/backdrop";
 import Loader from "../../../../components/ui/loader";
+import LoaderWithText from "../../../../components/ui/loaderWithText";
 
 const Dashboard = () => {
   const router = useRouter();
@@ -251,6 +252,8 @@ const Dashboard = () => {
 
   const [showAddProduct, setShowAddProduct] = useState(false);
   const [addType, setAddType] = useState("single");
+  const [processingAdd, setProcessingAdd] = useState(false);
+
   const handleAddSelection = () => {
     addType === "single" ? router.push("/seller/inventory/add-product") : null;
   };
@@ -824,7 +827,11 @@ const Dashboard = () => {
                   Cancel
                 </button>
                 <button className="blue" onClick={() => handleAddSelection()}>
-                  Continue
+                  {processingAdd ? (
+                    <LoaderWithText text={"Loading"} />
+                  ) : (
+                    "Continue"
+                  )}
                 </button>
               </div>
             </div>

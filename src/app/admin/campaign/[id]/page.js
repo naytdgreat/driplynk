@@ -305,8 +305,8 @@ const EditCampaignPage = ({ params }) => {
   const updateCampaign = async (formData) => {
     try {
       setLoading(true);
-      const response = await api.put(
-        `/dashboard/campaign/${campaignId}`,
+      const response = await api.patch(
+        `/dashboard/update-campaign/${campaignId}`,
         formData,
         {
           headers: {

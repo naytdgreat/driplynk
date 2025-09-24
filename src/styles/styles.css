@@ -1976,6 +1976,16 @@
   background-color: transparent;
   color: rgba(82, 88, 102, 1);
   border: 1px solid rgba(225, 228, 234, 1);
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+.action-modal > .btn-group > button.dcommit > span {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
 }
 .action-modal > .btn-group > button.blue {
   color: white;
@@ -3190,6 +3200,7 @@ hr {
   padding: 16px;
 }
 .campaign > .body > .toggle {
+  position: relative;
   display: flex;
   justify-content: space-between;
   margin-bottom: 10px;
@@ -3203,6 +3214,31 @@ hr {
 .campaign > .body > .toggle > svg.off {
   color: rgba(225, 228, 234, 1);
   font-size: 28px;
+}
+.campaign > .body > .toggle > .options {
+  position: relative;
+}
+.campaign > .body > .toggle > .options > div {
+  position: absolute;
+  top: 15px;
+  right: -3px;
+  background-color: white;
+  padding: 10px;
+  width: 120px;
+  border: 1px solid #eeeeee;
+  border-radius: 4px;
+}
+.campaign > .body > .toggle > .options > div > span {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 5px;
+  cursor: pointer;
+}
+.campaign > .body > .toggle > .options > div > span:hover {
+  color: #4d90fe;
+}
+.campaign > .body > .toggle > .options > div > span:last-child {
+  margin-bottom: 0px;
 }
 .campaign > .body > .title {
   display: flex;

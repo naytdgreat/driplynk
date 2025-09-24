@@ -96,6 +96,7 @@ import RadioLabeled from "../../../../../components/ui/forms/radioLabeled";
 import { LuDelete } from "react-icons/lu";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import Loader from "../../../../../components/ui/loader";
+import LoaderWithText from "../../../../../components/ui/loaderWithText";
 
 async function getCategories() {
   try {
@@ -130,74 +131,6 @@ const UpdateProductPage = ({ params }) => {
   const [categories, setCategories] = useState([]);
   const [subCategories, setSubCategories] = useState([]);
   const [product, setProduct] = useState(null);
-
-  // Canvas-based approach for image conversion
-  const urlToFile = (url, filename) => {
-    return new Promise((resolve, reject) => {
-      const img = new Image();
-      img.crossOrigin = "Anonymous"; // This allows loading images from other domains
-
-      img.onload = function () {
-        try {
-          const canvas = document.createElement("canvas");
-          canvas.width = img.width;
-          canvas.height = img.height;
-
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, img.width, img.height);
-
-          canvas.toBlob(
-            (blob) => {
-              if (blob) {
-                const file = new File([blob], filename, { type: "image/jpeg" });
-                resolve(file);
-              } else {
-                reject(new Error("Canvas to Blob conversion failed"));
-              }
-            },
-            "image/jpeg",
-            0.9
-          );
-        } catch (error) {
-          reject(new Error("Canvas drawing error: " + error.message));
-        }
-      };
-
-      img.onerror = function () {
-        reject(new Error("Failed to load image"));
-      };
-
-      // Add a timestamp to bypass cache and CORS issues
-      img.src =
-        url + (url.includes("?") ? "&" : "?") + "t=" + new Date().getTime();
-    });
-  };
-
-  // XHR fallback function
-  // const fetchImageWithXHR = (url, filename) => {
-  //   return new Promise((resolve, reject) => {
-  //     const xhr = new XMLHttpRequest();
-  //     xhr.open("GET", url, true);
-  //     xhr.responseType = "blob";
-  //     xhr.withCredentials = false;
-
-  //     xhr.onload = function () {
-  //       if (this.status === 200) {
-  //         const blob = this.response;
-  //         const file = new File([blob], filename, { type: blob.type });
-  //         resolve(file);
-  //       } else {
-  //         reject(new Error(`Failed to load image: ${this.status}`));
-  //       }
-  //     };
-
-  //     xhr.onerror = function () {
-  //       reject(new Error("Network error occurred while loading image"));
-  //     };
-
-  //     xhr.send();
-  //   });
-  // };
 
   const fetchProduct = async () => {
     try {
@@ -235,67 +168,6 @@ const UpdateProductPage = ({ params }) => {
               let mainImageFile = null;
               const sideImageFiles = [];
 
-              // Convert main image if it exists
-              if (variant.images.main_image) {
-                try {
-                  mainImageFile = await urlToFile(
-                    variant.images.main_image,
-                    `main_image_${variant.variant_id || variantIndex}.jpg`
-                  );
-                } catch (error) {
-                  console.warn(
-                    "Failed to convert main image using canvas:",
-                    error
-                  );
-                  mainImageFile = null;
-
-                  // Fallback: Try the XMLHttpRequest approach if canvas fails
-                  // try {
-                  //   mainImageFile = await fetchImageWithXHR(
-                  //     variant.images.main_image,
-                  //     `main_image_${variant.variant_id || variantIndex}.jpg`
-                  //   );
-                  // } catch (xhrError) {
-                  //   console.warn("XHR fallback also failed:", xhrError);
-                  // }
-                }
-              }
-
-              // Convert side images
-              for (const [
-                imgIndex,
-                img,
-              ] of variant.images.side_images.entries()) {
-                try {
-                  const file = await urlToFile(
-                    img,
-                    `side_image_${
-                      variant.variant_id || variantIndex
-                    }_${imgIndex}.jpg`
-                  );
-                  sideImageFiles.push(file);
-                } catch (error) {
-                  console.warn(
-                    "Failed to convert side image using canvas:",
-                    error
-                  );
-
-                  // // Fallback: Try the XMLHttpRequest approach
-                  // try {
-                  //   const file = await fetchImageWithXHR(
-                  //     img,
-                  //     `side_image_${
-                  //       variant.variant_id || variantIndex
-                  //     }_${imgIndex}.jpg`
-                  //   );
-                  //   sideImageFiles.push(file);
-                  // } catch (xhrError) {
-                  //   console.warn("XHR fallback also failed:", xhrError);
-                  //   sideImageFiles.push(null);
-                  // }
-                }
-              }
-
               formattedVariants.push({
                 variant_id: variant.variant_id,
                 color: variant.color,
@@ -306,13 +178,11 @@ const UpdateProductPage = ({ params }) => {
                     file: mainImageFile,
                     preview: variant.images.main_image,
                     existing: variant.images.main_image,
-                    isConverted: !!mainImageFile,
                   },
                   side_images: variant.images.side_images.map((img, index) => ({
                     file: sideImageFiles[index] || null,
                     preview: img,
                     existing: img,
-                    isConverted: !!sideImageFiles[index],
                   })),
                 },
                 available_sizes: variant.available_sizes,
@@ -520,23 +390,98 @@ const UpdateProductPage = ({ params }) => {
     reader.readAsDataURL(file);
   };
 
-  const removeImage = (imageType, sideImageIndex = null) => {
-    const updatedVariants = [...variants];
-
-    if (imageType === "main_image") {
-      updatedVariants[currentVariant].images.main_image = {
-        file: null,
-        preview: "",
-        existing: "",
-      };
-    } else if (imageType === "side_image") {
-      updatedVariants[currentVariant].images.side_images.splice(
-        sideImageIndex,
-        1
+  const deleteImage = async (imageUrl, variantId) => {
+    try {
+      const response = await api.delete(
+        `/retailer/product-image/${variantId}`,
+        {
+          data: { image_url: imageUrl },
+        }
       );
-    }
 
-    setVariants(updatedVariants);
+      if (response.data.statusCode === 200) {
+        return true;
+      } else {
+        return false;
+      }
+    } catch (error) {
+      console.error("Error deleting image:", error);
+      return false;
+    }
+  };
+
+  const removeImage = async (imageType, sideImageIndex = null) => {
+    const updatedVariants = [...variants];
+    const currentVariantData = updatedVariants[currentVariant];
+
+    try {
+      if (imageType === "main_image") {
+        if (currentVariantData.images.main_image.existing) {
+          // Delete existing image from server
+          const success = await deleteImage(
+            currentVariantData.images.main_image.existing,
+            currentVariantData.variant_id
+          );
+
+          if (success) {
+            updatedVariants[currentVariant].images.main_image = {
+              file: null,
+              preview: "",
+              existing: "",
+            };
+          } else {
+            addToast("Failed to delete main image from server", {
+              type: "error",
+            });
+            return; // Don't proceed if deletion failed
+          }
+        } else {
+          // Just remove locally uploaded image
+          updatedVariants[currentVariant].images.main_image = {
+            file: null,
+            preview: "",
+            existing: "",
+          };
+        }
+      } else if (imageType === "side_image") {
+        if (sideImageIndex !== null) {
+          const sideImage =
+            currentVariantData.images.side_images[sideImageIndex];
+
+          if (sideImage.existing) {
+            // Delete existing image from server
+            const success = await deleteImage(
+              sideImage.existing,
+              currentVariantData.variant_id
+            );
+
+            if (success) {
+              updatedVariants[currentVariant].images.side_images.splice(
+                sideImageIndex,
+                1
+              );
+            } else {
+              addToast("Failed to delete side image from server", {
+                type: "error",
+              });
+              return; // Don't proceed if deletion failed
+            }
+          } else {
+            // Just remove locally uploaded image
+            updatedVariants[currentVariant].images.side_images.splice(
+              sideImageIndex,
+              1
+            );
+          }
+        }
+      }
+
+      setVariants(updatedVariants);
+      addToast("Image removed successfully", { type: "success" });
+    } catch (error) {
+      console.error("Error removing image:", error);
+      addToast("Error removing image", { type: "error" });
+    }
   };
 
   // Size selection
@@ -720,6 +665,37 @@ const UpdateProductPage = ({ params }) => {
       });
     };
   }, [variants]);
+
+  const handleShowDeleteModal = (productId) => {
+    setSelectedId(productId);
+    setShowDeleteModal(true);
+  };
+
+  const [deleting, setDeleting] = useState(false);
+
+  const deleteProduct = async () => {
+    try {
+      setDeleting(true);
+      const response = await api.delete(`/retailer/product/${productId}`);
+
+      if (response.data.statusCode === 200) {
+        addToast("Product deleted", { type: "success" });
+        setTimeout(() => {
+          //setShowDeleteModal(false);
+          router.push("/seller/inventory");
+        }, 1000);
+
+        return true;
+      }
+    } catch (error) {
+      console.log(error.response.data.message);
+      addToast(error.response.data.message, {
+        type: "error",
+      });
+    } finally {
+      setDeleting(true);
+    }
+  };
 
   if (loading) {
     return (
@@ -1181,6 +1157,41 @@ const UpdateProductPage = ({ params }) => {
           </div>
         </div>
       </main>
+
+      {showDeleteModal && (
+        <div className={`cart-remove show`}>
+          <Backdrop />
+          <div style={{ left: "0px" }} className="action-container">
+            <div className="action-modal">
+              <div className="body">
+                <div>
+                  <span className="orange">
+                    <IoWarning />
+                  </span>
+                </div>
+                <h4>Delete Product</h4>
+
+                <p
+                  style={{ color: "rgba(82, 88, 102, 1)", marginBottom: "5px" }}
+                >
+                  Are you sure you want to delete this product?
+                </p>
+              </div>
+              <div className="btn-group">
+                <button
+                  className="dcancel"
+                  onClick={() => setShowDeleteModal(false)}
+                >
+                  Cancel
+                </button>
+                <button className="dcommit" onClick={deleteProduct}>
+                  {deleting ? <LoaderWithText text="Deleting" /> : " Confirm"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       <Toast toasts={toasts} removeToast={removeToast} />
     </div>
