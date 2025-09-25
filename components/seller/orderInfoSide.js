@@ -197,13 +197,12 @@ const OrderInfoSideSeller = ({ orderId, onClose }) => {
                   )}
                   {order.order_info.order_status === "shipped" && (
                     <BulletWithBg
-                      pointColor="rgba(255, 132, 71, 1)"
-                      bgColor="rgba(255, 241, 235, 1)"
+                      pointColor="rgba(31, 193, 107, 1)"
+                      bgColor="rgba(224, 250, 236, 1)"
                       text={cleanAndFormat(order.order_info.order_status)}
                       bRadius="6px"
                     />
                   )}
-
                   <button
                     onClick={() =>
                       processOrder(

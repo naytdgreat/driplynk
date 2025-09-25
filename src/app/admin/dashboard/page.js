@@ -641,9 +641,11 @@ const Dashboard = () => {
 
                             <td>{formatDate(date)}</td>
                             <td>
-                              {seller.status === "unverified" && (
+                              {seller.verification_status === "unverified" && (
                                 <BadgeWithIcon
-                                  text={cleanAndFormat(seller.status)}
+                                  text={cleanAndFormat(
+                                    seller.verification_status
+                                  )}
                                   type="error"
                                   color="rgba(251, 55, 72, 1)"
                                   bRadius="6px"
@@ -652,9 +654,11 @@ const Dashboard = () => {
                                   }
                                 />
                               )}
-                              {seller.status === "pending" && (
+                              {seller.verification_status === "pending" && (
                                 <BadgeWithIcon
-                                  text={cleanAndFormat(seller.status)}
+                                  text={cleanAndFormat(
+                                    seller.verification_status
+                                  )}
                                   type="warning"
                                   color="rgba(255, 132, 71, 1)"
                                   bRadius="6px"
@@ -663,9 +667,11 @@ const Dashboard = () => {
                                   }
                                 />
                               )}
-                              {seller.status === "verified" && (
+                              {seller.verification_status === "verified" && (
                                 <BadgeWithIcon
-                                  text={cleanAndFormat(seller.status)}
+                                  text={cleanAndFormat(
+                                    seller.verification_status
+                                  )}
                                   type="success"
                                   color="rgba(31, 193, 107, 1)"
                                   bRadius="6px"
@@ -919,9 +925,13 @@ const Dashboard = () => {
                             <Badge
                               type={
                                 order.order_status === "paid"
-                                  ? "success"
+                                  ? "sky"
                                   : order.order_status === "pending"
                                   ? "warning"
+                                  : order.order_status === "delivered"
+                                  ? "success"
+                                  : order.order_status === "shipped"
+                                  ? "success"
                                   : "danger"
                               }
                               text={`${cleanAndFormat(order.order_status)}`}

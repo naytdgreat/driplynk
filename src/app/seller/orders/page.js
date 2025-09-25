@@ -550,7 +550,15 @@ const OrdersPage = () => {
                                   bRadius="6px"
                                 />
                               )}
-                              {order.order_status === "paid" && (
+                              {order.order_status === "delivered" && (
+                                <BulletWithBg
+                                  pointColor="rgba(31, 193, 107, 1)"
+                                  bgColor="rgba(224, 250, 236, 1)"
+                                  text={cleanAndFormat(order.order_status)}
+                                  bRadius="6px"
+                                />
+                              )}
+                              {order.order_status === "shipped" && (
                                 <BulletWithBg
                                   pointColor="rgba(31, 193, 107, 1)"
                                   bgColor="rgba(224, 250, 236, 1)"
@@ -566,7 +574,7 @@ const OrdersPage = () => {
                                   bRadius="6px"
                                 />
                               )}
-                              {order.order_status === "new_order" && (
+                              {order.order_status === "paid" && (
                                 <BulletWithBg
                                   pointColor="rgba(0, 123, 255, 1)"
                                   bgColor="rgba(229, 242, 255, 1)"

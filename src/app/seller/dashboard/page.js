@@ -157,6 +157,7 @@ const Dashboard = () => {
           status: "all",
           page: 1,
           per_page: 4,
+          limit: 4,
         },
       });
       const retrievedData = response?.data?.data || [];
@@ -659,9 +660,13 @@ const Dashboard = () => {
                             <Badge
                               type={
                                 order.order_status === "paid"
-                                  ? "success"
+                                  ? "sky"
                                   : order.order_status === "pending"
                                   ? "warning"
+                                  : order.order_status === "delivered"
+                                  ? "success"
+                                  : order.order_status === "shipped"
+                                  ? "success"
                                   : "danger"
                               }
                               text={`${cleanAndFormat(order.order_status)}`}
