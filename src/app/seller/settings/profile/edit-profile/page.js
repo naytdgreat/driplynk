@@ -2,7 +2,7 @@
 
 import "../../../../../../src/styles/styles.css";
 import { useState, useEffect, act } from "react";
-import { useRouter } from "next/navigation";
+import { permanentRedirect, useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import AdminProfileSidebar from "../../../../../../components/seller/settings/sidebars/profileSidebar";
 import AdminProfileEdit from "../../../../../../components/seller/settings/content/profile/profileEdit";
@@ -14,11 +14,14 @@ const EditProfile = () => {
   const { isAuthenticated, user } = useAuth();
   const router = useRouter();
   useEffect(() => {
-    if (!isAuthenticated) router.push("/login"); //redirect to login
-    if (!user.roles.includes("admin")) router.push("/"); //redirect to user page
-  }, [router]);
-
-  // Rest of your code...
+    if (user) {
+      if (!user.roles.includes("retailer")) {
+        permanentRedirect("/");
+      }
+    } else {
+      permanentRedirect("/");
+    }
+  }, []);
 
   return (
     <div className="admin">

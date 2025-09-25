@@ -10,7 +10,7 @@ import {
   selectActiveProfileContent,
 } from "@/redux/selectors/uiSelectors";
 
-import { useRouter } from "next/navigation";
+import { permanentRedirect, useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import InformationSidebar from "../../../../../../components/seller/settings/sidebars/informationSidebar";
 import { BiArrowBack } from "react-icons/bi";
@@ -21,11 +21,14 @@ const EditProfile = () => {
   const { isAuthenticated, user } = useAuth();
   const router = useRouter();
   useEffect(() => {
-    if (!isAuthenticated) router.push("/login"); //redirect to login
-    if (!user.roles.includes("admin")) router.push("/"); //redirect to user page
-  }, [router]);
-
-  // Rest of your code...
+    if (user) {
+      if (!user.roles.includes("retailer")) {
+        permanentRedirect("/");
+      }
+    } else {
+      permanentRedirect("/");
+    }
+  }, []);
 
   return (
     <div className="admin">

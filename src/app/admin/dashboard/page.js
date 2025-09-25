@@ -1,23 +1,9 @@
 "use client";
 import Link from "next/link";
 import "../../../styles/admin.css";
-import { PiCalendarBlank, PiCubeLight } from "react-icons/pi";
-import { BiExpandVertical, BiFontSize } from "react-icons/bi";
-import { MdArrowForwardIos } from "react-icons/md";
-import {
-  RiCheckboxCircleFill,
-  RiCheckLine,
-  RiLayoutGridLine,
-} from "react-icons/ri";
-import { PiUsersThree } from "react-icons/pi";
-import { CgLock, CgNotes } from "react-icons/cg";
-import { RiReceiptLine } from "react-icons/ri";
-import { RiMegaphoneLine } from "react-icons/ri";
-import { RiSettings2Line } from "react-icons/ri";
-import { PiHeadphones } from "react-icons/pi";
-import Input from "../../../../components/ui/forms/input";
-import { TbNotification } from "react-icons/tb";
-import { FaCaretDown } from "react-icons/fa";
+import { PiCubeLight } from "react-icons/pi";
+import { RiCheckboxCircleFill } from "react-icons/ri";
+
 import { HiOutlinePlusSmall } from "react-icons/hi2";
 import { RiStarSmileLine } from "react-icons/ri";
 import { BsFileEarmarkBarGraph } from "react-icons/bs";
@@ -50,7 +36,7 @@ import {
   sortResult,
   trimString,
 } from "@/common/commonFunctions";
-import { useRouter } from "next/navigation";
+import { permanentRedirect, useRouter } from "next/navigation";
 import { IoWarning } from "react-icons/io5";
 import { MdError } from "react-icons/md";
 import AddSeller from "../../../../components/admin/addSeller";
@@ -61,10 +47,16 @@ import Loader from "../../../../components/ui/loader";
 const Dashboard = () => {
   const router = useRouter();
   const { isAuthenticated, user } = useAuth();
+
   useEffect(() => {
-    if (!isAuthenticated) router.push("/login"); //redirect to login
-    if (!user.roles.includes("admin")) router.push("/"); //redirect to user page
-  }, [router]);
+    if (user) {
+      if (!user.roles.includes("admin")) {
+        permanentRedirect("/");
+      }
+    } else {
+      permanentRedirect("/");
+    }
+  }, []);
 
   const [loading, setLoading] = useState(false);
   const [salesGrowthLoading, setSalesGrowthLoading] = useState(false);

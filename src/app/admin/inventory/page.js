@@ -38,7 +38,7 @@ import Backdrop from "../../../../components/ui/common/backdrop";
 import { Toast, useToast } from "@/hooks/toast";
 import { useForm } from "react-hook-form";
 import { BiTrash } from "react-icons/bi";
-import { useRouter } from "next/navigation";
+import { permanentRedirect, useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import Loader from "../../../../components/ui/loader";
 
@@ -60,9 +60,14 @@ const Inventory = () => {
   const { isAuthenticated, user } = useAuth();
   const router = useRouter();
   useEffect(() => {
-    if (!isAuthenticated) router.push("/login"); //redirect to login
-    if (!user.roles.includes("admin")) router.push("/"); //redirect to user page
-  }, [router]);
+    if (user) {
+      if (!user.roles.includes("admin")) {
+        permanentRedirect("/");
+      }
+    } else {
+      permanentRedirect("/");
+    }
+  }, []);
 
   const { toasts, addToast, removeToast } = useToast();
   const [loading, setLoading] = useState(false);

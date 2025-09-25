@@ -64,7 +64,7 @@ import { IoWarning } from "react-icons/io5";
 import { MdError } from "react-icons/md";
 import PaymentInfoSide from "../../../../components/admin/paymentInfo";
 import { useForm } from "react-hook-form";
-import { useRouter } from "next/navigation";
+import { permanentRedirect, useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import Loader from "../../../../components/ui/loader";
 
@@ -72,9 +72,14 @@ const PaymentsPage = () => {
   const { isAuthenticated, user } = useAuth();
   const router = useRouter();
   useEffect(() => {
-    if (!isAuthenticated) router.push("/login"); //redirect to login
-    if (!user.roles.includes("admin")) router.push("/"); //redirect to user page
-  }, [router]);
+    if (user) {
+      if (!user.roles.includes("admin")) {
+        permanentRedirect("/");
+      }
+    } else {
+      permanentRedirect("/");
+    }
+  }, []);
 
   const [loading, setLoading] = useState(false);
   const [statsLoading, setStatsLoading] = useState(false);

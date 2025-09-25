@@ -28,10 +28,14 @@ const EditProfile = () => {
   const router = useRouter();
   const { isAuthenticated, user } = useAuth();
   useEffect(() => {
-    if (!isAuthenticated) {
-      router.push("/login"); //if not logged in redirect to login page
+    if (user) {
+      if (!user.roles.includes("retailer")) {
+        permanentRedirect("/");
+      }
+    } else {
+      permanentRedirect("/");
     }
-  }, [isAuthenticated, router]);
+  }, []);
 
   const { toasts, addToast, removeToast } = useToast();
   const [isLoading, setIsLoading] = useState(false); // Added loading state

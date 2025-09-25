@@ -62,7 +62,7 @@ import Pagination from "../../../../components/admin/pagination";
 import AdminSidebar from "../../../../components/admin/sidebar/sidebar";
 import { IoWarning } from "react-icons/io5";
 import { MdError } from "react-icons/md";
-import { useRouter } from "next/navigation";
+import { permanentRedirect, useRouter } from "next/navigation";
 import AddSeller from "../../../../components/admin/addSeller";
 import TableOptionsSellers from "../../../../components/admin/tableOptionsSellers";
 import Backdrop from "../../../../components/ui/common/backdrop";
@@ -74,9 +74,14 @@ const SellersListPage = () => {
   const router = useRouter();
   const { isAuthenticated, user } = useAuth();
   useEffect(() => {
-    if (!isAuthenticated) router.push("/login"); //redirect to login
-    if (!user.roles.includes("admin")) router.push("/"); //redirect to user page
-  }, [router]);
+    if (user) {
+      if (!user.roles.includes("admin")) {
+        permanentRedirect("/");
+      }
+    } else {
+      permanentRedirect("/");
+    }
+  }, []);
 
   const { toasts, addToast, removeToast } = useToast();
   const [loading, setLoading] = useState(false);

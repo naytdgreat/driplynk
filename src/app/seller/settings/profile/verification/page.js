@@ -10,7 +10,7 @@ import {
   selectActiveProfileContent,
 } from "@/redux/selectors/uiSelectors";
 
-import { useRouter } from "next/navigation";
+import { permanentRedirect, useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import { Toast, useToast } from "@/hooks/toast";
 import AdminProfileSidebar from "../../../../../../components/seller/settings/sidebars/profileSidebar";
@@ -32,11 +32,15 @@ const SellerVerification = () => {
   const { isAuthenticated, user } = useAuth();
   const router = useRouter();
   useEffect(() => {
-    if (!isAuthenticated) router.push("/login"); //redirect to login
-    if (!user.roles.includes("admin")) router.push("/"); //redirect to user page
-  }, [router]);
+    if (user) {
+      if (!user.roles.includes("retailer")) {
+        permanentRedirect("/");
+      }
+    } else {
+      permanentRedirect("/");
+    }
+  }, []);
 
-  // Rest of your code...
   const [userAvatar, setUserAvatar] = useState(null);
 
   const [loading, setLoading] = useState(true);

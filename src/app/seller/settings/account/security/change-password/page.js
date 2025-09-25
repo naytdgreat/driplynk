@@ -4,7 +4,7 @@ import "../../../../../../../src/styles/styles.css";
 import "../../../../../../../src/styles/login.css";
 import { useState, useEffect, act } from "react";
 
-import { useRouter } from "next/navigation";
+import { permanentRedirect, useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 
 import AdminAccountSidebar from "../../../../../../../components/seller/settings/sidebars/accountSidebar";
@@ -22,9 +22,14 @@ const EditProfile = () => {
   const { isAuthenticated, user } = useAuth();
   const router = useRouter();
   useEffect(() => {
-    if (!isAuthenticated) router.push("/login"); //redirect to login
-    if (!user.roles.includes("admin")) router.push("/"); //redirect to user page
-  }, [router]);
+    if (user) {
+      if (!user.roles.includes("retailer")) {
+        permanentRedirect("/");
+      }
+    } else {
+      permanentRedirect("/");
+    }
+  }, []);
 
   const { toasts, addToast, removeToast } = useToast();
   const [isLoading, setIsLoading] = useState(false); // Added loading state
