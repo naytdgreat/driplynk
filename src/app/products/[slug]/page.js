@@ -1,6 +1,7 @@
 // app/products/[slug]/page.js
 import { notFound } from "next/navigation";
 import ProductDetail from "../../../../components/ui/products/productDetails";
+import { use } from "react";
 
 async function getProduct(slug) {
   try {
@@ -18,7 +19,8 @@ async function getProduct(slug) {
 }
 
 export default async function ProductPage({ params }) {
-  const product = await getProduct(params.slug);
+  const { slug } = use(params);
+  const product = await getProduct(slug);
   if (!product) {
     notFound();
   }

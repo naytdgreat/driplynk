@@ -17,22 +17,24 @@ import {
 import SettingsSidebar from "../../../../components/ui/profile/sidebars/settingsSidebar";
 import InformationSidebar from "../../../../components/ui/profile/sidebars/informationSidebar";
 import ThreeDAvatar from "../../../../components/ui/profile/contents/threeDAvatar";
-import { useRouter } from "next/navigation";
+import { permanentRedirect, useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import Link from "next/link";
 import ProfileTabs from "../../../../components/ui/profile/profileTabs";
 import api from "@/api/api";
 import Loader from "../../../../components/ui/loader";
+import { Toast, useToast } from "@/hooks/toast";
 
 const ThreeDAvatarPage = () => {
+  const { toasts, addToast, removeToast } = useToast();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const { isAuthenticated, user } = useAuth();
   useEffect(() => {
     if (!isAuthenticated) {
-      router.push("/login"); //if not logged in redirect to login page
+      permanentRedirect("/login"); //if not logged in redirect to login page
     }
-  }, [isAuthenticated, router]);
+  }, [isAuthenticated]);
 
   const dispatch = useDispatch();
   const activeProfileTab = useSelector(selectActiveProfileTab);
@@ -50,7 +52,13 @@ const ThreeDAvatarPage = () => {
       const retrievedInfo = response?.data?.data || [];
       setBodyData(retrievedInfo.body_data);
     } catch (error) {
-      return error;
+      if (error.response.data.statusCode === 400) {
+        addToast(error.response.data.message, {
+          type: "error",
+          heading: "Email not verified",
+        });
+      }
+      return;
     } finally {
       setLoading(false);
     }
@@ -88,6 +96,7 @@ const ThreeDAvatarPage = () => {
           {loading ? <Loader /> : <ThreeDAvatar bodyData={bodyData} />}
         </div>
       </div>
+      <Toast toasts={toasts} removeToast={removeToast} />
     </div>
   );
 };

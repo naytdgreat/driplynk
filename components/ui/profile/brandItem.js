@@ -89,7 +89,7 @@ const BrandItem = ({ brand, onRemove }) => {
               }
               alt="Brand Logo"
             />
-            <h4>{brand.name}</h4>
+            <h4>{brand.name ? brand.name : `Seller ${brand.id}`}</h4>
           </div>
           <TbShoppingBagX onClick={handleRemoval} />
         </div>

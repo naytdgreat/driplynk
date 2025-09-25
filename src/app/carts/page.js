@@ -1,7 +1,7 @@
 "use client";
 import "../../../src/styles/styles.css";
 import Navigation from "../../../components/ui/common/navigation/navigation";
-import { useRouter } from "next/navigation";
+import { permanentRedirect, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import Backdrop from "../../../components/ui/common/backdrop";
 import { Toast, useToast } from "@/hooks/toast";
@@ -15,9 +15,9 @@ const Carts = () => {
   const { isAuthenticated, user } = useAuth();
   useEffect(() => {
     if (!isAuthenticated) {
-      router.push("/login"); //if not logged in redirect to login page
+      permanentRedirect("/login"); //if not logged in redirect to login page
     }
-  }, [isAuthenticated, router]);
+  }, [isAuthenticated]);
 
   const { toasts, addToast, removeToast } = useToast();
   const [myCarts, setMyCarts] = useState([]);
@@ -52,6 +52,7 @@ const Carts = () => {
       }
     } catch (error) {
       //show login modal
+      console.log(error);
     } finally {
       setLoading(false);
     }

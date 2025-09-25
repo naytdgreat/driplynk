@@ -17,7 +17,7 @@ import {
 import SettingsSidebar from "../../../../components/ui/profile/sidebars/settingsSidebar";
 import InformationSidebar from "../../../../components/ui/profile/sidebars/informationSidebar";
 import FavBrands from "../../../../components/ui/profile/contents/favBrands";
-import { useRouter } from "next/navigation";
+import { permanentRedirect, useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import Link from "next/link";
 import ProfileTabs from "../../../../components/ui/profile/profileTabs";
@@ -27,9 +27,9 @@ const EditProfile = () => {
   const { isAuthenticated, user } = useAuth();
   useEffect(() => {
     if (!isAuthenticated) {
-      router.push("/login"); //if not logged in redirect to login page
+      permanentRedirect("/login"); //if not logged in redirect to login page
     }
-  }, [isAuthenticated, router]);
+  }, [isAuthenticated]);
 
   const dispatch = useDispatch();
   const activeProfileTab = useSelector(selectActiveProfileTab);
