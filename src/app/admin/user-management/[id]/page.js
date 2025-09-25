@@ -28,7 +28,7 @@ import { RiExpandUpDownLine } from "react-icons/ri";
 import BulletWithBg from "../../../../../components/ui/common/bulletWithBg";
 import BadgeWithIcon from "../../../../../components/ui/common/badgeWithIcon";
 import { PiIntersectThreeLight } from "react-icons/pi";
-import { TbPointFilled } from "react-icons/tb";
+import { TbPointFilled, TbTrash } from "react-icons/tb";
 import { BsJournalText } from "react-icons/bs";
 import { FaRegCircle } from "react-icons/fa";
 import { CiCalendar } from "react-icons/ci";
