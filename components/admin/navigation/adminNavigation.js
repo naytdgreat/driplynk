@@ -24,12 +24,10 @@ import AdminNotifications from "../settings/content/account/adminNotifications";
 
 const AdminNavigation = () => {
   const { isAuthenticated, user } = useAuth();
-  console.log(user);
   const dispatch = useDispatch();
   const activeTheme = useSelector(selectActiveTheme);
   const toggleTheme = () => {
     dispatch(setActiveTheme(activeTheme === "dark" ? "light" : "dark"));
-    console.log(activeTheme);
   };
 
   const router = useRouter();

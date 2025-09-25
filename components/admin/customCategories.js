@@ -21,7 +21,6 @@ async function getCategories() {
     }
     return await response.json();
   } catch (error) {
-    console.error("Error fetching categories:", error);
     throw error;
   }
 }

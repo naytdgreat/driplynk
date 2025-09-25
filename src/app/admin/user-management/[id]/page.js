@@ -102,7 +102,6 @@ const OrdersPage = ({ params }) => {
       setUserInfo(retrievedData);
       setAddresses(retrievedAddresses);
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       return error;
     } finally {
       setUserLoading(false);
@@ -130,7 +129,6 @@ const OrdersPage = ({ params }) => {
         return true;
       }
     } catch (error) {
-      console.log(error.response.data.message);
       addToast(error.response.data.message, {
         type: "error",
       });
@@ -141,8 +139,6 @@ const OrdersPage = ({ params }) => {
     try {
       const data = { user_ids: [userId], status: "deleted" };
       const response = await api.patch(`/dashboard/users-status`, data);
-
-      console.log(response);
 
       if (response.data.statusCode === 200) {
         addToast("User deleted", { type: "success" });
@@ -199,7 +195,6 @@ const OrdersPage = ({ params }) => {
         },
       });
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       return error;
     } finally {
       setStatsLoading(false);
@@ -239,7 +234,6 @@ const OrdersPage = ({ params }) => {
       };
       setPagination(paginationData);
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       if (error.response.data.statusCode === 404) {
         setOrders([]);
       }
@@ -254,7 +248,6 @@ const OrdersPage = ({ params }) => {
   }, [queryParams]);
 
   const handleSort = (selSortBy) => {
-    console.log(sortBy, selSortBy);
     if (sortBy === selSortBy) {
       setOrders(sortResult(orders, selSortBy, order));
       setSortBy(selSortBy);

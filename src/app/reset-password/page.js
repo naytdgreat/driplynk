@@ -50,9 +50,7 @@ const ResetPasswordPage = () => {
       } else {
         addToast(result.message, { type: "error" });
       }
-    } catch (error) {
-      console.error("Error:", error);
-    }
+    } catch (error) {}
   };
 
   return (

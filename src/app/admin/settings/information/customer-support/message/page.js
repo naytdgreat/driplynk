@@ -67,7 +67,6 @@ const EditProfile = () => {
         addToast(result.message, { type: "error" });
       }
     } catch (error) {
-      console.error("Error:", error);
       addToast(error, { type: "error" });
     } finally {
       setIsLoading(false); // Set loading to false when submission completes

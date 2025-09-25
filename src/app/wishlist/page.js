@@ -77,7 +77,6 @@ export default function Wishlist() {
       }
       setPagination(pagination);
     } catch (error) {
-      console.error("Failed to fetch wishlist:", error);
       setError(error.message || "Failed to load wishlist");
     } finally {
       setLoading(false);
@@ -103,7 +102,6 @@ export default function Wishlist() {
       }
       setPagination(pagination);
     } catch (error) {
-      console.error("Failed to fetch filtered wishlist:", error);
       setError(error.message || "Failed to filter wishlist");
     } finally {
       setLoading(false);

@@ -121,7 +121,6 @@ const OrdersPage = () => {
         },
       });
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       return error;
     } finally {
       setStatsLoading(false);
@@ -161,7 +160,6 @@ const OrdersPage = () => {
       };
       setPagination(paginationData);
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       if (error.response.data.statusCode === 404) {
         setOrders([]);
       }
@@ -176,7 +174,6 @@ const OrdersPage = () => {
   }, [queryParams]);
 
   const handleSort = (selSortBy) => {
-    console.log(sortBy, selSortBy);
     if (sortBy === selSortBy) {
       setOrders(sortResult(orders, selSortBy, order));
       setSortBy(selSortBy);
@@ -550,7 +547,15 @@ const OrdersPage = () => {
                                   bRadius="6px"
                                 />
                               )}
-                              {order.order_status === "paid" && (
+                              {order.order_status === "delivered" && (
+                                <BulletWithBg
+                                  pointColor="rgba(31, 193, 107, 1)"
+                                  bgColor="rgba(224, 250, 236, 1)"
+                                  text={cleanAndFormat(order.order_status)}
+                                  bRadius="6px"
+                                />
+                              )}
+                              {order.order_status === "shipped" && (
                                 <BulletWithBg
                                   pointColor="rgba(31, 193, 107, 1)"
                                   bgColor="rgba(224, 250, 236, 1)"
@@ -566,7 +571,7 @@ const OrdersPage = () => {
                                   bRadius="6px"
                                 />
                               )}
-                              {order.order_status === "new_order" && (
+                              {order.order_status === "paid" && (
                                 <BulletWithBg
                                   pointColor="rgba(0, 123, 255, 1)"
                                   bgColor="rgba(229, 242, 255, 1)"

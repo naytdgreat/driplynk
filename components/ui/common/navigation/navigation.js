@@ -132,7 +132,6 @@ const Navigation = () => {
     try {
       return JSON.parse(localStorage.getItem("searchQueries") || []);
     } catch (error) {
-      //console.error("Error parsing search history:", error);
       return [];
     }
   };
@@ -142,7 +141,6 @@ const Navigation = () => {
     try {
       return JSON.parse(localStorage.getItem("productSearched") || []);
     } catch (error) {
-      //console.error("Error parsing product search history:", error);
       return [];
     }
   };

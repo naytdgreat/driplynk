@@ -13,7 +13,6 @@ async function getProduct(slug) {
     }
     return await response.json();
   } catch (error) {
-    console.error("Error fetching product:", error);
     return null;
   }
 }

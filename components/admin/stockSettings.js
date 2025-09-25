@@ -37,7 +37,6 @@ const StockSettings = ({ onClose }) => {
       const retrievedData = response?.data?.data || [];
       setStockSettings(retrievedData);
     } catch (error) {
-      console.error("Failed to fetch stock settings:", error);
       setError("Failed to load stock settings");
       addToast("Failed to load stock settings", {
         type: "error",
@@ -129,7 +128,6 @@ const StockSettings = ({ onClose }) => {
         });
 
         // Log detailed errors for debugging
-        console.error("Failed updates:", failedUpdates);
       }
     } catch (error) {
       addToast(error.message || "Failed to update stock settings", {

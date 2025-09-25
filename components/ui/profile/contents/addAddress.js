@@ -187,7 +187,7 @@ const AddAddress = ({ onClose }) => {
                 !watch("address_name") ||
                 !watch("country") ||
                 !watch("state") ||
-                !watch("street")
+                !watch("zip_code")
               }
             >
               {loading ? <Loader /> : "Save"}

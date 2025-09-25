@@ -12,7 +12,6 @@ async function getProducts(product_id) {
     );
     return await response.json();
   } catch (error) {
-    console.error("Error fetching product:", error);
     throw error;
   }
 }
@@ -31,7 +30,7 @@ const SimilarProducts = ({ product_id }) => {
       const items = data?.wishlist || data?.items || [];
       setWishlist(items);
     } catch (error) {
-      console.log("Failed to fetch wishlist:", error);
+      //Failed to fetch wishlist:"
     }
   };
 

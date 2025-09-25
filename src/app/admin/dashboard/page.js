@@ -119,7 +119,6 @@ const Dashboard = () => {
         percentageChange: retrievedData.percentage_change,
       });
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       return error;
     } finally {
       setSalesGrowthLoading(false);
@@ -136,7 +135,6 @@ const Dashboard = () => {
         percentageChange: retrievedData.percentage_change,
       });
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       return error;
     } finally {
       setOrderGrowthLoading(false);
@@ -153,7 +151,6 @@ const Dashboard = () => {
         percentageChange: retrievedData.percentage_change,
       });
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       return error;
     } finally {
       setCustomerGrowthLoading(false);
@@ -170,7 +167,6 @@ const Dashboard = () => {
         percentageChange: retrievedData.percentage_change,
       });
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       return error;
     } finally {
       setRetailerGrowthLoading(false);
@@ -189,7 +185,6 @@ const Dashboard = () => {
         sortResult(retrievedData.products, "total_sales", "desc")
       );
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       return error;
     } finally {
       setMostSellingProductsLoading(false);
@@ -205,7 +200,6 @@ const Dashboard = () => {
       const retrievedData = response?.data?.data || {};
       setSalesOverview(retrievedData);
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       return error;
     } finally {
       setSalesOverviewLoading(false);
@@ -224,7 +218,6 @@ const Dashboard = () => {
       const retrievedData = response?.data?.data || [];
       setSellers(retrievedData.sellers);
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       return error;
     } finally {
       setSellersLoading(false);
@@ -243,7 +236,6 @@ const Dashboard = () => {
       const retrievedData = response?.data?.data || [];
       setUsers(retrievedData.users);
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       return error;
     } finally {
       setUsersLoading(false);
@@ -262,7 +254,6 @@ const Dashboard = () => {
       const retrievedData = response?.data?.data || [];
       setOrders(retrievedData.orders);
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       return error;
     } finally {
       setOrdersLoading(false);
@@ -280,7 +271,6 @@ const Dashboard = () => {
       const retrievedData = response?.data?.data || [];
       setProducts(retrievedData.products);
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       return error;
     } finally {
       setProductsLoading(false);
@@ -304,9 +294,6 @@ const Dashboard = () => {
   }, [selectedYear]);
 
   const [hideNot, setHideNot] = useState(true);
-  const handleSort = () => {
-    console.log("Sorting...");
-  };
 
   const [addSellerDisplay, setAddSellerDisplay] = useState(false);
 
@@ -425,7 +412,7 @@ const Dashboard = () => {
                           numChunks: 2,
                         }
                       );
-                      console.log(topSellingProducts);
+
                       return (
                         <>
                           {topSellingProducts &&
@@ -641,9 +628,11 @@ const Dashboard = () => {
 
                             <td>{formatDate(date)}</td>
                             <td>
-                              {seller.status === "unverified" && (
+                              {seller.verification_status === "unverified" && (
                                 <BadgeWithIcon
-                                  text={cleanAndFormat(seller.status)}
+                                  text={cleanAndFormat(
+                                    seller.verification_status
+                                  )}
                                   type="error"
                                   color="rgba(251, 55, 72, 1)"
                                   bRadius="6px"
@@ -652,9 +641,11 @@ const Dashboard = () => {
                                   }
                                 />
                               )}
-                              {seller.status === "pending" && (
+                              {seller.verification_status === "pending" && (
                                 <BadgeWithIcon
-                                  text={cleanAndFormat(seller.status)}
+                                  text={cleanAndFormat(
+                                    seller.verification_status
+                                  )}
                                   type="warning"
                                   color="rgba(255, 132, 71, 1)"
                                   bRadius="6px"
@@ -663,9 +654,11 @@ const Dashboard = () => {
                                   }
                                 />
                               )}
-                              {seller.status === "verified" && (
+                              {seller.verification_status === "verified" && (
                                 <BadgeWithIcon
-                                  text={cleanAndFormat(seller.status)}
+                                  text={cleanAndFormat(
+                                    seller.verification_status
+                                  )}
                                   type="success"
                                   color="rgba(31, 193, 107, 1)"
                                   bRadius="6px"
@@ -919,9 +912,13 @@ const Dashboard = () => {
                             <Badge
                               type={
                                 order.order_status === "paid"
-                                  ? "success"
+                                  ? "sky"
                                   : order.order_status === "pending"
                                   ? "warning"
+                                  : order.order_status === "delivered"
+                                  ? "success"
+                                  : order.order_status === "shipped"
+                                  ? "success"
                                   : "danger"
                               }
                               text={`${cleanAndFormat(order.order_status)}`}

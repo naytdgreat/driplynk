@@ -20,7 +20,6 @@ const ProfileEdit = () => {
       setUserInfo(retrievedInfo.basic_profile);
       setUserAvatar(retrievedInfo.basic_profile.avatar);
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       return error;
     } finally {
       setLoading(false);
@@ -47,7 +46,7 @@ const ProfileEdit = () => {
     setShowAlert(!showAlert);
   };
   const deactivateAccount = () => {
-    console.log("User Account Deleted");
+    //User Account Deleted
   };
 
   const updateProfile = async (formData) => {
@@ -92,7 +91,6 @@ const ProfileEdit = () => {
         heading: "Success",
       });
     } catch (error) {
-      console.error("Error updating avatar:", error);
       addToast("Failed to update avatar", {
         type: "error",
         heading: "Error",
@@ -110,7 +108,6 @@ const ProfileEdit = () => {
         heading: "Success",
       });
     } catch (error) {
-      console.error("Error:", error);
       addToast("Failed to update profile", {
         type: "error",
         heading: "Error",

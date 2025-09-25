@@ -56,7 +56,6 @@ async function getProducts(brandId, params = {}) {
     }
     return await response.json();
   } catch (error) {
-    // console.error("Error fetching product:", error);
     throw error;
   }
 }
@@ -75,7 +74,6 @@ async function getFilteredProducts(params = {}) {
 
     return await response.json();
   } catch (error) {
-    console.error("Error fetching product:", error);
     throw error;
   }
 }
@@ -91,7 +89,6 @@ async function getBrandDetails(brandId) {
     }
     return await response.json();
   } catch (error) {
-    // console.error("Error fetching product:", error);
     throw error;
   }
 }
@@ -282,9 +279,9 @@ export default function Brand({ gender, params }) {
       const items = data?.wishlist || data?.items || [];
       setWishlist(items);
     } catch (error) {
-      console.log("Failed to fetch wishlist:", error);
+      //Failed to fetch wishlist
     } finally {
-      console.log("Done Loading wishlist");
+      //"Done Loading wishlist"
     }
   };
 

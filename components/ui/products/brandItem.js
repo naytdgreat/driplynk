@@ -23,11 +23,8 @@ const BrandItem = ({ brand, onFavoriteChange }) => {
       const response = await api.get(`/user/favorite-brands`);
       const favoriteBrands = response.data?.data?.brands || [];
       const isFav = favoriteBrands.some((favBrand) => favBrand.id === brand.id);
-      console.log(isFav);
       setIsFavorite(isFav);
-    } catch (error) {
-      console.error("Error checking favorite status:", error);
-    }
+    } catch (error) {}
   };
 
   const handleAddFavorite = async () => {
@@ -62,7 +59,6 @@ const BrandItem = ({ brand, onFavoriteChange }) => {
         onFavoriteChange();
       }
     } catch (error) {
-      console.error("Error updating favorite:", error);
       const errorMsg =
         error.response?.data?.message || "Failed to update favorites";
       addToast(errorMsg, { type: "error" });

@@ -112,7 +112,6 @@ const PaymentsPage = () => {
         },
       });
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       return error;
     } finally {
       setStatsLoading(false);
@@ -158,7 +157,6 @@ const PaymentsPage = () => {
       };
       setPagination(paginationData);
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       return error;
     } finally {
       setLoading(false);
@@ -170,7 +168,6 @@ const PaymentsPage = () => {
   }, [queryParams]);
 
   const handleSort = (selSortBy) => {
-    console.log(sortBy, selSortBy);
     if (sortBy === selSortBy) {
       setOrders(sortResult(orders, selSortBy, order));
       setSortBy(selSortBy);
@@ -276,7 +273,6 @@ const PaymentsPage = () => {
       window.URL.revokeObjectURL(url);
       document.body.removeChild(link);
     } catch (error) {
-      console.error("Failed to fetch export file:", error);
       // Optional: Show error message to user
       return error;
     } finally {

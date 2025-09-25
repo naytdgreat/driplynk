@@ -46,7 +46,6 @@ const OrderItemsReview = ({ orderId }) => {
       const retrievedData = response?.data?.data?.items || {};
       setCartItems(retrievedData);
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       return error;
     } finally {
       setLoading(false);
@@ -75,14 +74,9 @@ const OrderItemsReview = ({ orderId }) => {
         setRatingValue(product.rating);
       }
     }
-
-    console.log("Toggling modal for product ID:", productId);
   };
 
   const handleReviewSubmit = async () => {
-    console.log("Submitting review for product ID:", productId);
-    console.log("Rating:", ratingValue);
-    console.log("Review text:", reviewText);
     //update the product's ratings in cartItems
     const updatedCartItems = cartItems.map((item) => {
       if (item.product_id === productId) {
@@ -116,7 +110,6 @@ const OrderItemsReview = ({ orderId }) => {
         setReviewText("");
       }, 1000);
     } else {
-      console.log(response);
       addToast(response.message, {
         type: "error",
       });
@@ -124,7 +117,6 @@ const OrderItemsReview = ({ orderId }) => {
   };
 
   const openProductReviews = (productId) => {
-    console.log("Opening reviews for product ID:", productId);
     dispatch(setActiveReviewPage("productReviews"));
     dispatch(setActiveProduct(productId));
   };

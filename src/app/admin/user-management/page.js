@@ -102,7 +102,6 @@ const UserManagement = () => {
         pendingUsers: retrievedData.pending_users,
       });
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       return error;
     } finally {
       setLoading(false);
@@ -112,7 +111,6 @@ const UserManagement = () => {
   useEffect(() => {
     fetchUserStatistics();
   }, []);
-  console.log(userStatistics);
 
   const [queryParams, setQueryParams] = useState({
     page: 1,
@@ -153,7 +151,6 @@ const UserManagement = () => {
       };
       setPagination(paginationData);
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       if (error.response.data.statusCode === 404) {
         setUsers([]);
       }
@@ -168,7 +165,6 @@ const UserManagement = () => {
   }, [queryParams]);
 
   const handleSort = (selSortBy) => {
-    console.log(sortBy, selSortBy);
     if (sortBy === selSortBy) {
       setUsers(sortResult(users, selSortBy, order));
       setSortBy(selSortBy);
@@ -270,7 +266,6 @@ const UserManagement = () => {
         return true;
       }
     } catch (error) {
-      console.log(error.response.data.message);
       addToast(error.response.data.message, {
         type: "error",
       });
@@ -302,7 +297,6 @@ const UserManagement = () => {
         //return true;
       }
     } catch (error) {
-      console.log(error);
       addToast(error.response.data.message, {
         type: "error",
       });
@@ -318,8 +312,6 @@ const UserManagement = () => {
   ]);
 
   const handleSelection = (productId) => {
-    console.log(productId);
-
     setUsers((prevUsers) => {
       const updatedUsers = prevUsers.map((user) =>
         user.id === productId ? { ...user, checked: !user.checked } : user

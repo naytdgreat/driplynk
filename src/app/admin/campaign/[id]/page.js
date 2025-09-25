@@ -37,7 +37,6 @@ async function getCategories() {
     }
     return await response.json();
   } catch (error) {
-    console.error("Error fetching categories:", error);
     throw error;
   }
 }
@@ -102,7 +101,6 @@ const EditCampaignPage = ({ params }) => {
         } else {
           setSelectedFile(file);
           setPreviewUrl(objectUrl);
-          console.log("File added to FormData:", file.name);
         }
       };
 
@@ -117,7 +115,6 @@ const EditCampaignPage = ({ params }) => {
       img.src = objectUrl;
     } else {
       setSelectedFile(file);
-      console.log("PDF added to FormData:", file.name);
     }
   };
 
@@ -166,7 +163,6 @@ const EditCampaignPage = ({ params }) => {
       const retrievedData = response?.data?.data?.sellers || [];
       setSellers(retrievedData);
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       return error;
     } finally {
       setLoading(false);
@@ -217,7 +213,6 @@ const EditCampaignPage = ({ params }) => {
         }
       }
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       return error;
     } finally {
       setCampaignLoading(false);
@@ -231,9 +226,6 @@ const EditCampaignPage = ({ params }) => {
   const { toasts, addToast, removeToast } = useToast();
 
   const [showUserSuspend, setShowUserSuspend] = useState(false);
-  const suspendUser = () => {
-    console.log("User Suspended");
-  };
 
   const [showDeleteModal, setShowDeleteModal] = useState(false);
 
@@ -439,7 +431,6 @@ const EditCampaignPage = ({ params }) => {
         router.push("/admin/campaign");
       }, 1500);
     } catch (error) {
-      console.error("Error:", error);
       addToast("Failed to update campaign", {
         type: "error",
         heading: "Error",

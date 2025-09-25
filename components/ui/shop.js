@@ -80,7 +80,6 @@ async function getProducts(params = {}) {
     }
     return await response.json();
   } catch (error) {
-    // console.error("Error fetching product:", error);
     throw error;
   }
 }
@@ -99,7 +98,6 @@ async function getFilteredProducts(params = {}) {
 
     return await response.json();
   } catch (error) {
-    console.error("Error fetching product:", error);
     throw error;
   }
 }
@@ -121,7 +119,6 @@ async function getCampaigns(params = {}) {
     }
     return await response.json();
   } catch (error) {
-    // console.error("Error fetching product:", error);
     throw error;
   }
 }
@@ -172,10 +169,8 @@ export default function Shop({ gender }) {
         totalPages: paginationDataRetrieved.total_pages,
       };
       setPagination(paginationData);
-      console.log(data);
     } catch (err) {
       setError(err.message);
-      console.log(err.message);
     } finally {
       setLoading(false);
     }
@@ -204,11 +199,8 @@ export default function Shop({ gender }) {
         };
         setPagination(paginationData);
       }
-
-      console.log(data);
     } catch (err) {
       setError(err.message);
-      console.log(err.message);
     } finally {
       setLoading(false);
     }
@@ -376,9 +368,8 @@ export default function Shop({ gender }) {
       const items = data?.wishlist || data?.items || [];
       setWishlist(items);
     } catch (error) {
-      console.log("Failed to fetch wishlist:", error);
     } finally {
-      console.log("Done Loading wishlist");
+      //finally loading wishlist
     }
   };
 

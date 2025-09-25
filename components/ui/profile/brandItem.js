@@ -27,7 +27,7 @@ const BrandItem = ({ brand, onRemove }) => {
   const updateAlerts = async (data, id) => {
     try {
       const response = await api.patch(
-        `/user/favorite-brand/alert/${id}`,
+        `/user/favorite-brand-alert/${id}`,
         data
       );
       //
@@ -42,7 +42,6 @@ const BrandItem = ({ brand, onRemove }) => {
       }
     } catch (error) {
       //throw error; // Throw error to be caught in onSubmit
-      console.log("failed");
     }
   };
 

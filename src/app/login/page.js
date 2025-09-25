@@ -38,7 +38,6 @@ async function sendOtp(data) {
     );
     return response.data;
   } catch (error) {
-    console.error("Error sending OTP:", error);
     return error;
   }
 }
@@ -77,7 +76,6 @@ const LoginPage = () => {
   }, [isAuthenticated, router]);
 
   const onSubmit = async (data) => {
-    console.log("Form Data Submitted: ", data);
     try {
       await dispatch(loginUser(data));
       // Redirect or show success message
@@ -95,7 +93,6 @@ const LoginPage = () => {
           }
         }, 2000);
     } catch (error) {
-      //console.log(error);
       addToast(error.message, {
         type: "error",
         heading: "Error",

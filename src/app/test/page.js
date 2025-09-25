@@ -17,12 +17,10 @@ async function getProducts(params = {}) {
     });
 
     if (!response.ok) {
-      console.error("API Error:", response.status, response.statusText);
       return null;
     }
     return await response.json();
   } catch (error) {
-    console.error("Error fetching products:", error);
     return null;
   }
 }
@@ -35,8 +33,6 @@ const Test = () => {
     page: 1,
     per_page: 10,
   });
-
-  console.log(products);
 
   return <>this is a test</>;
 };

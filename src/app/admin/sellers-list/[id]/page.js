@@ -79,7 +79,6 @@ async function getCategories() {
     }
     return await response.json();
   } catch (error) {
-    console.error("Error fetching categories:", error);
     throw error;
   }
 }
@@ -115,7 +114,6 @@ const SellerProfilePage = ({ params }) => {
         retrievedData.socials ? JSON.parse(retrievedData.socials) : null
       );
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       return error;
     } finally {
       setSellerLoading(false);
@@ -142,7 +140,6 @@ const SellerProfilePage = ({ params }) => {
         return true;
       }
     } catch (error) {
-      console.log(error.response.data.message);
       addToast(error.response.data.message, {
         type: "error",
       });
@@ -226,7 +223,6 @@ const SellerProfilePage = ({ params }) => {
       const categories = await getCategories();
       setCategories(categories?.data?.categories || []);
     } catch (error) {
-      console.error("Failed to fetch categories:", error);
     } finally {
       setCategoryLoading(false);
     }
@@ -249,14 +245,11 @@ const SellerProfilePage = ({ params }) => {
           `/product/brand/${sellerId}${queryString ? `?${queryString}` : ""}`
       );
 
-      //console.log(response.json);
-
       // if (!response.ok) {
       //   throw new Error("Failed to fetch products");
       // }
       // return await response.json();
       const results = await response.json();
-      console.log(results);
       if (results.statusCode === 200) {
         const productsWithSelection = results.data.products.map((product) => ({
           ...product,
@@ -281,7 +274,6 @@ const SellerProfilePage = ({ params }) => {
       }
       if (results.statusCode === 404) setProducts([]);
     } catch (error) {
-      // console.error("Error fetching product:", error);
       throw error;
     }
   };
@@ -291,7 +283,6 @@ const SellerProfilePage = ({ params }) => {
   }, [queryParams]);
 
   const handleSort = (selSortBy) => {
-    console.log(sortBy, selSortBy);
     if (sortBy === selSortBy) {
       setProducts(sortResult(products, selSortBy, order));
       setSortBy(selSortBy);
@@ -376,7 +367,6 @@ const SellerProfilePage = ({ params }) => {
   });
 
   // const flagProduct = () => {
-  //   console.log("flag product with ID: " + selectedId);
   // };
 
   const flagProduct = async () => {
@@ -391,7 +381,7 @@ const SellerProfilePage = ({ params }) => {
             .filter((product) => product.checked)
             .map((product) => product.id);
         };
-        //console.log(selectedIDs);
+
         const data = {
           product_ids: selectedIDs(),
           status: "flagged_for_deletion",
@@ -408,7 +398,6 @@ const SellerProfilePage = ({ params }) => {
         //response = await api.patch(`/dashboard/product/${selectedId}`);
       }
 
-      console.log(response);
       if (response.data.statusCode === 200) {
         addToast("Product(s) deleted", { type: "success" });
         setMultiSelect(null);
@@ -421,7 +410,6 @@ const SellerProfilePage = ({ params }) => {
         return true;
       }
     } catch (error) {
-      console.log(error);
       // addToast(error.response.data.message, {
       //   type: "error",
       // });
@@ -439,7 +427,7 @@ const SellerProfilePage = ({ params }) => {
             .filter((product) => product.checked)
             .map((product) => product.id);
         };
-        //console.log(selectedIDs);
+
         const data = { product_ids: selectedIDs() };
         response = await api.delete(`/dashboard/batch-products`, {
           data: data,
@@ -448,7 +436,6 @@ const SellerProfilePage = ({ params }) => {
         response = await api.delete(`/dashboard/product/${selectedId}`);
       }
 
-      console.log(response);
       if (response.data.statusCode === 200) {
         addToast("Product(s) deleted", { type: "success" });
         setMultiSelect(null);
@@ -461,7 +448,6 @@ const SellerProfilePage = ({ params }) => {
         return true;
       }
     } catch (error) {
-      console.log(error.response.data.message);
       addToast(error.response.data.message, {
         type: "error",
       });
@@ -486,8 +472,6 @@ const SellerProfilePage = ({ params }) => {
   const [selectAll, setSelectAll] = useState(false);
 
   const handleSelection = (productId) => {
-    console.log(productId);
-
     setProducts((prevProducts) => {
       const updatedProducts = prevProducts.map((product) =>
         product.id === productId
@@ -511,7 +495,6 @@ const SellerProfilePage = ({ params }) => {
   };
 
   const handleSelectProduct = (productId) => {
-    console.log("clicked");
     setShowCheckboxes(true);
     handleSelection(productId);
   };
@@ -572,7 +555,6 @@ const SellerProfilePage = ({ params }) => {
 
   useEffect(() => {
     if (products.some((product) => product.checked === true)) {
-      console.log("an item selected");
       setActions([
         { value: "select", label: "select" },
         {

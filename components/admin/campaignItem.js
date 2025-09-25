@@ -14,6 +14,7 @@ import { RiToggleLine } from "react-icons/ri";
 import { FaToggleOn } from "react-icons/fa";
 import { get, useForm } from "react-hook-form";
 import api from "@/api/api";
+import { PiToggleLeftFill, PiToggleRightFill } from "react-icons/pi";
 
 const CampaignItem = ({
   campaign,
@@ -51,7 +52,7 @@ const CampaignItem = ({
       }
       setStatus(newStatus);
     } catch (error) {
-      console.log(error.response?.data?.message || error.message);
+      //error.response?.data?.message || error.message;
     }
   };
 
@@ -94,10 +95,10 @@ const CampaignItem = ({
           )}
 
           {status === "active" && !showCheckboxes && (
-            <FaToggleOn onClick={() => changeStatus()} className="on" />
+            <PiToggleRightFill onClick={() => changeStatus()} className="on" />
           )}
           {status !== "active" && !showCheckboxes && (
-            <RiToggleLine onClick={() => changeStatus()} className="on" />
+            <PiToggleLeftFill onClick={() => changeStatus()} className="on" />
           )}
 
           <div className="options">
