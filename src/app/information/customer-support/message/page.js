@@ -6,7 +6,7 @@ import "../../../../../src/styles/styles.css";
 import { useState, useEffect, act } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import InformationSidebar from "../../../../../components/ui/profile/sidebars/informationSidebar";
-import { useRouter } from "next/navigation";
+import { permanentRedirect, useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import Link from "next/link";
 import ProfileTabs from "../../../../../components/ui/profile/profileTabs";
@@ -25,9 +25,9 @@ const EditProfile = () => {
   const { toasts, addToast, removeToast } = useToast();
   useEffect(() => {
     if (!isAuthenticated) {
-      router.push("/login"); //if not logged in redirect to login page
+      permanentRedirect("/login"); //if not logged in redirect to login page
     }
-  }, [isAuthenticated, router]);
+  }, [isAuthenticated]);
 
   const dispatch = useDispatch();
 

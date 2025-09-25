@@ -17,7 +17,7 @@ import {
 import SettingsSidebar from "../../../../../components/ui/profile/sidebars/settingsSidebar";
 import InformationSidebar from "../../../../../components/ui/profile/sidebars/informationSidebar";
 import OrderHistorySection from "../../../../../components/ui/profile/contents/orderHistorySection";
-import { useRouter } from "next/navigation";
+import { permanentRedirect, useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import OrderInfo from "../../../../../components/ui/profile/contents/orderInfo";
 import Link from "next/link";
@@ -30,9 +30,9 @@ const OrderInfoSection = ({ params }) => {
   const { isAuthenticated, user } = useAuth();
   useEffect(() => {
     if (!isAuthenticated) {
-      router.push("/login"); //if not logged in redirect to login page
+      permanentRedirect("/login"); //if not logged in redirect to login page
     }
-  }, [isAuthenticated, router]);
+  }, [isAuthenticated]);
 
   const dispatch = useDispatch();
   const activeProfileTab = useSelector(selectActiveProfileTab);

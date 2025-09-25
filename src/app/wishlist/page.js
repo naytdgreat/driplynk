@@ -9,6 +9,7 @@ import api from "@/api/api";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import Loader from "../../../components/ui/loader";
+import { formatToNumber } from "@/common/commonFunctions";
 
 function useScreenSize() {
   const [screenSize, setScreenSize] = useState({
@@ -228,7 +229,7 @@ export default function Wishlist() {
           </div>
           <div>
             <h2>
-              ${totalPrice.toFixed(2)} <span>total</span>
+              ${formatToNumber(totalPrice)} <span>total</span>
             </h2>
           </div>
         </div>

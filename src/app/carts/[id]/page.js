@@ -6,7 +6,7 @@ import Backdrop from "../../../../components/ui/common/backdrop";
 import { useForm } from "react-hook-form";
 import InputTwo from "../../../../components/ui/forms/inputTwo";
 import useCountries from "@/hooks/useCountries";
-import { redirect, useRouter } from "next/navigation";
+import { permanentRedirect, redirect, useRouter } from "next/navigation";
 import api from "@/api/api";
 import { Toast, useToast } from "@/hooks/toast";
 import AddAddress from "../../../../components/ui/profile/contents/addAddress";
@@ -22,9 +22,9 @@ export default function CartPage({ params }) {
 
   useEffect(() => {
     if (!isAuthenticated) {
-      router.push("/login"); //if not logged in redirect to login page
+      permanentRedirect("/login"); //if not logged in redirect to login page
     }
-  }, [isAuthenticated, router]);
+  }, [isAuthenticated]);
 
   const {
     register: register1,
@@ -599,7 +599,6 @@ export default function CartPage({ params }) {
         </div>
       </div>
       {sideFilter && <AddAddress onClose={() => updateAddress()} />}
-
       <Toast toasts={toasts} removeToast={removeToast} />
     </div>
   );

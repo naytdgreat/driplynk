@@ -18,7 +18,9 @@ async function getProduct(slug) {
 }
 
 export default async function ProductPage({ params }) {
-  const product = await getProduct(params.slug);
+  const { slug } = params; // Directly destructure from params
+  const product = await getProduct(slug);
+
   if (!product) {
     notFound();
   }
