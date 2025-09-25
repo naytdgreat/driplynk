@@ -26,7 +26,6 @@ async function sendOtp(data) {
     );
     return response.data;
   } catch (error) {
-    console.error("Error sending OTP:", error);
     return error;
   }
 }
@@ -74,7 +73,6 @@ const ForgetPasswordPage = () => {
         addToast(result.message, { type: "error" });
       }
     } catch (error) {
-      console.error("Error:", error);
       addToast("An error occurred while sending the code", { type: "error" });
     } finally {
       setIsLoading(false); // Reset loading when done

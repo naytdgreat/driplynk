@@ -36,7 +36,6 @@ async function getProductReviews(product_id, params = {}) {
     );
     return await response.json();
   } catch (error) {
-    console.error("Error fetching product:", error);
     throw error;
   }
 }
@@ -58,7 +57,6 @@ async function getVirtualTryOnImage(params = {}) {
     // }
     return await response.json();
   } catch (error) {
-    // console.error("Error fetching product:", error);
     throw error;
   }
 }
@@ -110,14 +108,12 @@ const ProductDetailPage = ({ data }) => {
       const response = await api.get(`/user/wishlist?limit=1000&page=1`);
       const wishlistData = response?.data?.data || response?.data || response;
       const items = wishlistData?.wishlist || [];
-      console.log(items);
       setLiked(
         items.some((product) => product.id === data.data.product.id)
           ? true
           : false
       );
     } catch (error) {
-      console.error("Failed to fetch wishlist:", error);
       setError(error.message || "Failed to load wishlist");
     } finally {
       setWishlistLoading(false);
@@ -138,7 +134,6 @@ const ProductDetailPage = ({ data }) => {
       const retrievedCarts = response?.data?.data?.carts || [];
       setCarts(retrievedCarts);
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       //show login modal
     }
   };
@@ -244,8 +239,6 @@ const ProductDetailPage = ({ data }) => {
 
   const variants = product?.product_variants || [];
 
-  console.log(variants);
-
   const [selectedVariant, setSelectedVariant] = useState(
     variants ? variants[0] : null
   );
@@ -259,7 +252,6 @@ const ProductDetailPage = ({ data }) => {
   const handleSelectedVariant = (index) => {
     setSelectedVariant(variants[index]);
     setSizes(getSortedSizes(variants[index]?.available_sizes));
-    console.log(selectedVariant);
   };
 
   // Helper function - pure and reusable
@@ -351,7 +343,6 @@ const ProductDetailPage = ({ data }) => {
   };
 
   const currentUrl = `${window.location.origin}${router.asPath}`;
-  console.log(currentUrl);
 
   const [displayCreateCart, setDisplayCreateCart] = useState(false);
   const toggleCreateCart = () => {
@@ -370,7 +361,6 @@ const ProductDetailPage = ({ data }) => {
         addToast("Cart Created", { type: "success" });
       }
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       //show login modal
       addToast("Unable to add to cart", {
         type: "error",
@@ -479,7 +469,6 @@ const ProductDetailPage = ({ data }) => {
       }
     } catch (error) {
       addToast("Failed to load virtual try-on", { type: "error" });
-      console.error("Error in handleTryOn:", error);
     } finally {
       setLoading(false); // Stop loading regardless of success or error
     }
@@ -853,7 +842,12 @@ const ProductDetailPage = ({ data }) => {
               loading={reviewsLoading}
             />
           )}
-          {activeTab === "style" && <SimilarProducts product_id={product.id} />}
+          {activeTab === "style" && (
+            <RecommendedProducts
+              product_id={product.id}
+              categoryRef={product.category_id}
+            />
+          )}
           {activeTab === "similar" && (
             <SimilarProducts product_id={product.id} />
           )}

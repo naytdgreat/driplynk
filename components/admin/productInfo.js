@@ -25,7 +25,6 @@ async function getProduct(slug) {
     }
     return await response.json();
   } catch (error) {
-    console.error("Error fetching product:", error);
     return null;
   }
 }
@@ -60,7 +59,6 @@ const ProductInfo = ({ productId, onClose }) => {
       setStyle(variants[0].style);
       setImages(allImages);
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       return error;
     } finally {
       setLoading(false);

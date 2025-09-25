@@ -129,7 +129,6 @@ const ThreeDAvatar = ({ bodyData }) => {
 
   const toggleClose = () => {
     setSampleClosed(sampleClosed === true ? false : true);
-    console.log(sampleClosed);
   };
 
   const {
@@ -157,14 +156,12 @@ const ThreeDAvatar = ({ bodyData }) => {
       formDataToSend.append("body_data[body_type]", bodyType);
 
       const response = await updateData(formDataToSend);
-      console.log(response);
 
       addToast("Profile updated successfully", {
         type: "success",
         heading: "Success",
       });
     } catch (error) {
-      console.error("Error:", error);
       addToast("Failed to update profile", {
         type: "error",
         heading: "Error",
@@ -240,7 +237,6 @@ const ThreeDAvatar = ({ bodyData }) => {
       img.src = objectUrl;
     } else {
       setSelectedFile(file);
-      console.log("PDF added to FormData:", file.name);
     }
   };
 

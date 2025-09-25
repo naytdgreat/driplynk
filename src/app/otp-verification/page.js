@@ -27,7 +27,6 @@ async function sendOtp(data) {
     );
     return response.data;
   } catch (error) {
-    console.error("Error sending OTP:", error);
     return error;
   }
 }
@@ -110,7 +109,6 @@ const OtpVerificationPage = () => {
         addToast(result.message, { type: "error" });
       }
     } catch (error) {
-      console.error("Error:", error);
       addToast("An error occurred during verification", { type: "error" });
     } finally {
       setIsLoading(false);

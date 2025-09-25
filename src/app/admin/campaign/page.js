@@ -71,7 +71,6 @@ const UserManagement = () => {
         allTimeCampaigns: retrievedData.total_campaigns_all_time,
       });
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       return error;
     } finally {
       setStatsLoading(false);
@@ -121,7 +120,6 @@ const UserManagement = () => {
       };
       setPagination(paginationData);
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       if (error.response.data.statusCode === 404) {
         setCampaigns([]);
       }
@@ -136,7 +134,6 @@ const UserManagement = () => {
   }, [queryParams]);
 
   const handleSort = (selSortBy) => {
-    console.log(sortBy, selSortBy);
     if (sortBy === selSortBy) {
       setCampaigns(sortResult(campaigns, selSortBy, order));
       setSortBy(selSortBy);
@@ -221,8 +218,6 @@ const UserManagement = () => {
             .filter((campaign) => campaign.checked)
             .map((campaign) => campaign.id));
 
-      console.log(selectedIDs);
-
       if (selectedIDs.length > 0) {
         // Delete campaigns sequentially
         for (const selectedId of selectedIDs) {
@@ -253,7 +248,6 @@ const UserManagement = () => {
         setShowDeleteModal(false);
       }
     } catch (error) {
-      console.log(error.response?.data?.message || error.message);
       addToast("Failed to delete campaigns", {
         type: "error",
       });
@@ -286,7 +280,6 @@ const UserManagement = () => {
   //       return true;
   //     }
   //   } catch (error) {
-  //     console.log(error.response?.data?.message || error.message);
   //     addToast(error.response?.data?.message || "Failed to delete campaign", {
   //       type: "error",
   //     });
@@ -544,15 +537,6 @@ const UserManagement = () => {
                     <Loader />
                   ) : campaigns.length > 0 ? (
                     campaigns.map((campaign) => {
-                      let pgColor = null;
-                      if (campaign.status === "active") {
-                        pgColor = "rgba(31, 193, 107, 1)";
-                      } else if (campaign.status == "ended") {
-                        pgColor = "rgba(251, 55, 72, 1)";
-                      } else {
-                        pgColor = "rgba(225, 228, 234, 1)";
-                      }
-
                       return (
                         <CampaignItem
                           key={campaign.id}

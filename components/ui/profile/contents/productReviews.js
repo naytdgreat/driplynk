@@ -20,7 +20,6 @@ async function getProductReviews(product_id, params = {}) {
     );
     return await response.json();
   } catch (error) {
-    console.error("Error fetching product:", error);
     throw error;
   }
 }
@@ -126,7 +125,6 @@ const ProductReviews = ({ productId, orderId }) => {
   //   reviewSummary.total > 0
   //     ? (reviewSummary.sum / reviewSummary.total).toFixed(1)
   //     : "0.0";
-  console.log(averageRating);
 
   return (
     <>

@@ -27,7 +27,6 @@ async function sendOtp(data) {
     );
     return response.data;
   } catch (error) {
-    console.error("Error sending OTP:", error);
     return error;
   }
 }
@@ -37,9 +36,7 @@ const OtpVerificationPage = () => {
   const searchParams = useSearchParams();
   const tempData = useSelector(selectTempData);
   const [userId, setUserId] = useState(tempData ? tempData.user_id : null);
-  console.log(userId);
   const email = searchParams.has("email") ? searchParams.get("email") : null;
-  console.log(email);
   const [isLoading, setIsLoading] = useState(false); // Added loading state
 
   useEffect(() => {
@@ -113,7 +110,6 @@ const OtpVerificationPage = () => {
         addToast(result.message, { type: "error" });
       }
     } catch (error) {
-      console.error("Error:", error);
       addToast("An error occurred during verification", { type: "error" });
     } finally {
       setIsLoading(false); // Set loading to false when submission completes

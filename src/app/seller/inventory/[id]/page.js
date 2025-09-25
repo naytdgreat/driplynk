@@ -108,7 +108,6 @@ async function getCategories() {
     }
     return await response.json();
   } catch (error) {
-    console.error("Error fetching categories:", error);
     throw error;
   }
 }
@@ -189,7 +188,6 @@ const UpdateProductPage = ({ params }) => {
                 status: variant.status,
               });
             } catch (error) {
-              console.error("Error processing variant:", error);
               // Add variant without converted images
               formattedVariants.push({
                 variant_id: variant.variant_id,
@@ -221,7 +219,6 @@ const UpdateProductPage = ({ params }) => {
         }
       }
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       addToast("Failed to load product data", { type: "error" });
     } finally {
       setLoading(false);
@@ -239,7 +236,7 @@ const UpdateProductPage = ({ params }) => {
       const fetchedCategories = data?.data?.subcategories;
       setCategories(fetchedCategories);
     } catch (err) {
-      console.log(err);
+      //Log error
     } finally {
       setCatLoading(false);
     }
@@ -405,7 +402,6 @@ const UpdateProductPage = ({ params }) => {
         return false;
       }
     } catch (error) {
-      console.error("Error deleting image:", error);
       return false;
     }
   };
@@ -479,7 +475,6 @@ const UpdateProductPage = ({ params }) => {
       setVariants(updatedVariants);
       addToast("Image removed successfully", { type: "success" });
     } catch (error) {
-      console.error("Error removing image:", error);
       addToast("Error removing image", { type: "error" });
     }
   };
@@ -616,7 +611,6 @@ const UpdateProductPage = ({ params }) => {
       }
     } catch (error) {
       setSubmitting(false);
-      console.error("Error updating product:", error);
       addToast(error.response?.data?.message || "Failed to update product", {
         type: "error",
       });
@@ -688,7 +682,6 @@ const UpdateProductPage = ({ params }) => {
         return true;
       }
     } catch (error) {
-      console.log(error.response.data.message);
       addToast(error.response.data.message, {
         type: "error",
       });

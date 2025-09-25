@@ -44,7 +44,6 @@ const FittingDataPage = () => {
 
   const toggleClose = () => {
     setSampleClosed(sampleClosed === true ? false : true);
-    console.log(sampleClosed);
   };
 
   const {
@@ -65,7 +64,6 @@ const FittingDataPage = () => {
       formData.append("shoe_size", shoeSize);
       formData.append("clotheSize", clotheSize);
       formData.append("gender", gender);
-      console.log(formData);
       //data.timezone = "UTC";
 
       const response = await fetch(
@@ -79,10 +77,7 @@ const FittingDataPage = () => {
       if (!response.ok) throw new Error("Submission failed");
 
       const result = await response.json();
-      console.log("Success:", result);
-    } catch (error) {
-      console.error("Error:", error);
-    }
+    } catch (error) {}
   };
 
   const onFileSelect = (event) => {
@@ -133,7 +128,6 @@ const FittingDataPage = () => {
           setSelectedFile(file);
           setPreviewUrl(objectUrl);
           // Here you would typically send the formData to your server
-          console.log("File added to FormData:", file.name);
           // Example: axios.post('/upload', formData);
         }
       };
@@ -153,7 +147,6 @@ const FittingDataPage = () => {
       //const formData = new FormData();
       //formData.append("file", file);
       setSelectedFile(file);
-      console.log("PDF added to FormData:", file.name);
       // Example: axios.post('/upload', formData);
     }
   };

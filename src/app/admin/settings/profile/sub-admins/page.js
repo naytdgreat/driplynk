@@ -49,7 +49,6 @@ const EditProfile = () => {
       const retrievedData = response?.data?.data || [];
       setUsers(retrievedData.users);
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       if (error.response.data.statusCode === 404) {
         setUsers([]);
       }
@@ -75,7 +74,6 @@ const EditProfile = () => {
         return true;
       }
     } catch (error) {
-      console.error("Failed to delete", error);
       return false;
       //show login modal
     }

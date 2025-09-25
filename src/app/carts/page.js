@@ -33,7 +33,6 @@ const Carts = () => {
         return true;
       }
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       return false;
       //show login modal
     } finally {
@@ -52,7 +51,6 @@ const Carts = () => {
         setMyCarts(retrievedCarts);
       }
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       //show login modal
     } finally {
       setLoading(false);

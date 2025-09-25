@@ -16,7 +16,6 @@ const OrderItems = ({ orderId }) => {
       const retrievedData = response?.data?.data?.items || {};
       setCartItems(retrievedData);
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       return error;
     } finally {
       setLoading(false);

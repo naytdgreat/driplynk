@@ -39,13 +39,11 @@ const SignupPage = () => {
 
   const onSubmit = async (data) => {
     setIsLoading(true); // Set loading to true when submission starts
-    console.log("loading");
     try {
       delete data.agree;
       delete data.confirmPassword;
 
       data.timezone = Intl.DateTimeFormat().resolvedOptions().timeZone; // get timezone
-      console.log("Form Data Submitted: ", data);
       const response = await fetch(
         "https://driplynkapi.coderigi.co/v1/auth/register",
         {
@@ -68,7 +66,6 @@ const SignupPage = () => {
         addToast(result.message, { type: "error" });
       }
     } catch (error) {
-      console.error("Error:", error);
       addToast(error, { type: "error" });
     } finally {
       setIsLoading(false); // Set loading to false when submission completes

@@ -41,7 +41,7 @@ const CampaignInfo = ({ campaign, pgColor }) => {
         .writeText(campaign.code)
         .then(() => {
           // Optional: You can add a toast notification or visual feedback here
-          console.log("Campaign code copied to clipboard:", campaign.code);
+          
           addToast("Campaign code copied to clipboard", { type: "success" });
         })
         .catch((err) => {

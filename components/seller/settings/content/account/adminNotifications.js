@@ -29,7 +29,6 @@ const AdminNotifications = () => {
         setError(response.data || "Failed to fetch notifications");
       }
     } catch (err) {
-      console.error("Notification fetch error:", err);
       setError(err.message || "Failed to fetch notifications");
     } finally {
       setLoading(false);

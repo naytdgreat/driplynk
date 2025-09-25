@@ -59,7 +59,6 @@ async function getCategories() {
     }
     return await response.json();
   } catch (error) {
-    console.error("Error fetching categories:", error);
     throw error;
   }
 }
@@ -92,7 +91,6 @@ const Inventory = () => {
       const categories = await getCategories();
       setCategories(categories?.data?.categories || []);
     } catch (error) {
-      console.error("Failed to fetch categories:", error);
     } finally {
       setCategoryLoading(false);
     }
@@ -135,9 +133,7 @@ const Inventory = () => {
 
       setPagination(paginationData);
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       if (error.response.data.statusCode === 404) {
-        console.log("We have 404");
         setProducts([]);
       }
       return error;
@@ -151,7 +147,6 @@ const Inventory = () => {
   }, [queryParams]);
 
   const handleSort = (selSortBy) => {
-    console.log(sortBy, selSortBy);
     if (sortBy === selSortBy) {
       setProducts(sortResult(products, selSortBy, order));
       setSortBy(selSortBy);
@@ -235,10 +230,6 @@ const Inventory = () => {
     mode: "onChange", // Add this line
   });
 
-  // const flagProduct = () => {
-  //   console.log("flag product with ID: " + selectedId);
-  // };
-
   const flagProduct = async () => {
     try {
       const note = getValues("note");
@@ -250,7 +241,6 @@ const Inventory = () => {
             .filter((product) => product.checked)
             .map((product) => product.id);
         };
-        //console.log(selectedIDs);
         const data = {
           product_ids: selectedIDs(),
           status: "flagged_for_deletion",
@@ -275,7 +265,6 @@ const Inventory = () => {
         //response = await api.patch(`/dashboard/product/${selectedId}`);
       }
 
-      console.log(response);
       if (response.data.statusCode === 200) {
         addToast("Product(s) deleted", { type: "success" });
         setMultiSelect(null);
@@ -288,7 +277,6 @@ const Inventory = () => {
         return true;
       }
     } catch (error) {
-      console.log(error);
       // addToast(error.response.data.message, {
       //   type: "error",
       // });
@@ -306,7 +294,6 @@ const Inventory = () => {
             .filter((product) => product.checked)
             .map((product) => product.id);
         };
-        //console.log(selectedIDs);
         const data = { product_ids: selectedIDs() };
         response = await api.delete(`/retailer/batch-products`, {
           data: data,
@@ -315,7 +302,6 @@ const Inventory = () => {
         response = await api.delete(`/retailer/product/${selectedId}`);
       }
 
-      console.log(response);
       if (response.data.statusCode === 200) {
         addToast("Product(s) deleted", { type: "success" });
         setMultiSelect(null);
@@ -328,7 +314,6 @@ const Inventory = () => {
         return true;
       }
     } catch (error) {
-      console.log(error.response.data.message);
       addToast(error.response.data.message, {
         type: "error",
       });
@@ -353,8 +338,6 @@ const Inventory = () => {
   const [selectAll, setSelectAll] = useState(false);
 
   const handleSelection = (productId) => {
-    console.log(productId);
-
     setProducts((prevProducts) => {
       const updatedProducts = prevProducts.map((product) =>
         product.id === productId
@@ -378,7 +361,6 @@ const Inventory = () => {
   };
 
   const handleSelectProduct = (productId) => {
-    console.log("clicked");
     setShowCheckboxes(true);
     handleSelection(productId);
   };
@@ -439,7 +421,6 @@ const Inventory = () => {
 
   useEffect(() => {
     if (products.some((product) => product.checked === true)) {
-      console.log("an item selected");
       setActions([
         { value: "select", label: "select" },
         {

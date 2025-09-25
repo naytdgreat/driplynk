@@ -139,7 +139,6 @@ const AddSeller = ({ onClose }) => {
           setSelectedFile(file);
           setPreviewUrl(objectUrl);
           // Here you would typically send the formData to your server
-          console.log("File added to FormData:", file.name);
           // Example: axios.post('/upload', formData);
         }
       };
@@ -159,7 +158,6 @@ const AddSeller = ({ onClose }) => {
       //const formData = new FormData();
       //formData.append("file", file);
       setSelectedFile(file);
-      console.log("PDF added to FormData:", file.name);
       // Example: axios.post('/upload', formData);
     }
   };

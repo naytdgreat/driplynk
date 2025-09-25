@@ -49,7 +49,6 @@ const SellerVerification = () => {
       const retrievedInfo = response?.data?.data || [];
       setSellerProfile(retrievedInfo.retailer_profile);
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       return error;
     } finally {
       setLoading(false);
@@ -74,9 +73,7 @@ const SellerVerification = () => {
   const verifySeller = async (data) => {
     try {
       const response = await api.get(`/retailer/verify/${data.kvk_number}`);
-      console.log(response.data.data);
     } catch (error) {
-      console.log(error.response.data.message);
       addToast(error.response.data.message, { type: "error" });
     }
   };

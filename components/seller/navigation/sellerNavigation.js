@@ -25,7 +25,6 @@ import Notifications from "../../ui/notifications";
 
 const SellerNavigation = () => {
   const { isAuthenticated, user } = useAuth();
-  console.log(user);
   const dispatch = useDispatch();
   const activeTheme = useSelector(selectActiveTheme);
   const toggleTheme = () => {
@@ -42,7 +41,6 @@ const SellerNavigation = () => {
       const retrievedInfo = response?.data?.data || [];
       setUserInfo(retrievedInfo);
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       return error;
     } finally {
       setSellerLoading(false);

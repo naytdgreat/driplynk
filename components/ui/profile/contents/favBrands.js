@@ -16,7 +16,6 @@ const FavBrands = () => {
       const retrievedInfo = response?.data?.data || [];
       setBrands(retrievedInfo.brands);
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       return error;
     } finally {
       setLoading(false);
@@ -34,7 +33,6 @@ const FavBrands = () => {
         return true;
       }
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       return false;
       //show login modal
     }

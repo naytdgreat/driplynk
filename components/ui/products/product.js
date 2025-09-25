@@ -74,7 +74,6 @@ const Product = ({ onWishlist, product, onWishlistChange }) => {
       setLiked(onWishlist);
     }
   }, [onWishlist, loading]);
-  console.log(onWishlist);
 
   const getMainImage = () => {
     const variantWithImage = product.product_variants.find(
@@ -165,7 +164,6 @@ const Product = ({ onWishlist, product, onWishlistChange }) => {
       const retrievedCarts = response?.data?.data?.carts || [];
       setCarts(retrievedCarts);
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       //show login modal
     } finally {
       setCartsLoading(false);
@@ -213,7 +211,6 @@ const Product = ({ onWishlist, product, onWishlistChange }) => {
         addToast("Cart Created", { type: "success" });
       }
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       //show login modal
       addToast("Unable to add to cart", {
         type: "error",
@@ -244,7 +241,6 @@ const Product = ({ onWishlist, product, onWishlistChange }) => {
   };
 
   const availability = getAvailabilityInfo(product.availability);
-  //console.log(availability.color);
 
   return (
     <>

@@ -107,7 +107,6 @@ async function getCategories() {
     }
     return await response.json();
   } catch (error) {
-    console.error("Error fetching categories:", error);
     throw error;
   }
 }
@@ -134,7 +133,7 @@ const CreateProductPage = () => {
       const fetchedCategories = data?.data?.subcategories;
       setCategories(fetchedCategories);
     } catch (err) {
-      console.log(err);
+      //log(err)
     } finally {
       setCatLoading(false);
     }
@@ -406,7 +405,6 @@ const CreateProductPage = () => {
       }
     } catch (error) {
       setSubmitting(false);
-      console.error("Error saving product:", error);
       addToast(error.response.data.message, { type: "error" });
     }
   };

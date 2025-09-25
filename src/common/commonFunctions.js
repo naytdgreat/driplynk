@@ -340,3 +340,11 @@ export function getTimeAgo(datetimeString) {
     return `${years} year${years !== 1 ? "s" : ""} ago`;
   }
 }
+
+export function toBoolean(value) {
+  if (typeof value === "boolean") return value;
+  if (typeof value === "string") {
+    return value.toLowerCase() === "true";
+  }
+  return Boolean(value); // fallback for other types
+}

@@ -121,7 +121,6 @@ const OrdersPage = () => {
         },
       });
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       return error;
     } finally {
       setStatsLoading(false);
@@ -161,7 +160,6 @@ const OrdersPage = () => {
       };
       setPagination(paginationData);
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       if (error.response.data.statusCode === 404) {
         setOrders([]);
       }
@@ -176,7 +174,6 @@ const OrdersPage = () => {
   }, [queryParams]);
 
   const handleSort = (selSortBy) => {
-    console.log(sortBy, selSortBy);
     if (sortBy === selSortBy) {
       setOrders(sortResult(orders, selSortBy, order));
       setSortBy(selSortBy);

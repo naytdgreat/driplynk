@@ -26,7 +26,6 @@ async function getProducts(params = {}) {
     }
     return await response.json();
   } catch (error) {
-    // console.error("Error fetching product:", error);
     throw error;
   }
 }

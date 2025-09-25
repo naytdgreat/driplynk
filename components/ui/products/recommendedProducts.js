@@ -3,6 +3,7 @@ import Product from "./product";
 import { useAuth } from "@/hooks/useAuth";
 import api from "@/api/api";
 import Loader from "../loader";
+import ProductTwo from "./productTwo";
 
 async function getRecommendedProducts(product_id, categoryRef, userId = null) {
   try {
@@ -14,7 +15,6 @@ async function getRecommendedProducts(product_id, categoryRef, userId = null) {
     );
     return await response.json();
   } catch (error) {
-    console.error("Error fetching product:", error);
     throw error;
   }
 }
@@ -33,7 +33,7 @@ const RecommendedProducts = ({ product_id, categoryRef }) => {
       const items = data?.wishlist || data?.items || [];
       setWishlist(items);
     } catch (error) {
-      console.log("Failed to fetch wishlist:", error);
+      //Failed to fetch wishlist
     }
   };
 
@@ -78,21 +78,21 @@ const RecommendedProducts = ({ product_id, categoryRef }) => {
       {!loading && !error && (
         <div className="product-listing">
           {products.length > 0 ? (
-            products.map((product) => {
+            products.map((product, index) => {
               const onWishlist = wishlist.some(
-                (item) => item.id === product.id
+                (item) => item.id === product.product_id
               );
               return (
-                <Product
+                <ProductTwo
                   onWishlist={onWishlist}
-                  key={product.product_id}
+                  key={index}
                   product={product}
                   onWishlistChange={handleWishlistChange}
                 />
               );
             })
           ) : (
-            <div>No similar products</div>
+            <div>No styles returned</div>
           )}
         </div>
       )}

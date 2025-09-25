@@ -110,7 +110,6 @@ const SellersListPage = () => {
         pendingSellers: retrievedData.pending_sellers,
       });
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       return error;
     } finally {
       setStatsLoading(false);
@@ -147,7 +146,6 @@ const SellersListPage = () => {
       };
       setPagination(paginationData);
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       if (error.response.data.statusCode === 404) {
         setSellers([]);
       }
@@ -162,7 +160,6 @@ const SellersListPage = () => {
   }, [queryParams]);
 
   const handleSort = (selSortBy) => {
-    console.log(sortBy, selSortBy);
     if (sortBy === selSortBy) {
       setSellers(sortResult(sellers, selSortBy, order));
       setSortBy(selSortBy);
@@ -255,7 +252,6 @@ const SellersListPage = () => {
         return true;
       }
     } catch (error) {
-      console.log(error.response.data.message);
       addToast(error.response.data.message, {
         type: "error",
       });

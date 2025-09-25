@@ -57,7 +57,6 @@ export default function CartPage({ params }) {
         return true;
       }
     } catch (error) {
-      console.error("Failed remove Item", error);
       return false;
     }
   };
@@ -70,7 +69,6 @@ export default function CartPage({ params }) {
         return true;
       }
     } catch (error) {
-      console.error("Failed to rename cart", error);
       return false;
     }
   };
@@ -111,7 +109,6 @@ export default function CartPage({ params }) {
         items: retrievedCart.items || [],
       });
     } catch (error) {
-      console.error("Failed to fetch cart:", error);
       setError(error.message || "Failed to load cart");
     } finally {
       setLoading(false);
@@ -208,7 +205,6 @@ export default function CartPage({ params }) {
   const handleChangeCartName = async () => {
     try {
       const response = await changeCartName(cartId, name);
-      console.log(response);
       if (response) {
         setCartName(name);
         setModalDisplay(!modalDisplay);
@@ -219,7 +215,6 @@ export default function CartPage({ params }) {
         });
       }
     } catch (error) {
-      console.error("Failed to change cart name:", error);
       addToast(`Failed to rename cart. Please try again.`, {
         type: "error",
         heading: "Rename Failed",
@@ -257,7 +252,6 @@ export default function CartPage({ params }) {
             addToast(`Redirecting to payment gateway...`, {
               type: "success",
             });
-            //console.log(checkoutResponse.data.session_url);
             window.location.href = checkoutResponse.data.session_url;
           }
         } catch (error) {
@@ -311,7 +305,6 @@ export default function CartPage({ params }) {
       setSelectedAddress(defaultAddr?.address_name);
       setAddresses(addressesArray);
     } catch (error) {
-      console.error("Failed to fetch addresses:", error);
       setError(error.message || "Failed to load addresses");
     } finally {
       setLoading(false);
@@ -321,14 +314,12 @@ export default function CartPage({ params }) {
   useEffect(() => {
     fetchAddresses();
   }, []);
-  console.log(addresses);
 
   const handleAddressChange = (address_name) => {
     setSelectedAddress(address_name);
   };
 
   const applyCouponCode = async () => {
-    console.log(campaignCode);
     try {
       const response = await api.get(`/user/calculate-order-amount`, {
         params: {
@@ -336,7 +327,6 @@ export default function CartPage({ params }) {
           campaign_code: campaignCode,
         },
       });
-      console.log(response);
       return response.data;
     } catch (error) {
       throw error;

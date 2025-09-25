@@ -105,7 +105,6 @@ const Dashboard = () => {
         percentage_change: retrievedData.percentage_change || {},
       });
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       return error;
     } finally {
       setPaymentStatsLoading(false);
@@ -125,7 +124,6 @@ const Dashboard = () => {
         percentage_change: retrievedData.percentage_change || {},
       });
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       return error;
     } finally {
       setOrderStatsLoading(false);
@@ -141,7 +139,6 @@ const Dashboard = () => {
       const retrievedData = response?.data?.data || {};
       setSalesOverview(retrievedData);
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       return error;
     } finally {
       setSalesOverviewLoading(false);
@@ -163,7 +160,6 @@ const Dashboard = () => {
       const retrievedData = response?.data?.data || [];
       setOrders(retrievedData.orders);
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       return error;
     } finally {
       setOrdersLoading(false);
@@ -181,7 +177,6 @@ const Dashboard = () => {
       const retrievedData = response?.data?.data || [];
       setProducts(retrievedData.products);
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       return error;
     } finally {
       setProductsLoading(false);
@@ -199,7 +194,6 @@ const Dashboard = () => {
       const retrievedInfo = response?.data?.data || [];
       setSellerProfile(retrievedInfo.retailer_profile);
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       return error;
     } finally {
       setSellerLoading(false);
@@ -222,9 +216,7 @@ const Dashboard = () => {
   }, [selectedYear]);
 
   const [hideNot, setHideNot] = useState(true);
-  const handleSort = () => {
-    console.log("Sorting...");
-  };
+  const handleSort = () => {};
 
   const [addSellerDisplay, setAddSellerDisplay] = useState(false);
 

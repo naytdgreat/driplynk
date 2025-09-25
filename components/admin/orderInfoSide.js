@@ -49,7 +49,6 @@ const OrderInfoSide = ({ orderId, onClose }) => {
       const retrievedData = response?.data?.data || {};
       setOrder(retrievedData);
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       return error;
     } finally {
       setLoading(false);

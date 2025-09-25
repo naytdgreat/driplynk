@@ -19,7 +19,6 @@ const SettingsSidebar = () => {
   const activeTheme = useSelector(selectActiveTheme);
   const toggleTheme = () => {
     dispatch(setActiveTheme(activeTheme === "dark" ? "light" : "dark"));
-    console.log(activeTheme);
   };
 
   const [showLogoutModal, setShowLogoutModal] = useState(false);

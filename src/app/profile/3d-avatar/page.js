@@ -50,7 +50,6 @@ const ThreeDAvatarPage = () => {
       const retrievedInfo = response?.data?.data || [];
       setBodyData(retrievedInfo.body_data);
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       return error;
     } finally {
       setLoading(false);

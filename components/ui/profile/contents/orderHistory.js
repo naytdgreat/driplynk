@@ -28,7 +28,6 @@ const OrderHistory = () => {
       };
       setPagination(paginationData);
     } catch (error) {
-      console.error("Failed to fetch protected data:", error);
       return error;
     } finally {
       setLoading(false);
@@ -105,7 +104,6 @@ const OrderHistory = () => {
   const dispatch = useDispatch();
   const handleCartNameClick = (orderId) => {
     // Handle the click event for the cart name
-    console.log("Cart name clicked for order:", orderId);
     // Dispatch the action to set the active order
     dispatch(setActiveOrderHistoryPage("orderInfo"));
     dispatch(setActiveOrder(orderId));

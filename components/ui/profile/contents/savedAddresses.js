@@ -9,6 +9,7 @@ import api from "@/api/api";
 import { CgTrash } from "react-icons/cg";
 import { Toast, useToast } from "@/hooks/toast";
 import Loader from "../../loader";
+import { toBoolean } from "@/common/commonFunctions";
 
 const SavedAddresses = () => {
   const { toasts, addToast, removeToast } = useToast();
@@ -19,7 +20,7 @@ const SavedAddresses = () => {
   const [isLoading, setIsLoading] = useState(false);
 
   const [selectedAddressId, setSelectedAddressId] = useState(
-    addresses.find((address) => address.default === 1)?.id || null
+    addresses.find((address) => toBoolean(address.default) === true)?.id || null
   );
 
   const {
@@ -44,12 +45,11 @@ const SavedAddresses = () => {
         })
       );
       const defaultAddr = addressesArray.find(
-        (address) => address.default === true
+        (address) => toBoolean(address.default) === true
       );
       setSelectedAddress(defaultAddr?.address_name);
       setAddresses(addressesArray);
     } catch (error) {
-      console.error("Failed to fetch addresses:", error);
       setError(error.message || "Failed to load addresses");
     } finally {
       setIsLoading(false);
@@ -59,7 +59,6 @@ const SavedAddresses = () => {
   useEffect(() => {
     fetchAddresses();
   }, []);
-  console.log(addresses);
 
   const handleAddressChange = (addressId) => {
     // Update the selectedAddressId state
@@ -86,7 +85,6 @@ const SavedAddresses = () => {
     const data = { address_name: name };
     try {
       const response = await api.put("/user/default-address", data);
-      //console.log(response);
       if (
         response.data.statusCode === 200 ||
         response.data.statusCode === 201
@@ -132,10 +130,14 @@ const SavedAddresses = () => {
                     <div>
                       <h4>
                         {address.address_name}
-                        {address.default === "true" ? <span>Default</span> : ""}
+                        {toBoolean(address.default) === true ? (
+                          <span>Default</span>
+                        ) : (
+                          ""
+                        )}
 
                         <span className="options">
-                          {address.default !== "true" && (
+                          {toBoolean(address.default) !== true && (
                             <span
                               onClick={() => makeDefault(address.address_name)}
                             >
