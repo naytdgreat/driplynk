@@ -43,7 +43,7 @@ import {
   getYearRange,
   trimString,
 } from "@/common/commonFunctions";
-import { useRouter } from "next/navigation";
+import { permanentRedirect, useRouter } from "next/navigation";
 import { format, set } from "date-fns";
 import TableOptions from "../../../../components/admin/tableOptions";
 import { IoInformationCircle, IoWarning } from "react-icons/io5";
@@ -62,9 +62,15 @@ const Dashboard = () => {
   const router = useRouter();
   const { isAuthenticated, user } = useAuth();
   useEffect(() => {
-    if (!isAuthenticated) router.push("/login"); //redirect to login
-    if (!user.roles.includes("admin")) router.push("/"); //redirect to user page
-  }, [router]);
+    if (user) {
+      if (!user.roles.includes("retailer")) {
+        permanentRedirect("/");
+      }
+    } else {
+      permanentRedirect("/");
+    }
+  }, []);
+
   const [loading, setLoading] = useState(false);
   const [paymentStatsLoading, setPaymentStatsLoading] = useState(false);
   const [orderStatsLoading, setOrderStatsLoading] = useState(false);

@@ -14,7 +14,7 @@ import AdminSidebar from "../../../../../components/admin/sidebar/sidebar";
 import { IoWarning } from "react-icons/io5";
 
 import { BsArrowLeft } from "react-icons/bs";
-import { useRouter } from "next/navigation";
+import { permanentRedirect, useRouter } from "next/navigation";
 import Backdrop from "../../../../../components/ui/common/backdrop";
 import { Toast, useToast } from "@/hooks/toast";
 import { useForm } from "react-hook-form";
@@ -45,9 +45,14 @@ const EditCampaignPage = ({ params }) => {
   const { isAuthenticated, user } = useAuth();
   const router = useRouter();
   useEffect(() => {
-    if (!isAuthenticated) router.push("/login"); //redirect to login
-    if (!user.roles.includes("admin")) router.push("/"); //redirect to user page
-  }, [router]);
+    if (user) {
+      if (!user.roles.includes("admin")) {
+        permanentRedirect("/");
+      }
+    } else {
+      permanentRedirect("/");
+    }
+  }, []);
 
   const { id } = use(params);
   const campaignId = id;

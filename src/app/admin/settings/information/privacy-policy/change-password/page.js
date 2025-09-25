@@ -11,7 +11,7 @@ import {
   selectActiveProfileContent,
 } from "@/redux/selectors/uiSelectors";
 
-import { useRouter } from "next/navigation";
+import { permanentRedirect, useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 
 import AdminNavigation from "../../../../../../../components/admin/navigation/adminNavigation";
@@ -34,10 +34,14 @@ const EditProfile = () => {
   const router = useRouter();
   const { isAuthenticated, user } = useAuth();
   useEffect(() => {
-    if (!isAuthenticated) {
-      router.push("/login"); //if not logged in redirect to login page
+    if (user) {
+      if (!user.roles.includes("admin")) {
+        permanentRedirect("/");
+      }
+    } else {
+      permanentRedirect("/");
     }
-  }, [isAuthenticated, router]);
+  }, []);
 
   const { toasts, addToast, removeToast } = useToast();
   const [isLoading, setIsLoading] = useState(false); // Added loading state

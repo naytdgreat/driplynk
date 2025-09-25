@@ -10,7 +10,7 @@ import {
   selectActiveProfileContent,
 } from "@/redux/selectors/uiSelectors";
 
-import { useRouter } from "next/navigation";
+import { permanentRedirect, useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 
 import AdminNavigation from "../../../../../../components/admin/navigation/adminNavigation";
@@ -25,9 +25,14 @@ const EditProfile = () => {
   const { isAuthenticated, user } = useAuth();
   const router = useRouter();
   useEffect(() => {
-    if (!isAuthenticated) router.push("/login"); //redirect to login
-    if (!user.roles.includes("admin")) router.push("/"); //redirect to user page
-  }, [router]);
+    if (user) {
+      if (!user.roles.includes("admin")) {
+        permanentRedirect("/");
+      }
+    } else {
+      permanentRedirect("/");
+    }
+  }, []);
 
   // Rest of your code...
 

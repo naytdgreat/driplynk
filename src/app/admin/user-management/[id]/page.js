@@ -65,7 +65,7 @@ import { MdError } from "react-icons/md";
 import OrderInfoSide from "../../../../../components/admin/orderInfoSide";
 
 import { BsArrowLeft } from "react-icons/bs";
-import { useRouter } from "next/navigation";
+import { permanentRedirect, useRouter } from "next/navigation";
 import { RiUser6Line } from "react-icons/ri";
 import { HiOutlineEnvelope } from "react-icons/hi2";
 import { RiUserForbidLine } from "react-icons/ri";
@@ -81,9 +81,15 @@ const OrdersPage = ({ params }) => {
   const { isAuthenticated, user } = useAuth();
   const router = useRouter();
   useEffect(() => {
-    if (!isAuthenticated) router.push("/login"); //redirect to login
-    if (!user.roles.includes("admin")) router.push("/"); //redirect to user page
-  }, [router]);
+    if (user) {
+      if (!user.roles.includes("admin")) {
+        permanentRedirect("/");
+      }
+    } else {
+      permanentRedirect("/");
+    }
+  }, []);
+
   const { toasts, addToast, removeToast } = useToast();
   const { id } = use(params);
   const userId = parseInt(id);

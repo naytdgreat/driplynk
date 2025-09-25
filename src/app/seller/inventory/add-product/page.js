@@ -71,7 +71,7 @@ import { MdError } from "react-icons/md";
 import OrderInfoSide from "../../../../../components/admin/orderInfoSide";
 
 import { BsArrowLeft } from "react-icons/bs";
-import { useRouter } from "next/navigation";
+import { permanentRedirect, useRouter } from "next/navigation";
 import { HiCheckBadge } from "react-icons/hi2";
 import { RiUser6Line } from "react-icons/ri";
 import { HiOutlineEnvelope } from "react-icons/hi2";
@@ -115,9 +115,15 @@ const CreateProductPage = () => {
   const { isAuthenticated, user } = useAuth();
   const router = useRouter();
   useEffect(() => {
-    if (!isAuthenticated) router.push("/login"); //redirect to login
-    if (!user.roles.includes("admin")) router.push("/"); //redirect to user page
-  }, [router]);
+    if (user) {
+      if (!user.roles.includes("retailer")) {
+        permanentRedirect("/");
+      }
+    } else {
+      permanentRedirect("/");
+    }
+  }, []);
+
   const { toasts, addToast, removeToast } = useToast();
 
   const [catLoading, setCatLoading] = useState(false);
