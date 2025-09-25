@@ -39,6 +39,7 @@ const SignupPage = () => {
 
   const onSubmit = async (data) => {
     setIsLoading(true); // Set loading to true when submission starts
+    console.log("loading");
     try {
       delete data.agree;
       delete data.confirmPassword;
