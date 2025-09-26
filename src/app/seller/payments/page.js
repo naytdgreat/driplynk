@@ -69,6 +69,7 @@ import { useAuth } from "@/hooks/useAuth";
 import SellerSidebar from "../../../../components/seller/sidebar/sidebar";
 import SellerNavigation from "../../../../components/seller/navigation/sellerNavigation";
 import Loader from "../../../../components/ui/loader";
+import PaymentInfoSideSeller from "../../../../components/seller/paymentInfo";
 
 const PaymentsPage = () => {
   const { isAuthenticated, user } = useAuth();
@@ -621,7 +622,7 @@ const PaymentsPage = () => {
         </div>
       </main>
       {orderInfoDisplay && (
-        <PaymentInfoSide
+        <PaymentInfoSideSeller
           orderId={selectedOrderId}
           onClose={() => setOrderInfoDisplay(false)}
         />

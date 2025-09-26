@@ -9,12 +9,14 @@ import "../../../src/styles/login.css";
 import FormsHeader from "../../../components/ui/forms/formsHeader";
 import PasswordStrength from "../../../components/ui/forms/passwordStrength";
 import { useEffect, useState } from "react"; // Added useState import
-import { useRouter } from "next/navigation";
+import { permanentRedirect, useRouter } from "next/navigation";
 import { Toast, useToast } from "@/hooks/toast";
 import { setTempData } from "@/redux/actions/uiActions";
 import { useDispatch } from "react-redux";
 import RadioWithLabel from "../../../components/ui/forms/radioWithLabel";
 import Loader from "../../../components/ui/loader";
+import useGoogleSignIn from "@/hooks/useGoogleSignIn";
+import { loginGoogleUser, loginUser } from "@/redux/actions/authActions";
 
 const SignupPage = () => {
   const dispatch = useDispatch();
@@ -26,6 +28,7 @@ const SignupPage = () => {
     register,
     watch,
     handleSubmit,
+    getValues,
     formState: { errors },
   } = useForm({
     mode: "onChange",
@@ -71,6 +74,55 @@ const SignupPage = () => {
       setIsLoading(false); // Set loading to false when submission completes
     }
   };
+
+  const [googleLoading, setGoogleLoading] = useState(false);
+  // Use the Google Sign-In hook
+  const handleGoogleSuccess = async (idToken) => {
+    setGoogleLoading(true);
+    try {
+      const data = {
+        role: getValues("role"),
+        provider: "google",
+        id_token: idToken, // Use the token from Google
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      };
+
+      const response = await fetch(
+        "https://driplynkapi.coderigi.co/v1/auth/social-login",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(data),
+        }
+      );
+      const result = await response.json();
+      console.log(result.data);
+
+      if (result.statusCode === 201 || result.statusCode === 200) {
+        await dispatch(loginGoogleUser(result));
+
+        addToast(result.message, { type: "success" });
+        setTimeout(function () {
+          data.role === "user"
+            ? permanentRedirect(`/`)
+            : permanentRedirect(`/seller`);
+        }, 2000);
+      } else {
+        addToast(result.message, { type: "error" });
+      }
+    } catch (error) {
+      addToast(error.message || "Google sign-in failed", { type: "error" });
+    } finally {
+      setGoogleLoading(false);
+    }
+  };
+  const { googleSignInButton } = useGoogleSignIn(
+    handleGoogleSuccess,
+    undefined, // onError callback (optional)
+    "signup_with" // This will show "Sign up with Google"
+  );
 
   return (
     <div className="log-sign-page">
@@ -199,15 +251,28 @@ const SignupPage = () => {
               />
               <DividerWithText text="OR" />
               <div className="social-signups">
-                <button type="button">
+                {/* <button type="button">
                   <img src="/images/icons/apple-logo.svg" />
-                </button>
-                <button type="button">
-                  <img src="/images/icons/google-logo.svg" />
-                </button>
-                <button type="button">
+                </button> */}
+                {/* <button onClick={() => signupWithGoogle()} type="button">
+                  {googleLoading ? (
+                    <Loader margin="0px" />
+                  ) : (
+                    <img src="/images/icons/google-logo.svg" />
+                  )}
+                </button> */}
+                {/* <button type="button">
                   <img src="/images/icons/facebook-logo.svg" />
-                </button>
+                </button> */}
+                {googleLoading ? (
+                  <Loader margin="0px" />
+                ) : (
+                  <div
+                    ref={googleSignInButton}
+                    className="google-signin-container"
+                    style={{ width: "100%" }}
+                  ></div>
+                )}
               </div>
             </form>
           </div>
@@ -215,7 +280,7 @@ const SignupPage = () => {
 
         <div className="footer">
           <p>© 2025 DripLynk</p>
-          <div>
+          {/* <div>
             <img
               src="/images/icons/globe.svg"
               alt="globe"
@@ -227,7 +292,7 @@ const SignupPage = () => {
               alt="arrow down"
               className="social-icon"
             />
-          </div>
+          </div> */}
         </div>
       </div>
       <div className="illustration">

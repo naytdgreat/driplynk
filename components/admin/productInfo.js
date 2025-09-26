@@ -242,7 +242,7 @@ const ProductInfo = ({ productId, onClose }) => {
                         <FaRegCircle /> {cleanAndFormat(product.status)}
                       </div>
                     </div>
-                    <div
+                    {/* <div
                       style={{
                         backgroundColor: "rgba(255, 235, 236, 1)",
                         color: "rgba(251, 55, 72, 1)",
@@ -257,7 +257,7 @@ const ProductInfo = ({ productId, onClose }) => {
                       <div>
                         <span>Rewrite Note</span>
                       </div>
-                    </div>
+                    </div> */}
                   </div>
                 </div>
               </div>

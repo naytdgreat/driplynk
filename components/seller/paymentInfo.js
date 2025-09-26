@@ -25,7 +25,7 @@ import {
 } from "@/common/commonFunctions";
 import Loader from "../ui/loader";
 
-const PaymentInfoSide = ({ orderId, onClose }) => {
+const PaymentInfoSideSeller = ({ orderId, onClose }) => {
   const { toasts, addToast, removeToast } = useToast();
   const {
     register,
@@ -47,7 +47,7 @@ const PaymentInfoSide = ({ orderId, onClose }) => {
   const fetchOrder = async () => {
     try {
       setLoading(true);
-      const response = await api.get(`/dashboard/payment/${orderId}`, {});
+      const response = await api.get(`/retailer/payment/${orderId}`, {});
       const retrievedData = response?.data?.data || {};
       setOrder(retrievedData);
     } catch (error) {
@@ -91,27 +91,27 @@ const PaymentInfoSide = ({ orderId, onClose }) => {
               <div className="orderinfo-summary">
                 <header>
                   <h5>Status</h5>
-                  {order.order_info.payment_status === "failed" && (
+                  {order.status === "failed" && (
                     <BadgeWithIcon
-                      text={cleanAndFormat(order.order_info.payment_status)}
+                      text={cleanAndFormat(order.status)}
                       type="error"
                       color="rgba(251, 55, 72, 1)"
                       bRadius="6px"
                       icon={<MdError style={{ fontSize: "16px" }} />}
                     />
                   )}
-                  {order.order_info.payment_status === "pending" && (
+                  {order.status === "pending" && (
                     <BadgeWithIcon
-                      text={cleanAndFormat(order.order_info.payment_status)}
+                      text={cleanAndFormat(order.status)}
                       type="warning"
                       color="rgba(255, 132, 71, 1)"
                       bRadius="6px"
                       icon={<IoWarning style={{ fontSize: "16px" }} />}
                     />
                   )}
-                  {order.order_info.payment_status === "successful" && (
+                  {order.status === "successful" && (
                     <BadgeWithIcon
-                      text={cleanAndFormat(order.order_info.payment_status)}
+                      text={cleanAndFormat(order.status)}
                       type="success"
                       color="rgba(31, 193, 107, 1)"
                       bRadius="6px"
@@ -121,10 +121,10 @@ const PaymentInfoSide = ({ orderId, onClose }) => {
                     />
                   )}
                 </header>
-                <div>
+                {/* <div>
                   <span>Subtotal Product:</span>
                   <span>${formatToNumber(order.order_summary.subtotal)}</span>
-                </div>
+                </div> */}
                 <div>
                   <span>Delivery Fee:</span>
                   <span>$0.00</span>
@@ -132,14 +132,15 @@ const PaymentInfoSide = ({ orderId, onClose }) => {
                 <div>
                   <span>Discount Amount:</span>
                   <span>
-                    ${formatToNumber(order.order_summary.total_discount)}
+                    $
+                    {formatToNumber(
+                      parseFloat(order.discount_applied.total_discount)
+                    )}
                   </span>
                 </div>
                 <div>
                   <span>Total Amount:</span>
-                  <span>
-                    ${formatToNumber(order.order_summary.final_total)}
-                  </span>
+                  <span>${formatToNumber(order.amount)}</span>
                 </div>
               </div>
               <div className="orderinfo-summary">
@@ -153,15 +154,11 @@ const PaymentInfoSide = ({ orderId, onClose }) => {
               <div className="orderinfo-summary">
                 <div>
                   <span>Date:</span>
-                  <span>
-                    {formatDate(order.order_info.created_at.substring(0, 10))}
-                  </span>
+                  <span>{formatDate(order.date.substring(0, 10))}</span>
                 </div>
                 <div>
                   <span>Time:</span>
-                  <span>
-                    {convertTime(order.order_info.created_at.substring(11))}
-                  </span>
+                  <span>{convertTime(order.date.substring(11))}</span>
                 </div>
               </div>
             </div>
@@ -176,4 +173,4 @@ const PaymentInfoSide = ({ orderId, onClose }) => {
   );
 };
 
-export default PaymentInfoSide;
+export default PaymentInfoSideSeller;

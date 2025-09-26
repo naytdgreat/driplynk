@@ -520,12 +520,6 @@ export default function Shop({ gender }) {
               }}
             />
           )}
-
-          {/* <div className="more">
-            {pagination && pagination.has_next && (
-              <button onClick={() => moreProducts()}>Load More</button>
-            )}
-          </div> */}
         </div>
       </div>
     </div>

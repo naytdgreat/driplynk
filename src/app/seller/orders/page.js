@@ -71,6 +71,7 @@ import SellerSidebar from "../../../../components/seller/sidebar/sidebar";
 import SellerNavigation from "../../../../components/seller/navigation/sellerNavigation";
 import Loader from "../../../../components/ui/loader";
 import OrderInfoSideSeller from "../../../../components/seller/orderInfoSide";
+import LoaderWithText from "../../../../components/ui/loaderWithText";
 
 const OrdersPage = () => {
   const { isAuthenticated, user } = useAuth();
@@ -106,6 +107,7 @@ const OrdersPage = () => {
     page: 1,
     payment_status: "all",
     status: "all",
+    limit: 10,
   });
 
   const fetchOrderStatistics = async () => {
@@ -482,7 +484,9 @@ const OrdersPage = () => {
                   <tbody>
                     {loading ? (
                       <tr>
-                        <td colSpan={5}>Loading orders...</td>
+                        <td colSpan={5}>
+                          <Loader />
+                        </td>
                       </tr>
                     ) : orders.length > 0 ? (
                       orders.map((order) => {
@@ -636,6 +640,7 @@ const OrdersPage = () => {
         <OrderInfoSideSeller
           orderId={selectedOrderId}
           onClose={() => setOrderInfoDisplay(false)}
+          refresh={() => fetchOrders()}
         />
       )}
     </div>

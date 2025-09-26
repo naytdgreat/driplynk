@@ -212,7 +212,8 @@
 
 .social-signups {
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
+  gap: 12px;
   margin-top: 20px 0px;
 }
 .social-signups > button {
