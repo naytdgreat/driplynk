@@ -48,6 +48,7 @@ import SellerSidebar from "../../../../components/seller/sidebar/sidebar";
 import SellerNavigation from "../../../../components/seller/navigation/sellerNavigation";
 import Loader from "../../../../components/ui/loader";
 import TableOptionsInventorySeller from "../../../../components/admin/tableOptionsInventorySeller";
+import ProductInfoSeller from "../../../../components/seller/productInfo";
 
 async function getCategories() {
   try {
@@ -234,60 +235,6 @@ const Inventory = () => {
   } = useForm({
     mode: "onChange", // Add this line
   });
-
-  const flagProduct = async () => {
-    try {
-      const note = getValues("note");
-      let response = null;
-
-      if (multiSelect) {
-        const selectedIDs = () => {
-          return products
-            .filter((product) => product.checked)
-            .map((product) => product.id);
-        };
-        const data = {
-          product_ids: selectedIDs(),
-          status: "flagged_for_deletion",
-          note: note,
-        };
-        response = await api.patch(`/dashboard/products-status`, data, {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        });
-      } else {
-        const data = {
-          product_ids: [selectedId],
-          status: "flagged_for_deletion",
-          note: note,
-        };
-        response = await api.patch(`/dashboard/products-status`, data, {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        });
-        //response = await api.patch(`/dashboard/product/${selectedId}`);
-      }
-
-      if (response.data.statusCode === 200) {
-        addToast("Product(s) deleted", { type: "success" });
-        setMultiSelect(null);
-        setSelectedId(null);
-        setTimeout(() => {
-          setShowFlagProduct(false);
-          fetchProducts();
-        }, 1000);
-
-        return true;
-      }
-    } catch (error) {
-      // addToast(error.response.data.message, {
-      //   type: "error",
-      // });
-      //show login modal
-    }
-  };
 
   const deleteProduct = async () => {
     try {
@@ -512,6 +459,10 @@ const Inventory = () => {
   const [addType, setAddType] = useState("single");
   const handleAddSelection = () => {
     addType === "single" ? router.push("/seller/inventory/add-product") : null;
+  };
+
+  const handleEdit = (id) => {
+    router.push(`/seller/inventory/${id}`);
   };
 
   return (
@@ -878,6 +829,7 @@ const Inventory = () => {
                               <TableOptionsInventorySeller
                                 productId={product.id}
                                 checked={product.checked}
+                                onEdit={() => handleEdit(product.id)}
                                 onOpen={() => handleOpen(product.id)}
                                 onSelect={() => handleSelectProduct(product.id)}
                                 onFlag={() => handleShowFlagModal(product.id)}
@@ -915,7 +867,7 @@ const Inventory = () => {
         <StockSettings onClose={() => setShowStockSettings(false)} />
       )}
       {showProdDetails && selectedId && (
-        <ProductInfo
+        <ProductInfoSeller
           productId={selectedId}
           onClose={() => setShowProdDetails(false)}
         />

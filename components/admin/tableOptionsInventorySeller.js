@@ -6,7 +6,7 @@ const TableOptionsInventorySeller = ({
   onOpen,
   onSelect,
   onDelete,
-  onFlag,
+  onEdit,
 }) => {
   const [actionOpen, setActionOpen] = useState(false);
   const toggleActions = () => {
@@ -39,12 +39,11 @@ const TableOptionsInventorySeller = ({
     onSelect();
   };
 
-  const handleFlag = () => {
-    onFlag();
-  };
-
   const handleDelete = () => {
     onDelete();
+  };
+  const handleEdit = () => {
+    onEdit();
   };
 
   return (
@@ -54,6 +53,7 @@ const TableOptionsInventorySeller = ({
       </span>
       {actionOpen && (
         <div ref={dropdownRef}>
+          <span onClick={() => handleEdit()}>Edit</span>
           <span onClick={() => handleOpen()}>Open</span>
           <span onClick={() => handleSelect()}>{`${
             checked ? "Deselect" : "Select"

@@ -782,6 +782,19 @@ const UpdateProductPage = ({ params }) => {
               />
             </div>
           </div>
+          {product?.status === "deleted" && product?.note && (
+            <div className="seller-note deleted">
+              <strong>Note From Admin:</strong>
+              <p>{product.note}</p>
+            </div>
+          )}
+          {product?.status === "flagged_for_deletion" && product?.note && (
+            <div className="seller-note deleted">
+              <strong>Note From Admin:</strong>
+              <p>{product.note}</p>
+            </div>
+          )}
+
           <div className="add-product">
             <div className="product-info">
               <div className="general">

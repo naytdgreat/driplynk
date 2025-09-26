@@ -65,6 +65,36 @@ export const loginUser = (credentials) => async (dispatch) => {
   }
 };
 
+export const loginGoogleUser = (result) => async (dispatch) => {
+  dispatch({
+    type: AUTH_ACTION_TYPES.LOGIN_SUCCESS,
+    payload: result,
+  });
+
+  // Store tokens securely
+  if (typeof window !== "undefined") {
+    localStorage.setItem("accessToken", result.data.authorization.access_token);
+    localStorage.setItem(
+      "refreshToken",
+      result.data.authorization.refresh_token
+    );
+    axios.defaults.headers.common[
+      "Authorization"
+    ] = `Bearer ${result.data.authorization.access_token}`;
+  }
+
+  return {
+    user: {
+      id: result.data.user_id,
+      name: result.data.name,
+      email: result.data.email,
+      roles: result.data.roles,
+      avatar: result.data.avatar,
+    },
+    accessToken: result.data.authorization.access_token,
+  };
+};
+
 export const logoutUser = () => (dispatch) => {
   if (typeof window !== "undefined") {
     localStorage.removeItem("accessToken");

@@ -10,7 +10,7 @@ import CheckboxWithLabel from "../ui/forms/checkboxWithLabel";
 import { BsJournalText } from "react-icons/bs";
 import { RiCheckboxCircleFill } from "react-icons/ri";
 import BadgeWithIcon from "../ui/common/badgeWithIcon";
-import { IoWarning } from "react-icons/io5";
+import { IoInformationCircle, IoWarning } from "react-icons/io5";
 import { MdError } from "react-icons/md";
 import { TbPointFilled } from "react-icons/tb";
 import { SlOptionsVertical } from "react-icons/sl";
@@ -22,8 +22,9 @@ import {
 } from "@/common/commonFunctions";
 import Loader from "../ui/loader";
 import BulletWithBg from "../ui/common/bulletWithBg";
+import LoaderWithText from "../ui/loaderWithText";
 
-const OrderInfoSideSeller = ({ orderId, onClose }) => {
+const OrderInfoSideSeller = ({ orderId, onClose, refresh }) => {
   const { toasts, addToast, removeToast } = useToast();
   const {
     register,
@@ -39,6 +40,7 @@ const OrderInfoSideSeller = ({ orderId, onClose }) => {
   const [order, setOrder] = useState(null);
 
   const toggleSideFilter = () => {
+    if (updated) refresh();
     onClose();
   };
 
@@ -60,13 +62,30 @@ const OrderInfoSideSeller = ({ orderId, onClose }) => {
   }, [orderId]);
 
   const [orderStep, setOrderStep] = useState([
-    { status: "paid", action: "Process Order" },
-    { status: "pending", action: "Ship Order" },
-    { status: "shipped", action: "Order Delivered" },
-    { status: "delivered", action: "Order Delivered" },
+    {
+      status: "paid",
+      action: "Process Order",
+      description:
+        "This means you have reviewed the order and have begun processing the order for shipping. Are you sure you want to continue?",
+    },
+    {
+      status: "pending",
+      action: "Ship Order",
+      description:
+        "This means you have begun shipping the order for delivery and it is enroute. Are you sure you want to continue?",
+    },
+    {
+      status: "shipped",
+      action: "Order Delivered",
+      description:
+        "This means you have shipped the order and have confirm delivery to customer. Are you sure you want to continue?",
+    },
+    { status: "delivered", action: "Order Delivered", description: "" },
   ]);
 
+  const [processModal, setProcessModal] = useState(false);
   const [processing, setProcessing] = useState(false);
+  const [updated, setUpdated] = useState(false);
 
   const processOrder = async (step) => {
     //find next step action to perform
@@ -75,11 +94,14 @@ const OrderInfoSideSeller = ({ orderId, onClose }) => {
       const data = { order_id: orderId, status: orderStep[step].status };
       const response = await api.patch(`/retailer/delivery-status`, data);
 
-      if (response.statusCode === 200) {
+      if (response.data.statusCode === 200) {
         addToast("Order status updated!", {
           type: "success",
           heading: "Success",
         });
+        setProcessModal(false);
+        fetchOrder();
+        setUpdated(true);
       }
     } catch (error) {
       addToast("Failed update order status", {
@@ -203,14 +225,7 @@ const OrderInfoSideSeller = ({ orderId, onClose }) => {
                     />
                   )}
                   <button
-                    onClick={() =>
-                      processOrder(
-                        orderStep.findIndex(
-                          (step) =>
-                            step.status === order.order_info.order_status
-                        ) + 1
-                      )
-                    }
+                    onClick={() => setProcessModal(true)}
                     disabled={order.order_info.order_status === "delivered"}
                   >
                     {
@@ -397,6 +412,68 @@ const OrderInfoSideSeller = ({ orderId, onClose }) => {
           )}
         </div>
       </div>
+
+      {processModal && (
+        <div
+          style={{ position: "absolute", zIndex: "2010" }}
+          className={`cart-remove show`}
+        >
+          <Backdrop />
+          <div style={{ left: "0px" }} className="action-container">
+            <div className="action-modal">
+              <div className="body">
+                <div>
+                  <span className="blue">
+                    <IoInformationCircle />
+                  </span>
+                </div>
+                <h4>
+                  {
+                    orderStep.find(
+                      (step) => step.status === order.order_info.order_status
+                    )?.action
+                  }
+                </h4>
+
+                <div>
+                  <p>
+                    {
+                      orderStep.find(
+                        (step) => step.status === order.order_info.order_status
+                      )?.description
+                    }
+                  </p>
+                </div>
+              </div>
+              <div className="btn-group">
+                <button
+                  className="dcommit"
+                  onClick={() => setProcessModal(false)}
+                >
+                  Cancel
+                </button>
+                <button
+                  className="blue"
+                  onClick={() =>
+                    processOrder(
+                      orderStep.findIndex(
+                        (step) => step.status === order.order_info.order_status
+                      ) + 1
+                    )
+                  }
+                >
+                  {processing ? (
+                    <LoaderWithText text={"Processing"} />
+                  ) : (
+                    "Continue"
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       <Toast toasts={toasts} removeToast={removeToast} />
     </>
   );

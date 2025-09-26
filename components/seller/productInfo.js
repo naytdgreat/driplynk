@@ -29,7 +29,7 @@ async function getProduct(slug) {
   }
 }
 
-const ProductInfo = ({ productId, onClose }) => {
+const ProductInfoSeller = ({ productId, onClose }) => {
   const [thumbsSwiper, setThumbsSwiper] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
@@ -45,7 +45,7 @@ const ProductInfo = ({ productId, onClose }) => {
   const fetchProduct = async () => {
     try {
       setLoading(true);
-      const response = await api.get(`/dashboard/product/${productId}`, {});
+      const response = await api.get(`/retailer/product/${productId}`, {});
       const retrievedData = response?.data?.data || {};
 
       setProduct(retrievedData.product);
@@ -242,22 +242,18 @@ const ProductInfo = ({ productId, onClose }) => {
                         <FaRegCircle /> {cleanAndFormat(product.status)}
                       </div>
                     </div>
-                    <div
-                      style={{
-                        backgroundColor: "rgba(255, 235, 236, 1)",
-                        color: "rgba(251, 55, 72, 1)",
-                      }}
-                      className="review-note"
-                    >
-                      <strong>Note to Seller</strong>
-                      <p>
-                        Product is too similar to already existing brand
-                        product, this is an illegal copy of another product
-                      </p>
-                      <div>
-                        <span>Rewrite Note</span>
+                    {product.note && (
+                      <div
+                        style={{
+                          backgroundColor: "rgba(255, 235, 236, 1)",
+                          color: "rgba(251, 55, 72, 1)",
+                        }}
+                        className="review-note"
+                      >
+                        <strong>Note to Seller</strong>
+                        <p>{product.note}</p>
                       </div>
-                    </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -269,4 +265,4 @@ const ProductInfo = ({ productId, onClose }) => {
   );
 };
 
-export default ProductInfo;
+export default ProductInfoSeller;

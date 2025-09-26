@@ -7,6 +7,12 @@ import {
 
 const Pagination = ({ data, onPageChange }) => {
   const { currentPage, totalPages, hasNext, hasPrev, lastPage } = data;
+  console.log(totalPages);
+
+  // Don't render anything if there are no pages
+  if (totalPages <= 0 || totalPages === undefined) {
+    return null;
+  }
 
   const handlePageChange = (newPage) => {
     if (newPage >= 1 && newPage <= totalPages && newPage !== currentPage) {

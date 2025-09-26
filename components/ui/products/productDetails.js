@@ -362,6 +362,8 @@ const ProductDetailPage = ({ data }) => {
       }
     } catch (error) {
       //show login modal
+      console.log(error);
+
       addToast("Unable to add to cart", {
         type: "error",
         heading: "Failed",
