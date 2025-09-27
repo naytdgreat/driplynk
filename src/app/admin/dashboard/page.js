@@ -594,7 +594,14 @@ const Dashboard = () => {
                                   }
                                 />
                                 <div>
-                                  <h4>{trimString(seller.name, 60)}</h4>
+                                  <h4>
+                                    {trimString(
+                                      seller.name
+                                        ? seller.name
+                                        : "Seller " + seller.id,
+                                      60
+                                    )}
+                                  </h4>
                                   <span>{seller.email}</span>
                                 </div>
                               </div>

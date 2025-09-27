@@ -237,7 +237,7 @@ const SellersListPage = () => {
         const selectedIDs = () => {
           return sellers
             .filter((seller) => seller.checked)
-            .map((seller) => seller.id);
+            .map((seller) => seller.user_id);
         };
         data = { user_ids: selectedIDs(), status: "suspended" };
       } else {
@@ -251,7 +251,7 @@ const SellersListPage = () => {
         setMultiSelect(null);
         setSelectedId(null);
         setTimeout(() => {
-          setShowSuspendModal(false);
+          setShowSellerSuspend(false);
           fetchSellers();
         }, 1000);
         return true;
@@ -270,13 +270,16 @@ const SellersListPage = () => {
         const selectedIDs = () => {
           return sellers
             .filter((seller) => seller.checked)
-            .map((seller) => seller.id);
+            .map((seller) => seller.user_id);
         };
         data = { user_ids: selectedIDs(), status: "deleted" };
       } else {
         data = { user_ids: [selectedId], status: "deleted" };
       }
-      const response = await api.patch(`/dashboard/users-status`, data);
+      const response = await api.patch(
+        `/dashboard/sellers-verification-status`,
+        data
+      );
       if (response.data.statusCode === 200) {
         addToast("Seller(s) deleted", { type: "success" });
         setMultiSelect(null);
@@ -591,10 +594,14 @@ const SellersListPage = () => {
                               <TableOptionsSellers
                                 sellerId={seller.id}
                                 onOpen={() => handleOpen(seller.id)}
-                                onSelect={() => handleSelectSeller(seller.id)}
-                                onSuspend={() => handleShowSuspend(seller.id)}
+                                onSelect={() =>
+                                  handleSelectSeller(seller.user_id)
+                                }
+                                onSuspend={() =>
+                                  handleShowSuspend(seller.user_id)
+                                }
                                 onDelete={() =>
-                                  handleShowDeleteModal(seller.id)
+                                  handleShowDeleteModal(seller.user_id)
                                 }
                               />
                             </td>
