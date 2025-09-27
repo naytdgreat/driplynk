@@ -168,7 +168,7 @@ const AdminSidebar = () => {
               <MdArrowForwardIos className={collapseSidebar ? "hide" : ""} />
             </div>
           </div>
-          <div
+          {/* <div
             onClick={() => router.push("/admin/support/")}
             className={
               containsPath(pathname, "/admin/support/") ? "active" : ""
@@ -182,7 +182,7 @@ const AdminSidebar = () => {
               </div>
               <MdArrowForwardIos className={collapseSidebar ? "hide" : ""} />
             </div>
-          </div>
+          </div> */}
         </div>
       </div>
     </aside>

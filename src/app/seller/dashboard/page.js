@@ -724,8 +724,6 @@ const Dashboard = () => {
                   <tbody>
                     {products.length > 0 ? (
                       products.map((product) => {
-                        const dateTime = user.created_at?.split(" ") || [];
-                        const date = dateTime[0];
                         return (
                           <tr key={product.id}>
                             <td width={"300px"}>

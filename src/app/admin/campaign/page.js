@@ -231,7 +231,7 @@ const UserManagement = () => {
             { status: "deleted" }
           );
 
-          if (response.data.data.statusCode !== 200) {
+          if (response.data.statusCode !== 200) {
             throw new Error(`Failed to delete campaign ${selectedId}`);
           }
         }

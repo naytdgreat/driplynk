@@ -133,7 +133,7 @@ const SellerProfilePage = ({ params }) => {
 
   const suspendSeller = async () => {
     try {
-      const data = { user_ids: [sellerId], status: "suspended" };
+      const data = { user_ids: [seller.user_id], status: "suspended" };
       const response = await api.patch(`/dashboard/users-status`, data);
 
       if (response.data.statusCode === 200) {
@@ -153,7 +153,7 @@ const SellerProfilePage = ({ params }) => {
 
   const deleteSeller = async () => {
     try {
-      const data = { user_ids: [sellerId], status: "deleted" };
+      const data = { user_ids: [seller.user_id], status: "deleted" };
       const response = await api.patch(`/dashboard/users-status`, data);
 
       if (response.data.statusCode === 200) {
@@ -762,12 +762,16 @@ const SellerProfilePage = ({ params }) => {
                         src={
                           seller.avatar
                             ? seller.avatar
-                            : "/images/illustrations/nike-logo.png"
+                            : "/images/illustrations/storefront.jpg"
                         }
                         alt="seller logo"
                       />
                       <div>
-                        <h3>{seller.name}</h3>
+                        <h3>
+                          {cleanAndFormat(
+                            seller.name ? seller.name : `Seller ${seller.id}`
+                          )}
+                        </h3>
                         <BulletWithBg
                           bRadius={"4px"}
                           pointColor={"rgba(51, 92, 255, 1)"}
