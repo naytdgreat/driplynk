@@ -5,12 +5,14 @@ import Filter from "../../../../components/ui/products/filter";
 import Product from "../../../../components/ui/products/product";
 import Sort from "../../../../components/ui/products/sort";
 import "../../../../src/styles/styles.css";
+import "../../../../src/styles/admin.css";
 import { useAuth } from "@/hooks/useAuth";
 import api from "@/api/api";
 import Link from "next/link";
 import { BsFacebook, BsInstagram, BsTwitterX, BsYoutube } from "react-icons/bs";
 import Loader from "../../../../components/ui/loader";
 import { PiSealCheckFill } from "react-icons/pi";
+import Pagination from "../../../../components/admin/pagination";
 
 function useScreenSize() {
   // Initialize state with undefined to handle SSR
@@ -51,9 +53,9 @@ async function getProducts(brandId, params = {}) {
         `/product/brand/${brandId}/${queryString ? `?${queryString}` : ""}`
     );
 
-    if (!response.ok) {
-      throw new Error("Failed to fetch products");
-    }
+    // if (!response.ok) {
+    //   throw new Error("Failed to fetch products");
+    // }
     return await response.json();
   } catch (error) {
     throw error;
@@ -103,7 +105,7 @@ export default function Brand({ gender, params }) {
   const { width } = useScreenSize();
   const [four, setFour] = useState(false);
   const ref = useRef(null);
-  const [pagination, setPagination] = useState();
+  const [pagination, setPagination] = useState({});
   const [filterParams, setFilterParams] = useState({
     gender: gender,
     page: 1,
@@ -142,18 +144,27 @@ export default function Brand({ gender, params }) {
     fetchBrandInfo();
   }, []);
 
-  const fetchProducts = async (more = false) => {
+  const fetchProducts = async () => {
     try {
       setLoading(true);
       const data = await getProducts(brandId, productParams);
       const retrievedProducts = data?.data?.products || [];
+      const retrievedPagination = data?.data?.pagination || [];
 
-      if (more) {
-        setProducts((prevProducts) => [...prevProducts, ...retrievedProducts]);
-      } else {
-        setProducts(retrievedProducts);
-      }
-      setPagination(data?.data?.pagination || null);
+      setProducts(retrievedProducts);
+
+      const paginationData = {
+        currentPage: retrievedPagination.current_page,
+        total: retrievedPagination.total,
+        hasNext: retrievedPagination.has_next,
+        hasPrev: retrievedPagination.has_prev,
+        perPage: retrievedPagination.per_page,
+        offset: retrievedPagination.offset,
+        lastPage: retrievedPagination.last_page,
+        totalPages: retrievedPagination.total_pages,
+      };
+
+      setPagination(paginationData);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -165,17 +176,14 @@ export default function Brand({ gender, params }) {
     fetchProducts();
   }, [productParams]);
 
-  const fetchFilteredProducts = async (more = false) => {
+  const fetchFilteredProducts = async () => {
     try {
       setLoading(true);
       const data = await getFilteredProducts(filterParams);
       const retrievedProducts = data?.data?.products || [];
 
-      if (more) {
-        setProducts((prevProducts) => [...prevProducts, ...retrievedProducts]);
-      } else {
-        setProducts(retrievedProducts);
-      }
+      setProducts(retrievedProducts);
+
       setPagination(data?.data?.pagination || null);
     } catch (err) {
       setError(err.message);
@@ -183,10 +191,6 @@ export default function Brand({ gender, params }) {
       setLoading(false);
     }
   };
-
-  useEffect(() => {
-    if (gender !== "unisex") fetchFilteredProducts();
-  }, [filterParams]);
 
   const toggleFilter = () => {
     setFilter((prev) => !prev);
@@ -251,24 +255,6 @@ export default function Brand({ gender, params }) {
 
   const [filterActive, setFilterActive] = useState(false);
 
-  const moreProducts = () => {
-    if (filterActive) {
-      if (pagination?.has_next) {
-        setFilterParams((prevParams) => ({
-          ...prevParams,
-          page: prevParams.page + 1,
-        }));
-      }
-      fetchFilteredProducts(true); //set more to true so that results is appended not set
-    } else {
-      if (pagination?.has_next) {
-        setProductParams((prevParams) => ({
-          ...prevParams,
-          page: prevParams.page + 1,
-        }));
-      }
-    }
-  };
   const [wishlist, setWishlist] = useState([]);
 
   //start
@@ -306,7 +292,7 @@ export default function Brand({ gender, params }) {
       {loadingInfo ? (
         <Loader />
       ) : (
-        <section className="brand">
+        <section style={{ marginBottom: "20px" }} className="brand">
           <div
             className="cover"
             style={{
@@ -333,7 +319,9 @@ export default function Brand({ gender, params }) {
               <h4>
                 {brandInfo.name ? brandInfo.name : `Seller ${brandInfo.id}`}
               </h4>
-              <PiSealCheckFill />
+              {brandInfo.verification_status === "verified" && (
+                <PiSealCheckFill />
+              )}
             </div>
             <div className="socials">
               {socials.length > 0 &&
@@ -368,8 +356,7 @@ export default function Brand({ gender, params }) {
         </section>
       )}
 
-      <div className="shop-header">
-        {/* <h2>New Arrivals (1234)</h2> */}
+      {/* <div className="shop-header">
         <div>
           <div className="toggle-filter">
             <span>Show filter</span>
@@ -385,9 +372,9 @@ export default function Brand({ gender, params }) {
           </div>
           <Sort onSort={handleSort} />
         </div>
-      </div>
+      </div> */}
       <div className="main">
-        <aside className={`${filter ? "" : "off"}`}>
+        {/* <aside className={`${filter ? "" : "off"}`}>
           <div className="filtering">
             <Filter name="Category" onSelect={handleFilterSelection} />
             {gender === "unisex" && (
@@ -401,14 +388,15 @@ export default function Brand({ gender, params }) {
             <button onClick={resetFilter}>Reset</button>
             <button onClick={handleFiltering}>Apply Filter</button>
           </div>
-        </aside>
+        </aside> */}
         <div className="content">
-          {loading && <Loader />}
-          {error && <div> No products </div>}
-          {!loading && !error && (
+          {loading ? (
+            <Loader />
+          ) : (
             <div className={`product-list ${four ? "setfour" : ""}`}>
               {products.length > 0 ? (
                 products.map((product) => {
+                  console.log(product);
                   const onWishlist = wishlist.some(
                     (item) => item.id === product.id
                   );
@@ -427,11 +415,15 @@ export default function Brand({ gender, params }) {
             </div>
           )}
 
-          {/* <div className="more">
-            {pagination && pagination.has_next && (
-              <button onClick={() => moreProducts()}>Load More Reviews</button>
-            )}
-          </div> */}
+          <Pagination
+            data={pagination}
+            onPageChange={(newPage) => {
+              setProductParams((prevParams) => ({
+                ...prevParams,
+                page: newPage,
+              }));
+            }}
+          />
         </div>
       </div>
     </div>

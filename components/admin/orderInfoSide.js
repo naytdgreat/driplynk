@@ -203,9 +203,9 @@ const OrderInfoSide = ({ orderId, onClose }) => {
                         <h5>Order Placed</h5>
                         <span>Order details have been received</span>
                       </div>
-                      <div>
+                      {/* <div>
                         <span>12:30 PM</span>
-                      </div>
+                      </div> */}
                     </div>
                   </div>
                   <div
@@ -231,9 +231,9 @@ const OrderInfoSide = ({ orderId, onClose }) => {
                         <h5>Pending</h5>
                         <span>Payment is being confirmed</span>
                       </div>
-                      <div>
+                      {/* <div>
                         <span>12:30 PM</span>
-                      </div>
+                      </div> */}
                     </div>
                   </div>
                   <div
@@ -259,9 +259,9 @@ const OrderInfoSide = ({ orderId, onClose }) => {
                         <h5>Shipped</h5>
                         <span>Order is on the way</span>
                       </div>
-                      <div>
+                      {/* <div>
                         <span>12:30 PM</span>
-                      </div>
+                      </div> */}
                     </div>
                   </div>
                   <div
@@ -287,9 +287,9 @@ const OrderInfoSide = ({ orderId, onClose }) => {
                         <h5>Delivered</h5>
                         <span>Order has been delivered</span>
                       </div>
-                      <div>
+                      {/* <div>
                         <span>12:30 PM</span>
-                      </div>
+                      </div> */}
                     </div>
                   </div>
                 </div>
