@@ -22,6 +22,7 @@ import { useAuth } from "@/hooks/useAuth";
 import OrderInfo from "../../../../../../components/ui/profile/contents/orderInfo";
 import OrderItems from "../../../../../../components/ui/profile/contents/orderItems";
 import ProfileTabs from "../../../../../../components/ui/profile/profileTabs";
+import Link from "next/link";
 
 const EditProfile = ({ params }) => {
   const router = useRouter();
@@ -46,17 +47,26 @@ const EditProfile = ({ params }) => {
       <Navigation />
       <div className="bread-crumbs">
         <div>
-          <div>
+          <Link href={`/`}>
             <span>Shop</span>
             <img src="/images/icons/arrow-right.svg" />
-          </div>
-          <div>
+          </Link>
+
+          <Link href={`/profile`}>
             <span>Profile</span>
             <img src="/images/icons/arrow-right.svg" />
-          </div>
-          <div>
-            <span>Edit Profile</span>
-          </div>
+          </Link>
+          <Link href={`/profile/order-history`}>
+            <span>Order History</span>
+            <img src="/images/icons/arrow-right.svg" />
+          </Link>
+          <Link href={`/profile/order-history/${id}`}>
+            <span>{id}</span>
+            <img src="/images/icons/arrow-right.svg" />
+          </Link>
+          <Link href={`#`}>
+            <span>Cart</span>
+          </Link>
         </div>
       </div>
       <ProfileTabs activeTab={"profile"} />

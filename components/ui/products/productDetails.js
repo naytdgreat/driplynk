@@ -18,7 +18,11 @@ import { Toast, useToast } from "@/hooks/toast";
 import InputTwo from "../forms/inputTwo";
 import { useForm } from "react-hook-form";
 import Link from "next/link";
-import { calculateAverageRating, trimString } from "@/common/commonFunctions";
+import {
+  calculateAverageRating,
+  cleanAndFormat,
+  trimString,
+} from "@/common/commonFunctions";
 import Loader from "../loader";
 import { IoMdHeart, IoMdHeartDislike, IoMdHeartEmpty } from "react-icons/io";
 import RecommendedProducts from "./recommendedProducts";
@@ -681,7 +685,7 @@ const ProductDetailPage = ({ data }) => {
             <img src="/images/icons/arrow-right.svg" />
           </Link> */}
           <Link href="#">
-            <span>{trimString(product.name, 60)}</span>
+            <span>{trimString(cleanAndFormat(product.name), 60)}</span>
           </Link>
         </div>
       </div>
@@ -743,7 +747,7 @@ const ProductDetailPage = ({ data }) => {
         <div className="description">
           <div className="top">
             <Link href={`/brands/${product.brand_id}`}>{product.brand}</Link>
-            <h3>{product.name}</h3>
+            <h3>{cleanAndFormat(product.name)}</h3>
             <div>
               <span className="price">
                 $

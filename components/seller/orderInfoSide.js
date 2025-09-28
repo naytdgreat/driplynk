@@ -23,6 +23,7 @@ import {
 import Loader from "../ui/loader";
 import BulletWithBg from "../ui/common/bulletWithBg";
 import LoaderWithText from "../ui/loaderWithText";
+import { IoIosCheckmarkCircle } from "react-icons/io";
 
 const OrderInfoSideSeller = ({ orderId, onClose, refresh }) => {
   const { toasts, addToast, removeToast } = useToast();
@@ -262,6 +263,16 @@ const OrderInfoSideSeller = ({ orderId, onClose, refresh }) => {
                       {/* <div>
                         <span>12:30 PM</span>
                       </div> */}
+                      {0 <=
+                      orderStep.findIndex(
+                        (step) => step.status === order.order_info.order_status
+                      ) ? (
+                        <IoIosCheckmarkCircle
+                          style={{ color: "lightgreen", fontSize: "20px" }}
+                        />
+                      ) : (
+                        ""
+                      )}
                     </div>
                   </div>
                   <div
@@ -290,6 +301,16 @@ const OrderInfoSideSeller = ({ orderId, onClose, refresh }) => {
                       {/* <div>
                         <span>12:30 PM</span>
                       </div> */}
+                      {1 <=
+                      orderStep.findIndex(
+                        (step) => step.status === order.order_info.order_status
+                      ) ? (
+                        <IoIosCheckmarkCircle
+                          style={{ color: "lightgreen", fontSize: "20px" }}
+                        />
+                      ) : (
+                        ""
+                      )}
                     </div>
                   </div>
                   <div
@@ -318,6 +339,16 @@ const OrderInfoSideSeller = ({ orderId, onClose, refresh }) => {
                       {/* <div>
                         <span>12:30 PM</span>
                       </div> */}
+                      {2 <=
+                      orderStep.findIndex(
+                        (step) => step.status === order.order_info.order_status
+                      ) ? (
+                        <IoIosCheckmarkCircle
+                          style={{ color: "lightgreen", fontSize: "20px" }}
+                        />
+                      ) : (
+                        ""
+                      )}
                     </div>
                   </div>
                   <div
@@ -346,6 +377,16 @@ const OrderInfoSideSeller = ({ orderId, onClose, refresh }) => {
                       {/* <div>
                         <span>12:30 PM</span>
                       </div> */}
+                      {3 <=
+                      orderStep.findIndex(
+                        (step) => step.status === order.order_info.order_status
+                      ) ? (
+                        <IoIosCheckmarkCircle
+                          style={{ color: "lightgreen", fontSize: "20px" }}
+                        />
+                      ) : (
+                        ""
+                      )}
                     </div>
                   </div>
                 </div>
