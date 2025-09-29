@@ -71,10 +71,10 @@ body {
 
 html.dark [src^="/images/icons/"] {
   /* Styles for icons in light mode */
-  filter: invert(100%);
+  /* filter: invert(100%); */
 }
 
-/* html.dark p,
+html.dark p,
 html.dark strong,
 html.dark span,
 html.dark h1,
@@ -82,9 +82,74 @@ html.dark h2,
 html.dark h3,
 html.dark h4,
 html.dark h5,
-html.dark h6 {
-  filter: invert(100%);
-} */
+html.dark h6,
+html.dark ul li,
+html.dark ul li strong {
+  color: #eeeeee;
+}
+
+html.dark .navigation > .links > a {
+  color: #eeeeee;
+}
+
+html.dark .form-group > label {
+  color: #eeeeee;
+}
+
+html.dark .form-group.submit > button {
+  background-color: #2563eb;
+}
+
+html.dark .product > .details > div > div > h4 {
+  color: #eeeeee;
+}
+
+html.dark .notifications > div > div > .heading > h3 {
+  color: #eeeeee;
+}
+
+html.dark .notifications > div > div > p {
+  color: #f1f5f9;
+}
+
+html.dark .linkButton > span {
+  background-color: #2563eb;
+}
+html.dark .bread-crumbs > div > a:last-child > span {
+  color: lightgray;
+}
+
+html.dark .side-filter > .filter-container {
+  background-color: #1e293b;
+}
+
+html.dark .profile-tabs > .container > div.active {
+  border-bottom: 1px solid #2563eb;
+}
+
+html.dark .profile-tabs {
+  border-bottom: 1px solid rgba(14, 18, 27, 1);
+}
+
+html.dark .about > div.links > div:hover {
+  background-color: #1e293b;
+}
+html.dark .navigation > .links > a.active {
+  border-bottom: 1px solid #2563eb;
+}
+html.dark .pagination > div > span.active {
+  color: black;
+}
+html.dark .object-sizes > span {
+  color: #0e121b;
+}
+html.dark .sec-header > div > strong {
+  color: #eeeeee;
+}
+
+html.dark .toast.toast-success {
+  color: #000000;
+}
 
 /* globals.css */
 .preloader > .loader-container {

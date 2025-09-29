@@ -7,6 +7,7 @@ import useCountries from "@/hooks/useCountries";
 import CheckboxWithLabel from "../../forms/checkboxWithLabel";
 import { Toast, useToast } from "@/hooks/toast";
 import Loader from "../../loader";
+import { CgClose } from "react-icons/cg";
 
 const AddAddress = ({ onClose }) => {
   const { toasts, addToast, removeToast } = useToast();
@@ -92,11 +93,7 @@ const AddAddress = ({ onClose }) => {
             <div>
               <h3>Add New Address</h3>
             </div>
-            <img
-              onClick={toggleSideFilter}
-              src="/images/icons/close.svg"
-              alt="close"
-            />
+            <CgClose onClick={toggleSideFilter} />
           </header>
           <div className="body">
             <form className="signup-form">

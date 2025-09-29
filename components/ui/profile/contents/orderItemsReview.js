@@ -98,9 +98,8 @@ const OrderItemsReview = ({ orderId }) => {
     };
 
     const result = await addReview(reviewData);
-    const response = result?.response?.data;
 
-    if (response.statusCode === 200 || response.statusCode === 201) {
+    if (result.data.statusCode === 200 || result.data.statusCode === 201) {
       addToast("Review added successfully", { type: "success" });
       setTimeout(() => {
         // Reset the form
@@ -208,6 +207,7 @@ const OrderItemsReview = ({ orderId }) => {
                       <button
                         onClick={() => toggleModal(product.product_id)}
                         className={myRating > 0 ? "rated" : ""}
+                        disabled={myRating > 0 ? true : false}
                       >
                         Rate
                       </button>

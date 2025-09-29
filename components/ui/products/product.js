@@ -268,7 +268,7 @@ const Product = ({ onWishlist, product, onWishlistChange }) => {
           <div>
             <div>
               <h4 onClick={() => router.push(`/products/${product.slug}`)}>
-                {trimString(product.name, 60)}
+                {trimString(cleanAndFormat(product.name), 60)}
               </h4>
               <span className="price">
                 $

@@ -25,6 +25,7 @@ import OrderItemsReview from "../../../../../../components/ui/profile/contents/o
 import Link from "next/link";
 import ProfileTabs from "../../../../../../components/ui/profile/profileTabs";
 import ProductReviews from "../../../../../../components/ui/profile/contents/productReviews";
+import { GoChevronRight } from "react-icons/go";
 
 const ProductReviewsOverviewPage = ({ params }) => {
   const { id, productId } = use(params);
@@ -53,19 +54,19 @@ const ProductReviewsOverviewPage = ({ params }) => {
         <div>
           <Link href={`/`}>
             <span>Shop</span>
-            <img src="/images/icons/arrow-right.svg" />
+            <GoChevronRight />
           </Link>
           <Link href={`/profile`}>
             <span>Profile</span>
-            <img src="/images/icons/arrow-right.svg" />
+            <GoChevronRight />
           </Link>
           <Link href={`/profile/ratings-and-reviews`}>
             <span>Ratings & Reviews</span>
-            <img src="/images/icons/arrow-right.svg" />
+            <GoChevronRight />
           </Link>
           <Link href={`/profile/ratings-and-reviews/${orderId}`}>
             <span>{orderId}</span>
-            <img src="/images/icons/arrow-right.svg" />
+            <GoChevronRight />
           </Link>
           <Link href={`/profile/ratings-and-reviews/${orderId}/${productId}`}>
             <span>{productId}</span>

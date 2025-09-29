@@ -23,6 +23,7 @@ import { useAuth } from "@/hooks/useAuth";
 import Link from "next/link";
 import ProfileTabs from "../../../../components/ui/profile/profileTabs";
 import { BiArrowBack } from "react-icons/bi";
+import { GoChevronRight } from "react-icons/go";
 
 const EditProfile = () => {
   const router = useRouter();
@@ -49,14 +50,14 @@ const EditProfile = () => {
         <div>
           <Link href={`/`}>
             <span>Shop</span>
-            <img src="/images/icons/arrow-right.svg" />
+            <GoChevronRight />
           </Link>
-          <Link href={`/profile`}>
-            <span>Profile</span>
-            <img src="/images/icons/arrow-right.svg" />
+          <Link href={`/information`}>
+            <span>Infomation</span>
+            <GoChevronRight />
           </Link>
-          <Link href={`/profile/edit-profile`}>
-            <span>Edit Profile</span>
+          <Link href={`/information/user-agreement`}>
+            <span>User Agreement</span>
           </Link>
         </div>
       </div>

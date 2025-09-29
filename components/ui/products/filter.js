@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Loader from "../loader";
+import { GoChevronRight } from "react-icons/go";
 
 async function getCategories() {
   try {
@@ -50,7 +51,7 @@ const Filter = ({ name, onSelect }) => {
     <div className="filter">
       <div onClick={filterToggle} className="header">
         <span>{name}</span>
-        <img src="/images/icons/arrow-right.svg" alt="filter" />
+        <GoChevronRight />
       </div>
       {open && name === "Category" && (
         <div className="items">

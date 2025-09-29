@@ -17,6 +17,7 @@ import SubmitButton from "../../../../../components/ui/forms/submitButton";
 import Textarea from "../../../../../components/ui/forms/textarea";
 import Input from "../../../../../components/ui/forms/input";
 import Loader from "../../../../../components/ui/loader";
+import { GoChevronRight } from "react-icons/go";
 
 const EditProfile = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -77,14 +78,18 @@ const EditProfile = () => {
         <div>
           <Link href={`/`}>
             <span>Shop</span>
-            <img src="/images/icons/arrow-right.svg" />
+            <GoChevronRight />
           </Link>
-          <Link href={`/profile`}>
-            <span>Profile</span>
-            <img src="/images/icons/arrow-right.svg" />
+          <Link href={`/information`}>
+            <span>Information</span>
+            <GoChevronRight />
           </Link>
-          <Link href={`/profile/edit-profile`}>
-            <span>Edit Profile</span>
+          <Link href={`/information/customer-support`}>
+            <span>Customer Support</span>
+            <GoChevronRight />
+          </Link>
+          <Link href={`/information/customer-support/message`}>
+            <span>Message</span>
           </Link>
         </div>
       </div>

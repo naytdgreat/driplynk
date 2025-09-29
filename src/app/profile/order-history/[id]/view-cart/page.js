@@ -22,6 +22,8 @@ import { useAuth } from "@/hooks/useAuth";
 import OrderInfo from "../../../../../../components/ui/profile/contents/orderInfo";
 import OrderItems from "../../../../../../components/ui/profile/contents/orderItems";
 import ProfileTabs from "../../../../../../components/ui/profile/profileTabs";
+import Link from "next/link";
+import { GoChevronRight } from "react-icons/go";
 
 const EditProfile = ({ params }) => {
   const router = useRouter();
@@ -46,17 +48,25 @@ const EditProfile = ({ params }) => {
       <Navigation />
       <div className="bread-crumbs">
         <div>
-          <div>
+          <Link href={`/`}>
             <span>Shop</span>
-            <img src="/images/icons/arrow-right.svg" />
-          </div>
-          <div>
+            <GoChevronRight />
+          </Link>
+          <Link href={`/profile`}>
             <span>Profile</span>
-            <img src="/images/icons/arrow-right.svg" />
-          </div>
-          <div>
-            <span>Edit Profile</span>
-          </div>
+            <GoChevronRight />
+          </Link>
+          <Link href={`/profile/order-history`}>
+            <span>Order History</span>
+            <GoChevronRight />
+          </Link>
+          <Link href={`/profile/order-history/${id}`}>
+            <span>Order Info</span>
+            <GoChevronRight />
+          </Link>
+          <Link href={`/profile/order-history/${id}/view-cart`}>
+            <span>View Cart</span>
+          </Link>
         </div>
       </div>
       <ProfileTabs activeTab={"profile"} />
