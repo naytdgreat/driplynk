@@ -17,6 +17,7 @@ import SubmitButton from "../../../../../components/ui/forms/submitButton";
 import Textarea from "../../../../../components/ui/forms/textarea";
 import Input from "../../../../../components/ui/forms/input";
 import Loader from "../../../../../components/ui/loader";
+import { GoChevronRight } from "react-icons/go";
 
 const EditProfile = () => {
   const [isLoading, setIsLoading] = useState(false);

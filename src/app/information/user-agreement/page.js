@@ -23,6 +23,7 @@ import { useAuth } from "@/hooks/useAuth";
 import Link from "next/link";
 import ProfileTabs from "../../../../components/ui/profile/profileTabs";
 import { BiArrowBack } from "react-icons/bi";
+import { GoChevronRight } from "react-icons/go";
 
 const EditProfile = () => {
   const router = useRouter();
