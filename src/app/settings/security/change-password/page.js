@@ -24,6 +24,7 @@ import { useForm } from "react-hook-form";
 import CheckboxWithLabel from "../../../../../components/ui/forms/checkboxWithLabel";
 import api from "@/api/api";
 import Loader from "../../../../../components/ui/loader";
+import { GoChevronRight } from "react-icons/go";
 
 const ChangePasswordPage = () => {
   const router = useRouter();
