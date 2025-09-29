@@ -3509,7 +3509,7 @@ hr {
 
 .campaignSwiper > .swiper-button-prev,
 .campaignSwiper > .swiper-button-next {
-  /* background: white; */
+  background: white;
   display: inline-flex;
   justify-content: center;
   align-items: center;
@@ -3545,7 +3545,7 @@ hr {
 }
 
 .campaign-slide .campaign {
-  /* background-color: white; */
+  background-color: white;
   position: fixed;
   z-index: 3000;
   overflow: visible;

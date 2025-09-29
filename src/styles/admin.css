@@ -833,6 +833,7 @@
 
 .pagination {
   position: relative;
+  margin-bottom: 30px;
 }
 .pagination > span {
   font-size: 14px;
