@@ -465,7 +465,7 @@ export default function Shop({ gender }) {
           <Sort onSort={handleSort} />
         </div>
       </div>
-      <div className="main">
+      <div style={{ marginBottom: "50px" }} className="main">
         <aside className={`${filter ? "" : "off"}`}>
           <div className="filtering">
             <Filter name="Category" onSelect={handleFilterSelection} />

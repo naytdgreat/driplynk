@@ -151,6 +151,50 @@ html.dark .toast.toast-success {
   color: #000000;
 }
 
+html.dark .campaign-slide > span {
+  color: #000000;
+}
+
+html.dark .campaign-slide > .overview-container {
+  background-color: #eeeeee;
+}
+html.dark .campaign-slide .campaign > .body > .title > h4 {
+  color: black;
+}
+html.dark .stock-level > span {
+  color: black;
+}
+
+html.dark .navigation > .search-info > .info-area > div.active {
+  background-color: #2563eb;
+}
+
+html.dark .action-modal > header > h4 {
+  color: black;
+}
+html.dark .action-modal > .body > h4 {
+  color: black;
+}
+html.dark .action-modal > .body > div > p {
+  color: black;
+}
+html.dark .addresses > .address-group > div > div > h4 {
+  color: black;
+}
+
+html.dark .toast.toast-success {
+  background-color: rgba(224, 250, 236, 1);
+  color: black;
+}
+html.dark .toast.toast-error {
+  background-color: rgba(255, 235, 236, 1);
+  color: black;
+}
+html.dark .toast-warning {
+  background-color: #f9cf90;
+  color: black;
+}
+
 /* globals.css */
 .preloader > .loader-container {
   position: absolute;
