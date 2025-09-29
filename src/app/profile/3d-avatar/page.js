@@ -24,6 +24,7 @@ import ProfileTabs from "../../../../components/ui/profile/profileTabs";
 import api from "@/api/api";
 import Loader from "../../../../components/ui/loader";
 import { Toast, useToast } from "@/hooks/toast";
+import { GoChevronRight } from "react-icons/go";
 
 const ThreeDAvatarPage = () => {
   const { toasts, addToast, removeToast } = useToast();
@@ -76,11 +77,11 @@ const ThreeDAvatarPage = () => {
         <div>
           <Link href={`/`}>
             <span>Shop</span>
-            <img src="/images/icons/arrow-right.svg" />
+            <GoChevronRight />
           </Link>
           <Link href={`/profile`}>
             <span>Profile</span>
-            <img src="/images/icons/arrow-right.svg" />
+            <GoChevronRight />
           </Link>
           <Link href={`/profile/3d-avatar`}>
             <span>3D Avatar</span>

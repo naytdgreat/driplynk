@@ -10,6 +10,7 @@ import { CgTrash } from "react-icons/cg";
 import { Toast, useToast } from "@/hooks/toast";
 import Loader from "../../loader";
 import { toBoolean } from "@/common/commonFunctions";
+import { GrLocation } from "react-icons/gr";
 
 const SavedAddresses = () => {
   const { toasts, addToast, removeToast } = useToast();
@@ -126,7 +127,7 @@ const SavedAddresses = () => {
             {addresses.length > 0
               ? addresses.map((address) => (
                   <div key={address.address_name}>
-                    <img src="/images/icons/location.svg" />
+                    <GrLocation />
                     <div>
                       <h4>
                         {address.address_name}

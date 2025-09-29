@@ -2320,6 +2320,9 @@ hr {
 .addresses > .address-group > div > img {
   max-width: 40px;
 }
+.addresses > .address-group > div > svg {
+  font-size: 26px;
+}
 .addresses > .address-group > div > div {
   flex-grow: 1;
 }
@@ -3506,7 +3509,7 @@ hr {
 
 .campaignSwiper > .swiper-button-prev,
 .campaignSwiper > .swiper-button-next {
-  background: white;
+  /* background: white; */
   display: inline-flex;
   justify-content: center;
   align-items: center;
@@ -3542,7 +3545,7 @@ hr {
 }
 
 .campaign-slide .campaign {
-  background-color: white;
+  /* background-color: white; */
   position: fixed;
   z-index: 3000;
   overflow: visible;

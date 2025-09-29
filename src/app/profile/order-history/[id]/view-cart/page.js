@@ -23,6 +23,7 @@ import OrderInfo from "../../../../../../components/ui/profile/contents/orderInf
 import OrderItems from "../../../../../../components/ui/profile/contents/orderItems";
 import ProfileTabs from "../../../../../../components/ui/profile/profileTabs";
 import Link from "next/link";
+import { GoChevronRight } from "react-icons/go";
 
 const EditProfile = ({ params }) => {
   const router = useRouter();
@@ -49,23 +50,22 @@ const EditProfile = ({ params }) => {
         <div>
           <Link href={`/`}>
             <span>Shop</span>
-            <img src="/images/icons/arrow-right.svg" />
+            <GoChevronRight />
           </Link>
-
           <Link href={`/profile`}>
             <span>Profile</span>
-            <img src="/images/icons/arrow-right.svg" />
+            <GoChevronRight />
           </Link>
           <Link href={`/profile/order-history`}>
             <span>Order History</span>
-            <img src="/images/icons/arrow-right.svg" />
+            <GoChevronRight />
           </Link>
           <Link href={`/profile/order-history/${id}`}>
-            <span>{id}</span>
-            <img src="/images/icons/arrow-right.svg" />
+            <span>Order Info</span>
+            <GoChevronRight />
           </Link>
-          <Link href={`#`}>
-            <span>Cart</span>
+          <Link href={`/profile/order-history/${id}/view-cart`}>
+            <span>View Cart</span>
           </Link>
         </div>
       </div>

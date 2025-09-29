@@ -251,7 +251,7 @@ const PaymentsPage = () => {
   const getExportFile = async () => {
     try {
       setLoading(true);
-      const response = await api.get("/dashboard/export-payments", {
+      const response = await api.get("/retailer/export-payments", {
         params: queryParams,
         responseType: "blob", // This is crucial for file downloads
       });

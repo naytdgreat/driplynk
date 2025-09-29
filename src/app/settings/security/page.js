@@ -19,6 +19,7 @@ import Notifications from "../../../../components/ui/notifications";
 import Input from "../../../../components/ui/forms/input";
 import PasswordStrength from "../../../../components/ui/forms/passwordStrength";
 import SubmitButton from "../../../../components/ui/forms/submitButton";
+import { GoChevronRight } from "react-icons/go";
 
 const SecurityPage = () => {
   const router = useRouter();
@@ -46,13 +47,13 @@ const SecurityPage = () => {
         <div>
           <Link href={`/`}>
             <span>Shop</span>
-            <img src="/images/icons/arrow-right.svg" />
+            <GoChevronRight />
           </Link>
           <Link href={`/settings`}>
             <span>Settings</span>
-            <img src="/images/icons/arrow-right.svg" />
+            <GoChevronRight />
           </Link>
-          <Link href={`/profile/3d-avatar`}>
+          <Link href={`/profile/security`}>
             <span>Security</span>
           </Link>
         </div>

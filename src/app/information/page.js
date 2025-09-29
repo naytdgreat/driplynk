@@ -20,6 +20,7 @@ import Link from "next/link";
 import ProfileTabs from "../../../components/ui/profile/profileTabs";
 import { BiChevronRight } from "react-icons/bi";
 import { BsFacebook, BsInstagram, BsTwitterX, BsYoutube } from "react-icons/bs";
+import { GoChevronRight } from "react-icons/go";
 
 const EditProfile = () => {
   const router = useRouter();
@@ -46,14 +47,11 @@ const EditProfile = () => {
         <div>
           <Link href={`/`}>
             <span>Shop</span>
-            <img src="/images/icons/arrow-right.svg" />
+            <GoChevronRight />
           </Link>
-          <Link href={`/profile`}>
-            <span>Profile</span>
-            <img src="/images/icons/arrow-right.svg" />
-          </Link>
-          <Link href={`/profile/edit-profile`}>
-            <span>Edit Profile</span>
+          <Link href={`/information`}>
+            <span>Information</span>
+            <GoChevronRight />
           </Link>
         </div>
       </div>

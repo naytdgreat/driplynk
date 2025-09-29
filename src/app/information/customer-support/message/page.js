@@ -77,14 +77,18 @@ const EditProfile = () => {
         <div>
           <Link href={`/`}>
             <span>Shop</span>
-            <img src="/images/icons/arrow-right.svg" />
+            <GoChevronRight />
           </Link>
-          <Link href={`/profile`}>
-            <span>Profile</span>
-            <img src="/images/icons/arrow-right.svg" />
+          <Link href={`/information`}>
+            <span>Information</span>
+            <GoChevronRight />
           </Link>
-          <Link href={`/profile/edit-profile`}>
-            <span>Edit Profile</span>
+          <Link href={`/information/customer-support`}>
+            <span>Customer Support</span>
+            <GoChevronRight />
+          </Link>
+          <Link href={`/information/customer-support/message`}>
+            <span>Message</span>
           </Link>
         </div>
       </div>

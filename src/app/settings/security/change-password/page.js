@@ -82,14 +82,18 @@ const ChangePasswordPage = () => {
         <div>
           <Link href={`/`}>
             <span>Shop</span>
-            <img src="/images/icons/arrow-right.svg" />
+            <GoChevronRight />
           </Link>
           <Link href={`/settings`}>
             <span>Settings</span>
-            <img src="/images/icons/arrow-right.svg" />
+            <GoChevronRight />
           </Link>
-          <Link href={`/profile/3d-avatar`}>
+          <Link href={`/settings/security`}>
             <span>Security</span>
+            <GoChevronRight />
+          </Link>
+          <Link href={`/settings/security/change-password`}>
+            <span>Change Password</span>
           </Link>
         </div>
       </div>

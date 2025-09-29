@@ -15,6 +15,7 @@ import { useAuth } from "@/hooks/useAuth";
 import Link from "next/link";
 import ProfileTabs from "../../../../components/ui/profile/profileTabs";
 import Notifications from "../../../../components/ui/notifications";
+import { GoChevronRight } from "react-icons/go";
 
 const NotificationsPage = () => {
   const router = useRouter();
@@ -41,14 +42,14 @@ const NotificationsPage = () => {
         <div>
           <Link href={`/`}>
             <span>Shop</span>
-            <img src="/images/icons/arrow-right.svg" />
+            <GoChevronRight />
           </Link>
-          <Link href={`/profile`}>
-            <span>Profile</span>
-            <img src="/images/icons/arrow-right.svg" />
+          <Link href={`/settings`}>
+            <span>Settings</span>
+            <GoChevronRight />
           </Link>
-          <Link href={`/profile/3d-avatar`}>
-            <span>3D Avatar</span>
+          <Link href={`/settings/notifications`}>
+            <span>Notifications</span>
           </Link>
         </div>
       </div>

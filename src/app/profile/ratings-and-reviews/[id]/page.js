@@ -24,6 +24,7 @@ import { useAuth } from "@/hooks/useAuth";
 import OrderItemsReview from "../../../../../components/ui/profile/contents/orderItemsReview";
 import Link from "next/link";
 import ProfileTabs from "../../../../../components/ui/profile/profileTabs";
+import { GoChevronRight } from "react-icons/go";
 
 const EditProfile = ({ params }) => {
   const { id } = use(params);
@@ -52,15 +53,15 @@ const EditProfile = ({ params }) => {
         <div>
           <Link href={`/`}>
             <span>Shop</span>
-            <img src="/images/icons/arrow-right.svg" />
+            <GoChevronRight />
           </Link>
           <Link href={`/profile`}>
             <span>Profile</span>
-            <img src="/images/icons/arrow-right.svg" />
+            <GoChevronRight />
           </Link>
           <Link href={`/profile/ratings-and-reviews`}>
             <span>Ratings & Reviews</span>
-            <img src="/images/icons/arrow-right.svg" />
+            <GoChevronRight />
           </Link>
           <Link href={`/profile/ratings-and-reviews/${orderId}`}>
             <span>{orderId}</span>

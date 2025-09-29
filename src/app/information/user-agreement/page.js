@@ -49,14 +49,14 @@ const EditProfile = () => {
         <div>
           <Link href={`/`}>
             <span>Shop</span>
-            <img src="/images/icons/arrow-right.svg" />
+            <GoChevronRight />
           </Link>
-          <Link href={`/profile`}>
-            <span>Profile</span>
-            <img src="/images/icons/arrow-right.svg" />
+          <Link href={`/information`}>
+            <span>Infomation</span>
+            <GoChevronRight />
           </Link>
-          <Link href={`/profile/edit-profile`}>
-            <span>Edit Profile</span>
+          <Link href={`/information/user-agreement`}>
+            <span>User Agreement</span>
           </Link>
         </div>
       </div>
