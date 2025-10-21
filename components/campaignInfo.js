@@ -41,7 +41,7 @@ const CampaignInfo = ({ campaign, pgColor }) => {
         .writeText(campaign.code)
         .then(() => {
           // Optional: You can add a toast notification or visual feedback here
-          
+
           addToast("Campaign code copied to clipboard", { type: "success" });
         })
         .catch((err) => {
@@ -103,9 +103,9 @@ const CampaignInfo = ({ campaign, pgColor }) => {
                   )}
                 />
               </div>
-              <div className="explore">
+              {/* <div className="explore">
                 <Link href="#">Explore Now</Link>
-              </div>
+              </div> */}
             </div>
           </div>
         </div>

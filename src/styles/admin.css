@@ -1288,7 +1288,7 @@ div.badge-verify > div.verified > .socials > svg {
   align-items: center;
 }
 
-.swiper-slide img {
+.swiper-slide > img {
   display: block;
   width: 100%;
   height: 100%;
@@ -1329,7 +1329,7 @@ div.badge-verify > div.verified > .socials > svg {
   opacity: 1;
 }
 
-.swiper-slide img {
+.swiper-slide > img {
   display: block;
   width: 100%;
   height: 100%;
