@@ -261,7 +261,9 @@ const ProductTwo = ({ onWishlist, product, onWishlistChange }) => {
           <Link href={`/brands/${product.brand_id}`}>{product.brand}</Link>
           <div>
             <div>
-              <h4 onClick={() => router.push(`/products/${product.slug}`)}>
+              <h4
+                onClick={() => router.push(`/products/${product.product_slug}`)}
+              >
                 {trimString(product.product_name, 60) +
                   ` (${product.variant_color})`}
               </h4>

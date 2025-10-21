@@ -1,7 +1,8 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Navigation from "../../../components/ui/common/navigation/navigation";
 import "../../../src/styles/styles.css";
+//import "../../../src/styles/admin.css";
 import "../../../src/styles/login.css";
 import Review from "../../../components/ui/products/review";
 import Product from "../../../components/ui/products/product";
@@ -26,6 +27,17 @@ import {
 import Loader from "../loader";
 import { IoMdHeart, IoMdHeartDislike, IoMdHeartEmpty } from "react-icons/io";
 import RecommendedProducts from "./recommendedProducts";
+import { Swiper, SwiperSlide } from "swiper/react";
+import {
+  FreeMode,
+  Navigation as SwiperNavigation,
+  Thumbs,
+} from "swiper/modules";
+import "swiper/css";
+import "swiper/css/free-mode";
+import "swiper/css/navigation";
+import "swiper/css/thumbs";
+import ZoomableSlide from "./zoomableSlide";
 
 async function getProductReviews(product_id, params = {}) {
   try {
@@ -77,6 +89,9 @@ const ProductDetailPage = ({ data }) => {
   });
 
   //
+  const [thumbsSwiper, setThumbsSwiper] = useState(null);
+  const [mainSwiper, setMainSwiper] = useState(null); // Add this state for main swiper
+
   const [reviewsLoading, setReviewsLoading] = useState(false);
   const [reviews, setReviews] = useState([]);
   const [averageRating, setAverageRating] = useState(0);
@@ -256,6 +271,17 @@ const ProductDetailPage = ({ data }) => {
   const handleSelectedVariant = (index) => {
     setSelectedVariant(variants[index]);
     setSizes(getSortedSizes(variants[index]?.available_sizes));
+
+    // Find the starting index of the selected variant's images in the images array
+    let imageStartIndex = 0;
+    for (let i = 0; i < index; i++) {
+      imageStartIndex += 1 + (variants[i]?.images?.side_images?.length || 0); // main image + side images
+    }
+
+    // Slide to the main image of the selected variant
+    if (mainSwiper) {
+      mainSwiper.slideTo(imageStartIndex);
+    }
   };
 
   // Helper function - pure and reusable
@@ -671,6 +697,8 @@ const ProductDetailPage = ({ data }) => {
     setMeasurementUnit(unit);
   };
 
+  //zoom effect
+
   return (
     <div>
       <Navigation />
@@ -691,7 +719,7 @@ const ProductDetailPage = ({ data }) => {
       </div>
       <div className="product-detail">
         <div className="illustration">
-          <div className="list">
+          {/* <div className="list">
             {images.map((src, index) => (
               <div
                 key={index}
@@ -704,7 +732,6 @@ const ProductDetailPage = ({ data }) => {
               </div>
             ))}
           </div>
-
           <div className="selected-photo">
             <div className="selected-photo-container">
               <img
@@ -742,6 +769,69 @@ const ProductDetailPage = ({ data }) => {
               />
               {loading ? <Loader margin="0px 10px" /> : "Try-On"}
             </div>
+          </div> */}
+          <div className="prodetail">
+            {images.length > 0 ? (
+              <>
+                {/* Thumbnails Swiper - Vertical */}
+                <Swiper
+                  onSwiper={setThumbsSwiper}
+                  direction="vertical" // Add this for vertical layout
+                  spaceBetween={10}
+                  slidesPerView={4}
+                  freeMode={true}
+                  watchSlidesProgress={true}
+                  modules={[FreeMode, SwiperNavigation, Thumbs]} // Fixed module name
+                  className="mySwiper"
+                >
+                  {images.map((image, index) => {
+                    return (
+                      <SwiperSlide key={index}>
+                        <img src={image} alt={`thumbnail-${index}`} />
+                      </SwiperSlide>
+                    );
+                  })}
+                </Swiper>
+
+                {/* Main Swiper - Horizontal */}
+                <Swiper
+                  style={{
+                    "--swiper-navigation-color": "#fff",
+                    "--swiper-pagination-color": "#fff",
+                  }}
+                  spaceBetween={10}
+                  navigation={true}
+                  thumbs={{ swiper: thumbsSwiper }}
+                  modules={[FreeMode, SwiperNavigation, Thumbs]} // Fixed module name
+                  className="mySwiper2"
+                  onSwiper={setMainSwiper} // Add this to capture main swiper instance
+                >
+                  {images.map((image, index) => {
+                    return (
+                      <SwiperSlide key={index}>
+                        <ZoomableSlide
+                          image={image}
+                          alt={`product-${index}`}
+                          zoomLevel={2.0} // You can adjust this per slide if needed
+                        />
+                        <div
+                          onClick={() => handleTryOn()}
+                          className="tryon-init"
+                        >
+                          <img
+                            src="/images/illustrations/driplynk-favicon.svg"
+                            alt="heart"
+                          />
+                          {loading ? <Loader margin="0px 10px" /> : "Try-On"}
+                        </div>
+                      </SwiperSlide>
+                    );
+                  })}
+                </Swiper>
+              </>
+            ) : (
+              "No Product Image"
+            )}
           </div>
         </div>
         <div className="description">

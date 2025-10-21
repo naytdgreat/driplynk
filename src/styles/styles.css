@@ -1584,6 +1584,7 @@
   position: fixed;
   width: 100%;
   height: 100%;
+  z-index: 2000;
   top: 0px;
   display: none;
 }
@@ -3616,4 +3617,69 @@ hr {
   height: 100%;
   width: 100%;
   object-fit: cover;
+}
+.prodetail {
+  display: flex;
+  gap: 16px;
+  width: 100%;
+}
+
+/* Thumbnails Swiper - Vertical */
+.prodetail > .mySwiper {
+  width: 80px;
+  height: 100%;
+}
+
+.prodetail > .mySwiper .swiper-wrapper {
+  flex-direction: column; /* Ensure vertical layout */
+}
+
+.prodetail > .mySwiper .swiper-slide {
+  width: 100%;
+  height: 80px; /* Fixed height for thumbnails */
+  opacity: 0.4;
+  cursor: pointer;
+}
+
+.prodetail > .mySwiper .swiper-slide-thumb-active {
+  opacity: 1; /* Highlight active thumbnail */
+}
+
+.prodetail > .mySwiper .swiper-slide > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+/* Main Swiper */
+.prodetail > .mySwiper2 {
+  flex: 1;
+  height: 100%;
+}
+
+.prodetail > .mySwiper2 .swiper-slide > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain; /* or cover depending on your preference */
+  border-radius: 8px;
+}
+
+/* Optional: Custom navigation buttons */
+.prodetail > .mySwiper2 .swiper-button-next,
+.prodetail > .mySwiper2 .swiper-button-prev {
+  border-radius: 50%;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  background-color: white;
+  color: white;
+  width: 40px;
+  height: 40px;
+}
+
+.prodetail > .mySwiper2 .swiper-button-next:after,
+.prodetail > .mySwiper2 .swiper-button-prev:after {
+  font-size: 20px;
+  color: #0e121b;
 }
