@@ -25,6 +25,7 @@ import axios from "axios";
 import { useEffect, useState } from "react";
 import Loader from "../../../components/ui/loader";
 import useGoogleSignIn from "@/hooks/useGoogleSignIn";
+import Link from "next/link";
 
 async function sendOtp(data) {
   try {
@@ -73,25 +74,22 @@ const LoginPage = () => {
   // Move the redirect logic to useEffect
   useEffect(() => {
     if (isAuthenticated) {
-      router.push("/"); //if loggedin redirect to home page
+      permanentRedirect("/"); //if loggedin redirect to home page
     }
   }, [isAuthenticated, router]);
 
   const onSubmit = async (data) => {
     try {
       await dispatch(loginUser(data));
+      data.role = "user";
       // Redirect or show success message
       addToast("Login successful!", { type: "success" });
       if (data)
         setTimeout(function () {
           if (prev_page) {
-            router.push("/");
+            permanentRedirect(`/${prev_page}s`);
           } else {
-            if (data.role === "retailer") {
-              router.push("/seller/dashboard");
-            } else {
-              router.push("/");
-            }
+            permanentRedirect("/");
           }
         }, 2000);
     } catch (error) {
@@ -147,9 +145,7 @@ const LoginPage = () => {
 
         addToast(result.message, { type: "success" });
         setTimeout(function () {
-          data.role === "user"
-            ? permanentRedirect(`/`)
-            : permanentRedirect(`/seller`);
+          permanentRedirect(`/`);
         }, 2000);
       } else {
         addToast(result.message, { type: "error" });
@@ -181,6 +177,9 @@ const LoginPage = () => {
             Don't Have an account?{" "}
             <button onClick={() => router.push("/signup")}>Sign Up</button>
           </div>
+        </div>
+        <div className="contin">
+          <Link href="/seller-login">Continue as a seller</Link>
         </div>
         <div className="forms-container">
           <div>
@@ -233,6 +232,7 @@ const LoginPage = () => {
                 </span>
               </div>
 
+              {/* 
               <div className="radios">
                 <RadioWithLabel
                   name="role"
@@ -250,11 +250,11 @@ const LoginPage = () => {
                   {...register("role", {})}
                   errors={errors.role}
                 />
-              </div>
+              </div> */}
 
               <SubmitButton
                 type="submit"
-                text={loading ? <Loader /> : "Log In"}
+                text={loading ? <Loader margin="0px" /> : "Log In"}
                 disabled={
                   Object.keys(errors).length > 0 ||
                   !watch("email") ||

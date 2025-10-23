@@ -29,6 +29,12 @@
   text-align: right;
 }
 
+.log-sign-page .content > .header > div > button {
+  padding: 4px 10px;
+  border-radius: 5px;
+  border: 1px solid gray;
+}
+
 log-sign-page .content > .header > div > button {
   background-color: transparent;
   border: 1px solid #e1e4ea;
@@ -349,4 +355,13 @@ log-sign-page .content > .header > div > button {
   border: 1px solid #0e121b;
   outline: 1px solid #e1e4ea;
   outline-offset: 2px;
+}
+
+.contin {
+  text-align: right;
+}
+.contin > a {
+  font-size: 16px;
+  color: #007bff;
+  text-decoration: none;
 }
