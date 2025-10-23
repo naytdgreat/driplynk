@@ -3,6 +3,7 @@ export const AUTH_ACTION_TYPES = {
   LOGIN_REQUEST: "AUTH/LOGIN_REQUEST",
   LOGIN_SUCCESS: "AUTH/LOGIN_SUCCESS",
   LOGIN_FAIL: "AUTH/LOGIN_FAIL",
+  PASSWORD_AUTH_FAIL: "AUTH/PASSWORD_AUTH_FAIL",
   LOGOUT: "AUTH/LOGOUT",
 };
 
@@ -47,6 +48,13 @@ export const authReducer = (state = initialState, action) => {
         loading: false,
         error: action.payload.error || "Login failed",
         isAuthenticated: false,
+      };
+
+    case AUTH_ACTION_TYPES.PASSWORD_AUTH_FAIL:
+      return {
+        ...state,
+        loading: false,
+        error: action.payload.error || "Password authentication failed",
       };
 
     case AUTH_ACTION_TYPES.LOGOUT:
