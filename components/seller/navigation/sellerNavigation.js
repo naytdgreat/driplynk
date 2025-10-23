@@ -84,7 +84,7 @@ const SellerNavigation = () => {
 
   useEffect(() => {
     if (shouldRedirect) {
-      router.push("/login");
+      router.push("/seller-login");
     }
   }, [shouldRedirect, router]);
 
