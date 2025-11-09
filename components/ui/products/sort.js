@@ -1,7 +1,9 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
+import { useTranslations } from "next-intl";
 
 const Sort = (props) => {
+  const t = useTranslations("shopPage");
   const [display, setDisplay] = useState(false);
   const dropdownRef = useRef(null);
   const buttonRef = useRef(null);
@@ -38,19 +40,19 @@ const Sort = (props) => {
   return (
     <div className="sorting">
       <div ref={buttonRef} onClick={toggleDisplay}>
-        <span>Sort By</span>
+        <span>{t("sortBy")}</span>
         <img src="/images/icons/arrow-down.svg" />
       </div>
 
       <nav ref={dropdownRef} className={`${display ? "show" : ""} `}>
         <span onClick={() => handleSort({ order: "DESC", sort: "created_at" })}>
-          New Arrivals
+          {t("newArrivals")}
         </span>
         <span onClick={() => handleSort({ order: "DESC", sort: "price" })}>
-          Price: High-Low
+          {t("priceHighToLow")}
         </span>
         <span onClick={() => handleSort({ order: "ASC", sort: "price" })}>
-          Price: Low-High
+          {t("priceLowToHigh")}
         </span>
         {/* <span onClick={() => handleSort("latest")}>Top Sellers</span>
         <span onClick={() => handleSort("latest")}>Discounts</span> */}

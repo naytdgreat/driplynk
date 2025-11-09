@@ -14,8 +14,11 @@ import { useAuth } from "@/hooks/useAuth";
 import Link from "next/link";
 import { BsArrowRight, BsChevronRight } from "react-icons/bs";
 import { cleanAndFormat, formatToNumber } from "@/common/commonFunctions";
+import { useTranslations } from "next-intl";
+import Loader from "../../../../components/ui/loader";
 
 export default function CartPage({ params }) {
+  const t = useTranslations("carts");
   const { toasts, addToast, removeToast } = useToast();
   const router = useRouter();
   const { isAuthenticated, user } = useAuth();
@@ -141,14 +144,14 @@ export default function CartPage({ params }) {
         (prev) => prev.cart_item_id !== itemId
       );
       setCartItems(newCartItems);
-      addToast(`Item removed from cart`, {
+      addToast(t("itemRemovedSuccess"), {
         type: "error",
-        heading: "Product Removed",
+        heading: t("productRemoved"),
       });
     } else {
-      addToast(`Unable to remove Item from cart. Try again.`, {
+      addToast(t("unableToRemoveItem"), {
         type: "error",
-        heading: "Product Removal failed",
+        heading: t("productRemovalFailed"),
       });
     }
   };
@@ -209,15 +212,15 @@ export default function CartPage({ params }) {
         setCartName(name);
         setModalDisplay(!modalDisplay);
       } else {
-        addToast(`Failed to rename cart. Please try again.`, {
+        addToast(t("failedToRename"), {
           type: "error",
-          heading: "Rename Failed",
+          heading: t("renameFailed"),
         });
       }
     } catch (error) {
-      addToast(`Failed to rename cart. Please try again.`, {
+      addToast(t("failedToRename"), {
         type: "error",
-        heading: "Rename Failed",
+        heading: t("renameFailed"),
       });
     }
   };
@@ -238,9 +241,9 @@ export default function CartPage({ params }) {
         setStep(step + 1);
       } else {
         if (!selectedAddress) {
-          addToast(`Please select a delivery address`, {
+          addToast(t("selectDeliveryAddress"), {
             type: "error",
-            heading: "Address Required",
+            heading: t("addressRequired"),
           });
           return;
         }
@@ -249,16 +252,16 @@ export default function CartPage({ params }) {
         try {
           const checkoutResponse = await checkout();
           if (checkoutResponse.statusCode === 200) {
-            addToast(`Redirecting to payment gateway...`, {
+            addToast(t("redirectingToCheckout"), {
               type: "success",
             });
             window.location.href = checkoutResponse.data.session_url;
           }
         } catch (error) {
           const errorMessage = error.response?.data?.errors.error;
-          addToast(`${errorMessage}`, {
+          addToast(errorMessage, {
             type: "error",
-            heading: "Checkout Error",
+            heading: t("checkoutError"),
           });
         } finally {
           setIsCheckingOut(false);
@@ -305,7 +308,7 @@ export default function CartPage({ params }) {
       setSelectedAddress(defaultAddr?.address_name);
       setAddresses(addressesArray);
     } catch (error) {
-      setError(error.message || "Failed to load addresses");
+      setError(error.message || t("failedToLoadAddresses"));
     } finally {
       setLoading(false);
     }
@@ -339,7 +342,7 @@ export default function CartPage({ params }) {
       <div className="bread-crumbs">
         <div>
           <Link href={`/carts`}>
-            <span>Carts</span>
+            <span>{t("carts")}</span>
             <BsChevronRight />
           </Link>
           <Link href={`/carts`}>
@@ -357,7 +360,9 @@ export default function CartPage({ params }) {
               >
                 1
               </span>
-              <span className={`text ${step === 1 ? "active" : ""}`}>Cart</span>
+              <span className={`text ${step === 1 ? "active" : ""}`}>
+                {t("cart")}
+              </span>
             </div>
             <span className="line"></span>
             <div className="step">
@@ -368,7 +373,7 @@ export default function CartPage({ params }) {
                 2
               </span>
               <span className={`text ${step === 2 ? "active" : ""}`}>
-                Address
+                {t("address")}
               </span>
             </div>
             <span className="line"></span>
@@ -380,7 +385,7 @@ export default function CartPage({ params }) {
                 3
               </span>
               <span className={`text ${step === 3 ? "active" : ""}`}>
-                Payment
+                {t("payment")}
               </span>
             </div>
           </div>
@@ -390,13 +395,13 @@ export default function CartPage({ params }) {
         {step === 3 && (
           <div className="addresses">
             <header>
-              <h4>Payment gateway</h4>
+              <h4>{t("paymentMethod")}</h4>
             </header>
             <div className="address-group">
               <div>
                 <img src="/images/illustrations/stripe-logo.png" />
                 <div>
-                  <h4 style={{ marginBottom: "0px" }}>Stripe</h4>
+                  <h4 style={{ marginBottom: "0px" }}>{t("stripe")}</h4>
                 </div>
                 {/* <input type="radio" name="address" value="stripe" /> */}
               </div>
@@ -407,7 +412,7 @@ export default function CartPage({ params }) {
         {step === 2 && (
           <div className="addresses">
             <header>
-              <h4>Delivery Address</h4>
+              <h4>{t("deliveryAddress")}</h4>
             </header>
             <div className="address-group">
               {addresses.length > 0
@@ -417,7 +422,11 @@ export default function CartPage({ params }) {
                       <div>
                         <h4>
                           {address.address_name}
-                          {address.default === true ? <span>Default</span> : ""}
+                          {address.default === true ? (
+                            <span>{t("default")}</span>
+                          ) : (
+                            ""
+                          )}
                         </h4>
                         <p>{`${address.street}, ${address.state}, ${address.zip_code}`}</p>
                       </div>
@@ -432,12 +441,12 @@ export default function CartPage({ params }) {
                       />
                     </div>
                   ))
-                : "No address added"}
+                : t("noAddressAdded")}
             </div>
             <hr />
             <button onClick={toggleSideFilter}>
               <img src="/images/icons/add.svg" />
-              Add New Address
+              {t("addNewAddress")}
             </button>
           </div>
         )}
@@ -470,9 +479,13 @@ export default function CartPage({ params }) {
                             alt="Remove"
                           />
                         </div>
-                        <span>SIZE {product.size}</span>
+                        <span>
+                          {t("size")} {product.size}
+                        </span>
                         <div className="ratings">
-                          <span>{product.quantity_sold} Sold</span>
+                          <span>
+                            {product.quantity_sold} {t("sold")}
+                          </span>
                           <div>
                             <img src="/images/icons/full-star.svg" alt="star" />
                             <span>{product.star_rating}</span>
@@ -484,7 +497,7 @@ export default function CartPage({ params }) {
                               alt="divider"
                             />
                             <span className="link">
-                              {product.number_of_ratings} Ratings
+                              {product.number_of_ratings} {t("ratings")}
                             </span>
                           </div>
                         </div>
@@ -513,37 +526,37 @@ export default function CartPage({ params }) {
                       </div>
                     </div>
                   ))
-                : "Cart is empty"}
+                : t("emptyCart")}
             </div>
           </div>
         )}
 
         <div className="summary">
           <header>
-            <h4>Order Information</h4>
+            <h4>{t("orderInfo")}</h4>
           </header>
           <div className="sum-item">
-            <span>Subtotal Product:</span>
+            <span>{t("subtotal")}:</span>
             <span>${formatToNumber(subtotal)}</span>
           </div>
           <div className="sum-item">
-            <span>Delivery Fee:</span>
+            <span>{t("deliveryFee")}:</span>
             <span>${formatToNumber(deliveryFee)}</span>
           </div>
           <div className="sum-item">
-            <span>Discount Amount:</span>
+            <span>{t("discountAmount")}:</span>
             <span className="discount">-${formatToNumber(discountAmount)}</span>
           </div>
           <hr />
           <div className="sum-item">
-            <span>Total Amount:</span>
+            <span>{t("totalAmount")}:</span>
             <span className="total">${formatToNumber(total)}</span>
           </div>
           <div className="promo-code">
             <div>
               <input
                 type="text"
-                placeholder="Add promo code (optional)"
+                placeholder={t("promoPlaceholder")}
                 {...register1("campaign_code", {})}
               />
               <img src="/images/icons/tag.svg" />
@@ -552,18 +565,22 @@ export default function CartPage({ params }) {
               onClick={() => applyCouponCode()}
               disabled={!watch1("campaign_code")}
             >
-              Apply
+              {t("apply")}
             </button>
           </div>
           <button
             disabled={cartItems.length < 1 || isCheckingOut}
             onClick={() => handleStep("next")}
           >
-            {step === 3
-              ? isCheckingOut
-                ? "Processing..."
-                : "Checkout"
-              : "Continue"}
+            {step === 3 ? (
+              isCheckingOut ? (
+                <Loader text={t("processing")} />
+              ) : (
+                t("checkout")
+              )
+            ) : (
+              t("continue")
+            )}
           </button>
         </div>
       </div>
@@ -574,25 +591,25 @@ export default function CartPage({ params }) {
             <div className="body">
               <div className="rename">
                 <img src="/images/icons/edit-blue.svg" />
-                <h4 style={{ marginBottom: "10px" }}>Rename Cart</h4>
+                <h4 style={{ marginBottom: "10px" }}>{t("renameCart")}</h4>
 
                 <InputTwo
                   required
                   {...register("cartName", {
-                    required: "cart name is required",
+                    required: t("cartNameRequired"),
                   })}
                   type="text"
-                  placeholder="enter cart name"
+                  placeholder={t("cartNamePlaceholder")}
                 />
               </div>
             </div>
             <div className="btn-group">
-              <button onClick={toggleEditDisplay}>Cancel</button>
+              <button onClick={toggleEditDisplay}>{t("cancel")}</button>
               <button
                 disabled={name !== "" ? false : true}
                 onClick={handleChangeCartName}
               >
-                Continue
+                {t("continue")}
               </button>
             </div>
           </div>

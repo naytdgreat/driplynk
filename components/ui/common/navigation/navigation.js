@@ -18,6 +18,7 @@ import { IoWarning } from "react-icons/io5";
 import { IoMdHeartEmpty } from "react-icons/io";
 import { RiShoppingCart2Line } from "react-icons/ri";
 import Loader from "../../loader";
+import { useTranslations } from "next-intl";
 
 async function search(params = {}) {
   try {
@@ -37,6 +38,7 @@ async function search(params = {}) {
 }
 
 const Navigation = () => {
+  const nv = useTranslations("navigation");
   const pathname = usePathname(); // e.g., "/products"
   const searchParams = useSearchParams(); // URL query params (e.g., "?id=123")
   const currentPath = `${pathname}${
@@ -189,28 +191,28 @@ const Navigation = () => {
         </Link>
         <nav className="links">
           <Link href={"/"} className={pathname === "/" ? "active" : ""}>
-            Shop
+            {nv("shop")}
           </Link>
           <Link href={"/men"} className={pathname === "/men/" ? "active" : ""}>
-            Men
+            {nv("men")}
           </Link>
           <Link
             href={"/women"}
             className={pathname === "/women/" ? "active" : ""}
           >
-            Women
+            {nv("women")}
           </Link>
           <Link
             href={"/kids"}
             className={pathname === "/kids/" ? "active" : ""}
           >
-            Kids
+            {nv("kids")}
           </Link>
           <Link
             href={"/brands"}
             className={pathname === "/brands/" ? "active" : ""}
           >
-            Brands
+            {nv("brands")}
           </Link>
         </nav>
         <div className="search-info">
@@ -219,7 +221,7 @@ const Navigation = () => {
               <Input
                 type="text"
                 name="query"
-                placeholder="search..."
+                placeholder={nv("searchPlaceholder")}
                 inputThumbnail="/images/icons/search.svg"
                 hasShow={false}
                 errors={errors.search}

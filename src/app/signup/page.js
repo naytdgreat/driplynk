@@ -17,8 +17,10 @@ import RadioWithLabel from "../../../components/ui/forms/radioWithLabel";
 import Loader from "../../../components/ui/loader";
 import useGoogleSignIn from "@/hooks/useGoogleSignIn";
 import { loginGoogleUser, loginUser } from "@/redux/actions/authActions";
+import { useTranslations } from "next-intl";
 
 const SignupPage = () => {
+  const t = useTranslations("loginPage");
   const dispatch = useDispatch();
   const { toasts, addToast, removeToast } = useToast();
   const router = useRouter();
@@ -135,8 +137,8 @@ const SignupPage = () => {
             height={45}
           />
           <div className="header-text">
-            Have an account?
-            <button onClick={() => router.push("/login")}>Log In</button>
+            {t("haveAccount")}
+            <button onClick={() => router.push("/login")}>{t("logIn")}</button>
           </div>
         </div>
 
@@ -144,21 +146,21 @@ const SignupPage = () => {
           <div>
             <FormsHeader
               iconUrl="/images/icons/user-add.svg"
-              heading="Create Account"
-              subheading="Enter your details to sign up"
+              heading={t("createAccount")}
+              subheading={t("enterSignupDetails")}
             />
             <form className="signup-form" onSubmit={handleSubmit(onSubmit)}>
               <Input
                 type="text"
                 id="name"
                 name="name"
-                label="Full Name"
-                placeholder="enter full name"
+                label={t("fullName")}
+                placeholder={t("fullNamePlaceholder")}
                 inputThumbnail="/images/icons/user.svg"
                 hasShow={false}
                 errors={errors.name}
                 width="full"
-                {...register("name", { required: "Name is required" })}
+                {...register("name", { required: t("fullNameRequired") })}
               />
               <Input
                 type="email"
@@ -171,10 +173,10 @@ const SignupPage = () => {
                 errors={errors.email}
                 width="full"
                 {...register("email", {
-                  required: "Email is required",
+                  required: t("emailRequired"),
                   pattern: {
                     value: /^\S+@\S+$/i,
-                    message: "Invalid email address",
+                    message: t("invalidEmail"),
                   },
                 })}
               />
@@ -182,29 +184,32 @@ const SignupPage = () => {
                 type="password"
                 id="password"
                 name="password"
-                label="Password"
-                placeholder="enter password"
+                label={t("password")}
+                placeholder={t("passwordPlaceholder")}
                 inputThumbnail="/images/icons/lock.svg"
                 hasShow={true}
                 errors={errors.password}
                 width="full"
-                {...register("password", { required: "Password is required" })}
+                {...register("password", { required: t("passwordRequired") })}
               />
               <PasswordStrength value={passwordValue} />
               <Input
                 type="password"
                 id="confirmPassword"
                 name="confirmPassword"
-                label="Confirm Password"
-                placeholder="re-enter password"
+                label={t("confirmPassword")}
+                placeholder={t("confirmPasswordPlaceholder")}
                 inputThumbnail="/images/icons/lock.svg"
                 hasShow={true}
                 errors={errors.confirmPassword}
                 width="full"
                 {...register("confirmPassword", {
-                  required: "Please confirm your password",
+                  required: {
+                    value: true,
+                    message: t("confirmPasswordRequired"),
+                  },
                   validate: (value) =>
-                    value === passwordValue || "Passwords do not match",
+                    value === passwordValue || t("passwordsDoNotMatch"),
                 })}
               />
               <div className="radios">
@@ -212,7 +217,7 @@ const SignupPage = () => {
                   name="role"
                   value="user"
                   checked={watch("role") === "user"}
-                  label="Customer Account"
+                  label={t("customerAccount")}
                   {...register("role", {})}
                   errors={errors.role}
                 />
@@ -220,7 +225,7 @@ const SignupPage = () => {
                   name="role"
                   value="retailer"
                   checked={watch("role") === "retailer"}
-                  label="Seller Account"
+                  label={t("sellerAccount")}
                   {...register("role", {})}
                   errors={errors.role}
                 />
@@ -228,16 +233,16 @@ const SignupPage = () => {
 
               <CheckboxWithLabel
                 name="agree"
-                label="I agree to the Terms and Conditions"
-                link={{ link: "", linkText: "Terms and Conditions" }}
+                label={t("agreeToTerms")}
+                link={{ link: "", linkText: t("termsAndConditions") }}
                 {...register("agree", {
-                  required: "You must accept the terms",
+                  required: t("termsAndConditions"),
                 })}
                 errors={errors.agree}
               />
               <SubmitButton
                 type="submit"
-                text={isLoading ? <Loader /> : "Create Account"}
+                text={isLoading ? <Loader /> : t("createAccount")}
                 loading={isLoading} // Pass loading state to the button
                 disabled={
                   isLoading || // Disable while loading
@@ -303,7 +308,7 @@ const SignupPage = () => {
             alt="Signup Illustration"
           />
 
-          <p>Shop from your favourite brands all in one place</p>
+          <p>{t("shopFromFavoriteBrands")}</p>
           <div className="progress">
             <span className="active"></span>
             <span></span>

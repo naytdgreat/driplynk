@@ -4,8 +4,10 @@ import {
   FiChevronsLeft,
   FiChevronsRight,
 } from "react-icons/fi";
+import { useTranslations } from "next-intl";
 
 const Pagination = ({ data, onPageChange }) => {
+  const t = useTranslations("pagination");
   const { currentPage, totalPages, hasNext, hasPrev, lastPage } = data;
   console.log(totalPages);
 
@@ -117,7 +119,7 @@ const Pagination = ({ data, onPageChange }) => {
   return (
     <div className="pagination">
       <span>
-        Page {currentPage} of {totalPages}
+        {t("page")} {currentPage} {t("of")} {totalPages}
       </span>
       <div>
         <FiChevronsLeft
