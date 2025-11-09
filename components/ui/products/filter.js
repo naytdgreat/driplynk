@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import Loader from "../loader";
 import { GoChevronRight } from "react-icons/go";
+import { useTranslations } from "next-intl";
 
 async function getCategories() {
   try {
@@ -17,7 +18,8 @@ async function getCategories() {
   }
 }
 
-const Filter = ({ name, onSelect }) => {
+const Filter = ({ name, nameKey, onSelect }) => {
+  const t = useTranslations("shopPage");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [categories, setCategories] = useState([]);
@@ -50,7 +52,7 @@ const Filter = ({ name, onSelect }) => {
   return (
     <div className="filter">
       <div onClick={filterToggle} className="header">
-        <span>{name}</span>
+        <span>{nameKey}</span>
         <GoChevronRight />
       </div>
       {open && name === "Category" && (
@@ -77,7 +79,7 @@ const Filter = ({ name, onSelect }) => {
               </div>
             ))
           ) : (
-            <div>No categories found</div>
+            <div>{t("noCategoriesFound")}</div>
           )}
         </div>
       )}
@@ -95,7 +97,7 @@ const Filter = ({ name, onSelect }) => {
               value="male"
               type="radio"
             />
-            <span>Male</span>
+            <span>{t("male")}</span>
           </div>
           <div>
             <input
@@ -109,7 +111,7 @@ const Filter = ({ name, onSelect }) => {
               value="female"
               type="radio"
             />
-            <span>Female</span>
+            <span>{t("female")}</span>
           </div>
           <div>
             <input
@@ -123,7 +125,7 @@ const Filter = ({ name, onSelect }) => {
               value="kids"
               type="radio"
             />
-            <span>Kids</span>
+            <span>{t("kids")}</span>
           </div>
           <div>
             <input
@@ -137,7 +139,7 @@ const Filter = ({ name, onSelect }) => {
               value="unisex"
               type="radio"
             />
-            <span>Unisex</span>
+            <span>{t("unisex")}</span>
           </div>
         </div>
       )}
@@ -216,7 +218,7 @@ const Filter = ({ name, onSelect }) => {
               value="1000"
               type="radio"
             />
-            <span>$1000 & Above</span>
+            <span>$1000 {t("&above")}</span>
           </div>
         </div>
       )}
@@ -234,7 +236,7 @@ const Filter = ({ name, onSelect }) => {
               value="last_7_days"
               type="radio"
             />
-            <span>Last 7 Days</span>
+            <span>{t("last7Days")}</span>
           </div>
           <div>
             <input
@@ -248,7 +250,7 @@ const Filter = ({ name, onSelect }) => {
               value="last_30_days"
               type="radio"
             />
-            <span>Last 30 days</span>
+            <span>{t("last30Days")}</span>
           </div>
           <div>
             <input
@@ -262,7 +264,7 @@ const Filter = ({ name, onSelect }) => {
               value="last_3_months"
               type="radio"
             />
-            <span>Last 3 Months</span>
+            <span>{t("last3Months")}</span>
           </div>
           <div>
             <input
@@ -276,7 +278,7 @@ const Filter = ({ name, onSelect }) => {
               value="last_12_months"
               type="radio"
             />
-            <span>Last 12 Months</span>
+            <span>{t("last12Months")}</span>
           </div>
           <div>
             <input
@@ -290,7 +292,7 @@ const Filter = ({ name, onSelect }) => {
               value="last_2_years"
               type="radio"
             />
-            <span>Last 2 years</span>
+            <span>{t("last2Years")}</span>
           </div>
         </div>
       )}
@@ -308,7 +310,7 @@ const Filter = ({ name, onSelect }) => {
               value="just_in"
               type="radio"
             />
-            <span>Just In</span>
+            <span>{t("justIn")}</span>
           </div>
           <div>
             <input
@@ -322,7 +324,7 @@ const Filter = ({ name, onSelect }) => {
               value="restocked"
               type="radio"
             />
-            <span>Restocked</span>
+            <span>{t("restocked")}</span>
           </div>
           <div>
             <input
@@ -336,7 +338,7 @@ const Filter = ({ name, onSelect }) => {
               value="limited_stock"
               type="radio"
             />
-            <span>Limited Stock</span>
+            <span>{t("limitedStock")}</span>
           </div>
           <div>
             <input
@@ -350,7 +352,7 @@ const Filter = ({ name, onSelect }) => {
               value="out_of_stock"
               type="radio"
             />
-            <span>Out of Stock</span>
+            <span>{t("outOfStock")}</span>
           </div>
         </div>
       )}

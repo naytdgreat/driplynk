@@ -26,6 +26,7 @@ import { useEffect, useState } from "react";
 import Loader from "../../../components/ui/loader";
 import useGoogleSignIn from "@/hooks/useGoogleSignIn";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 async function sendOtp(data) {
   try {
@@ -45,6 +46,7 @@ async function sendOtp(data) {
 }
 
 const LoginPage = () => {
+  const t = useTranslations("loginPage");
   const searchParams = useSearchParams();
   const prev_page = searchParams.has("prev_page")
     ? searchParams.get("prev_page")
@@ -174,36 +176,38 @@ const LoginPage = () => {
             height={45}
           />
           <div className="header-text">
-            Don't Have an account?{" "}
-            <button onClick={() => router.push("/signup")}>Sign Up</button>
+            {t("noAccount")}{" "}
+            <button onClick={() => router.push("/signup")}>
+              {t("signup")}
+            </button>
           </div>
         </div>
         <div className="contin">
-          <Link href="/seller-login">Continue as a seller</Link>
+          <Link href="/seller-login">{t("continueAsSeller")}</Link>
         </div>
         <div className="forms-container">
           <div>
             <FormsHeader
               iconUrl="/images/icons/user-log.svg"
-              heading="Login to your account"
-              subheading="Enter your details to login."
+              heading={t("loginToYourAccount")}
+              subheading={t("enterYourDetails")}
             />
             <form className="signup-form" onSubmit={handleSubmit(onSubmit)}>
               <Input
                 type="email"
                 id="email"
                 name="email"
-                label="Email"
-                placeholder="enter email address"
+                label={t("email")}
+                placeholder={t("emailPlaceholder")}
                 inputThumbnail="/images/icons/mail.svg"
                 hasShow={false}
                 errors={errors.email}
                 width="full"
                 {...register("email", {
-                  required: "Email is required",
+                  required: t("emailRequired"),
                   pattern: {
                     value: /^\S+@\S+$/i,
-                    message: "Invalid email address",
+                    message: t("invalidEmail"),
                   },
                 })}
               />
@@ -211,24 +215,24 @@ const LoginPage = () => {
                 type="password"
                 id="password"
                 name="password"
-                label="Password"
-                placeholder="enter password"
+                label={t("password")}
+                placeholder={t("passwordPlaceholder")}
                 inputThumbnail="/images/icons/lock.svg"
                 hasShow={true}
                 errors={errors.password}
                 width="full"
-                {...register("password", { required: "Password is required" })}
+                {...register("password", { required: t("passwordRequired") })}
               />
 
               <div className="loggedin-forget">
                 <CheckboxWithLabel
                   name="loggedIn"
-                  label="Keep me logged in"
+                  label={t("keepMeLoggedIn")}
                   {...register("loggedIn", {})}
                   errors={errors.agree}
                 />
                 <span onClick={() => router.push("/forget-password")}>
-                  Forget Password?
+                  {t("forgotPassword")}
                 </span>
               </div>
 
@@ -254,7 +258,7 @@ const LoginPage = () => {
 
               <SubmitButton
                 type="submit"
-                text={loading ? <Loader margin="0px" /> : "Log In"}
+                text={loading ? <Loader margin="0px" /> : t("login")}
                 disabled={
                   Object.keys(errors).length > 0 ||
                   !watch("email") ||
@@ -309,7 +313,7 @@ const LoginPage = () => {
             alt="Signup Illustration"
           />
 
-          <p>Shop from your favourite brands all in one place</p>
+          <p>{t("shopFromFavoriteBrands")}</p>
           <div className="progress">
             <span className="active"></span>
             <span></span>

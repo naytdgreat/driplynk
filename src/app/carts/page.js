@@ -9,8 +9,10 @@ import api from "@/api/api";
 import { useAuth } from "@/hooks/useAuth";
 import { cleanAndFormat, formatToNumber } from "@/common/commonFunctions";
 import Loader from "../../../components/ui/loader";
+import { useTranslations } from "next-intl";
 
 const Carts = () => {
+  const t = useTranslations("carts");
   const router = useRouter();
   const { isAuthenticated, user } = useAuth();
   useEffect(() => {
@@ -72,9 +74,9 @@ const Carts = () => {
 
   const handleDeleteCart = () => {
     if (deleteCart(selectedId)) {
-      addToast(`Cart has been deleted successfully`, {
+      addToast(t("cartDeletedSuccess"), {
         type: "error",
-        heading: "Cart Deleted",
+        heading: t("cartDeleted"),
       });
       const newCart = myCarts.filter((prev) => prev.id !== selectedId);
       setMyCarts(newCart);
@@ -88,7 +90,7 @@ const Carts = () => {
       <div className="bread-crumbs">
         <div>
           <div>
-            <span>Carts</span>
+            <span>{t("carts")}</span>
           </div>
         </div>
       </div>
@@ -115,16 +117,16 @@ const Carts = () => {
                         <h4>${formatToNumber(total)}</h4>
                       </div>
                       <div>
-                        <span>Date</span>
+                        <span>{t("date")}</span>
                         <span>{cart.created_at.substring(0, 10)}</span>
                       </div>
                     </div>
                     <div className="btn-group">
                       <button onClick={() => toggleRemovalDisplay(cart.id)}>
-                        Delete cart
+                        {t("deleteCart")}
                       </button>
                       <button onClick={() => router.push(`/carts/${cart.id}`)}>
-                        View cart
+                        {t("viewCart")}
                       </button>
                     </div>
                   </div>
@@ -141,12 +143,14 @@ const Carts = () => {
               <div>
                 <img src="/images/icons/error-warning.svg" />
               </div>
-              <h4>Delete Cart</h4>
-              <span>Are you sure you to permanently delete this cart</span>
+              <h4>{t("deleteCart")}</h4>
+              <span>{t("areYouSureDeleteCart")}</span>
             </div>
             <div className="btn-group">
-              <button onClick={() => toggleRemovalDisplay(null)}>Cancel</button>
-              <button onClick={handleDeleteCart}>Continue</button>
+              <button onClick={() => toggleRemovalDisplay(null)}>
+                {t("cancel")}
+              </button>
+              <button onClick={handleDeleteCart}>{t("continue")}</button>
             </div>
           </div>
         </div>

@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import Loader from "../../../components/ui/loader";
 import { formatToNumber } from "@/common/commonFunctions";
+import { useTranslations } from "next-intl";
 
 function useScreenSize() {
   const [screenSize, setScreenSize] = useState({
@@ -35,6 +36,7 @@ function useScreenSize() {
 }
 
 export default function Wishlist() {
+  const t = useTranslations("wishlistPage");
   const router = useRouter();
   const { isAuthenticated, user } = useAuth();
   const [loading, setLoading] = useState(true);
@@ -220,22 +222,22 @@ export default function Wishlist() {
     <div className="Wishlistpage">
       <Navigation />
       <div className="shop-header">
-        <h2>Wishlist</h2>
+        <h2>{t("wishlist")}</h2>
         <div className="count-total">
           <div>
             <h2>
-              {totalItems} <span>items</span>
+              {totalItems} <span>{t("items")}</span>
             </h2>
           </div>
           <div>
             <h2>
-              ${formatToNumber(totalPrice)} <span>total</span>
+              ${formatToNumber(totalPrice)} <span>{t("total")}</span>
             </h2>
           </div>
         </div>
         <div>
           <div className="toggle-filter">
-            <span>Show filter</span>
+            <span>{t("showFilter")}</span>
             <img
               onClick={toggleFilter}
               src={
@@ -252,15 +254,35 @@ export default function Wishlist() {
       <div className="main">
         <aside className={`${filter ? "" : "off"}`}>
           <div className="filtering">
-            <Filter name="Category" onSelect={handleFilterSelection} />
-            <Filter name="Gender" onSelect={handleFilterSelection} />
-            <Filter name="Price" onSelect={handleFilterSelection} />
-            <Filter name="Date Range" onSelect={handleFilterSelection} />
-            <Filter name="Availability" onSelect={handleFilterSelection} />
+            <Filter
+              nameKey={t("category")}
+              name="Category"
+              onSelect={handleFilterSelection}
+            />
+            <Filter
+              nameKey={t("gender")}
+              name="Gender"
+              onSelect={handleFilterSelection}
+            />
+            <Filter
+              nameKey={t("price")}
+              name="Price"
+              onSelect={handleFilterSelection}
+            />
+            <Filter
+              nameKey={t("dateRange")}
+              name="Date Range"
+              onSelect={handleFilterSelection}
+            />
+            <Filter
+              nameKey={t("availability")}
+              name="Availability"
+              onSelect={handleFilterSelection}
+            />
           </div>
           <div className="filter-submit">
-            <button onClick={resetFilter}>Reset</button>
-            <button onClick={handleFiltering}>Apply Filter</button>
+            <button onClick={resetFilter}>{t("reset")}</button>
+            <button onClick={handleFiltering}>{t("applyFilter")}</button>
           </div>
         </aside>
         <div className="content">
@@ -279,12 +301,12 @@ export default function Wishlist() {
                     />
                   ))
                 ) : (
-                  <div className="empty-wishlist">Your wishlist is empty</div>
+                  <div className="empty-wishlist">{t("wishlistEmpty")}</div>
                 )}
               </div>
               {pagination?.has_next && (
                 <div className="load-more">
-                  <button onClick={loadMore}>Load More</button>
+                  <button onClick={loadMore}>{t("loadMore")}</button>
                 </div>
               )}
             </>

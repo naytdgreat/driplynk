@@ -67,6 +67,7 @@ const ProfileSidebar = () => {
       // Redirect or show success message
       addToast("Switching to Seller Profile", { type: "success" });
       setPasswordModal(false);
+      ha;
       if (data)
         setTimeout(function () {
           permanentRedirect("/seller/dashboard");

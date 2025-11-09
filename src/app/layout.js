@@ -4,6 +4,7 @@ import ReduxProvider from "../../components/reduxProvider";
 import ThemeWrapper from "../../components/ui/themeWrapper";
 import { Suspense } from "react"; // Add this import
 import dynamic from "next/dynamic"; // Add this import
+import { NextIntlClientProvider } from "next-intl";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -46,12 +47,14 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${inter.variable} font-sans`}>
-        <Suspense fallback={null}>
-          <Preloader />
-        </Suspense>
-        <ReduxProvider>
-          <ThemeWrapper>{children}</ThemeWrapper>
-        </ReduxProvider>
+        <NextIntlClientProvider>
+          <Suspense fallback={null}>
+            <Preloader />
+          </Suspense>
+          <ReduxProvider>
+            <ThemeWrapper>{children}</ThemeWrapper>
+          </ReduxProvider>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

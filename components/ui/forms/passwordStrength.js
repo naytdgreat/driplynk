@@ -1,4 +1,7 @@
+import { useTranslations } from "next-intl";
+
 const PasswordStrength = (props) => {
+  const t = useTranslations("loginPage");
   const uppercase = /[A-Z]/.test(props.value) ? true : false;
   const number = /\d/.test(props.value) ? true : false;
   const charLength = props.value && props.value.length >= 8 ? true : false;
@@ -38,7 +41,7 @@ const PasswordStrength = (props) => {
   return (
     <div className="pass-strength">
       {getProgressBars()}
-      <span>Must contain at least;</span>
+      <span>{t("mustContain")}</span>
       <div className="criterias">
         <div>
           <img
@@ -48,7 +51,7 @@ const PasswordStrength = (props) => {
                 : `/images/icons/checkmark.svg`
             }
           />
-          <span>At least 1 uppercase</span>
+          <span>{t("atLeast1Uppercase")}</span>
         </div>
         <div>
           <img
@@ -58,7 +61,7 @@ const PasswordStrength = (props) => {
                 : `/images/icons/checkmark.svg`
             }
           />
-          <span>At least 1 number</span>
+          <span>{t("atLeast1Number")}</span>
         </div>
         <div>
           <img
@@ -68,7 +71,7 @@ const PasswordStrength = (props) => {
                 : `/images/icons/checkmark.svg`
             }
           />
-          <span>At least 8 characters</span>
+          <span>{t("atLeast8Chars")}</span>
         </div>
       </div>
     </div>

@@ -34,6 +34,7 @@ import CampaignInfo from "../campaignInfo";
 import Pagination from "../admin/pagination";
 import Loader from "./loader";
 //import Pagination from "../../../../components/admin/pagination";
+import { useTranslations } from "next-intl";
 
 function useScreenSize() {
   // Initialize state with undefined to handle SSR
@@ -124,6 +125,7 @@ async function getCampaigns(params = {}) {
 }
 
 export default function Shop({ gender }) {
+  const t = useTranslations("shopPage");
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -388,10 +390,10 @@ export default function Shop({ gender }) {
   };
   //end
   const tempHead = () => {
-    if (gender === "unisex") return "Shop";
-    if (gender === "female") return "Women";
-    if (gender === "male") return "Men";
-    if (gender === "kids") return "Kids";
+    if (gender === "unisex") return `${t("shop")}`;
+    if (gender === "female") return `${t("women")}`;
+    if (gender === "male") return `${t("men")}`;
+    if (gender === "kids") return `${t("kids")}`;
   };
 
   return (
@@ -443,15 +445,13 @@ export default function Shop({ gender }) {
               );
             })}
           </Swiper>
-        ) : (
-          <div>No campaigns</div>
-        )}
+        ) : null}
       </section>
       <div className="shop-header">
         <h2>{tempHead()}</h2>
         <div>
           <div className="toggle-filter">
-            <span>Show filter</span>
+            <span>{t("showFilter")}</span>
             <img
               onClick={toggleFilter}
               src={
@@ -468,22 +468,42 @@ export default function Shop({ gender }) {
       <div style={{ marginBottom: "50px" }} className="main">
         <aside className={`${filter ? "" : "off"}`}>
           <div className="filtering">
-            <Filter name="Category" onSelect={handleFilterSelection} />
+            <Filter
+              nameKey={t("category")}
+              name="category"
+              onSelect={handleFilterSelection}
+            />
             {gender === "unisex" && (
-              <Filter name="Gender" onSelect={handleFilterSelection} />
+              <Filter
+                nameKey={t("gender")}
+                name="gender"
+                onSelect={handleFilterSelection}
+              />
             )}
-            <Filter name="Price" onSelect={handleFilterSelection} />
-            <Filter name="Date Range" onSelect={handleFilterSelection} />
-            <Filter name="Availability" onSelect={handleFilterSelection} />
+            <Filter
+              nameKey={t("price")}
+              name="price"
+              onSelect={handleFilterSelection}
+            />
+            <Filter
+              nameKey={t("dateRange")}
+              name="dateRange"
+              onSelect={handleFilterSelection}
+            />
+            <Filter
+              nameKey={t("availability")}
+              name="availability"
+              onSelect={handleFilterSelection}
+            />
           </div>
           <div className="filter-submit">
-            <button onClick={resetFilter}>Reset</button>
-            <button onClick={handleFiltering}>Apply Filter</button>
+            <button onClick={resetFilter}>{t("reset")}</button>
+            <button onClick={handleFiltering}>{t("applyFilter")}</button>
           </div>
         </aside>
         <div className="content">
           {loading && <Loader />}
-          {error && <div className="errrrr">{error} </div>}
+          {error && <div className="error">{error} </div>}
           {!loading && !error && (
             <div
               style={{ marginBottom: "20px" }}
@@ -504,7 +524,7 @@ export default function Shop({ gender }) {
                   );
                 })
               ) : (
-                <div>No products to display</div>
+                <div>{t("noProductFound")}</div>
               )}
             </div>
           )}

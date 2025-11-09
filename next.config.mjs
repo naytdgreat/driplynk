@@ -1,6 +1,8 @@
 /**
  * @type {import('next').NextConfig}
  */
+import createNextIntlPlugin from "next-intl/plugin";
+
 const nextConfig = {
   trailingSlash: true,
   async rewrites() {
@@ -13,5 +15,8 @@ const nextConfig = {
   },
 };
 
+const withNextIntl = createNextIntlPlugin();
+
 // ESM export
-export default nextConfig;
+export default withNextIntl(nextConfig);
+//export
