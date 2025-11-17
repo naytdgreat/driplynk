@@ -13,6 +13,7 @@ import { BsFacebook, BsInstagram, BsTwitterX, BsYoutube } from "react-icons/bs";
 import Loader from "../../../../components/ui/loader";
 import { PiSealCheckFill } from "react-icons/pi";
 import Pagination from "../../../../components/admin/pagination";
+import { useTranslations } from "next-intl";
 
 function useScreenSize() {
   // Initialize state with undefined to handle SSR
@@ -96,6 +97,7 @@ async function getBrandDetails(brandId) {
 }
 
 export default function Brand({ gender, params }) {
+  const t = useTranslations("brands");
   const { id } = use(params);
   const brandId = id;
   const [products, setProducts] = useState([]);
@@ -410,7 +412,7 @@ export default function Brand({ gender, params }) {
                   );
                 })
               ) : (
-                <div>No products to display</div>
+                <div>{t("noProductsToDisplay")}</div>
               )}
             </div>
           )}

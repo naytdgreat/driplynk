@@ -10,6 +10,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 
 export default function Home() {
+  const t = useTranslations("passwordResetSuccess");
   const router = useRouter();
 
   return (
@@ -23,8 +24,8 @@ export default function Home() {
             height={45}
           />
           <div className="header-text">
-            Have an account?
-            <button onClick={() => router.push("/login")}>Log In</button>
+            {t("haveAnAccount")}
+            <button onClick={() => router.push("/login")}>{t("logIn")}</button>
           </div>
         </div>
 
@@ -34,19 +35,19 @@ export default function Home() {
               src="/images/illustrations/reset-success.png"
               alt="payment-status"
             />
-            <h4 style={{ fontSize: "24px" }}>Password Reset</h4>
+            <h4 style={{ fontSize: "24px" }}>{t("passwordReset")}</h4>
             <p style={{ maxWidth: "350px", color: "rgba(82, 88, 102, 1)" }}>
-              You password has been successfully reset. Continue to Log in
+              {t("passwordResetSuccess")}
             </p>
             <button onClick={() => router.push("/login")}>
-              Proceed to Login
+              {t("proceedToLogin")}
             </button>
           </div>
         </div>
 
         <div className="footer">
           <p>© 2025 DripLynk</p>
-          <div>
+          {/* <div>
             <img
               src="/images/icons/globe.svg"
               alt="globe"
@@ -58,7 +59,7 @@ export default function Home() {
               alt="arrow down"
               className="social-icon"
             />
-          </div>
+          </div> */}
         </div>
       </div>
     </div>

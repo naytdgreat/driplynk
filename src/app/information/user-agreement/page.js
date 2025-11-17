@@ -24,8 +24,10 @@ import Link from "next/link";
 import ProfileTabs from "../../../../components/ui/profile/profileTabs";
 import { BiArrowBack } from "react-icons/bi";
 import { GoChevronRight } from "react-icons/go";
+import { useTranslations } from "next-intl";
 
 const EditProfile = () => {
+  const t = useTranslations("userAgreement");
   const router = useRouter();
   const { isAuthenticated, user } = useAuth();
   useEffect(() => {
@@ -49,15 +51,15 @@ const EditProfile = () => {
       <div className="bread-crumbs">
         <div>
           <Link href={`/`}>
-            <span>Shop</span>
+            <span>{t("shop")}</span>
             <GoChevronRight />
           </Link>
           <Link href={`/information`}>
-            <span>Infomation</span>
+            <span>{t("information")}</span>
             <GoChevronRight />
           </Link>
           <Link href={`/information/user-agreement`}>
-            <span>User Agreement</span>
+            <span>{t("userAgreement")}</span>
           </Link>
         </div>
       </div>
@@ -72,72 +74,38 @@ const EditProfile = () => {
               <BiArrowBack onClick={() => router.push("/information")} />
             </div>
             <h3>
-              User Agreement <br /> (Terms of Use)
+              {t("userAgreement")} <br /> ({t("termsOfUse")})
             </h3>
-            <h4>Effective Date: [Insert Date]</h4>
-            <p>
-              Welcome to DripLynk! By using our services, you agree to be bound
-              by the following terms:
-            </p>
-            <h4>1. Acceptance of Terms</h4>
-            <p>
-              By creating an account, browsing, or making a purchase, you agree
-              to comply with these terms and all applicable laws.
-            </p>
-            <h4>2. Use of the Platform</h4>
+            <h4>{t("effectiveDate")}</h4>
+            <p>{t("paragraph1")}</p>
+            <h4>{t("h4One")}</h4>
+            <p>{t("paragraph2")}</p>
+            <h4>{t("h4Two")}</h4>
 
             <ul>
-              <li>You must be 13 years or older to create an account.</li>
-              <li>
-                You are responsible for all activities under your account.
-              </li>
-              <li>
-                You may not use the platform for illegal or unauthorized
-                purposes.
-              </li>
+              <li>{t("listOne1")}</li>
+              <li>{t("listOne2")}</li>
+              <li>{t("listOne3")}</li>
             </ul>
-            <h4>3. Virtual Try-On & Personalization</h4>
+            <h4>{t("h4Three")}</h4>
             <ul>
-              <li>
-                All try-on previews are for visual guidance only and not exact
-                fit guarantees.
-              </li>
-              <li>
-                You consent to DripLynk analyzing uploaded images to generate
-                personalized recommendations
-              </li>
+              <li>{t("listTwo1")}</li>
+              <li>{t("listTwo2")}</li>
             </ul>
-            <h4>4. Intellectual Property</h4>
+            <h4>{t("h4Four")}</h4>
             <ul>
-              <li>
-                All site content, AI systems, logos, and branding are owned by
-                DripLynk.
-              </li>
-              <li>
-                You may not copy, reuse, or distribute our assets without
-                permission.
-              </li>
+              <li>{t("listThree1")}</li>
+              <li>{t("listThree2")}</li>
             </ul>
-            <h4>5. Returns & Refunds</h4>
+            <h4>{t("h4Five")}</h4>
             <ul>
-              <li>
-                Refer to our Returns Policy for eligibility and processing.
-              </li>
-              <li>
-                Refunds are processed via the original payment method within
-                5–10 business days.
-              </li>
+              <li>{t("listFour1")}</li>
+              <li>{t("listFour2")}</li>
             </ul>
-            <h4>6. Account Termination</h4>
-            <p>
-              We reserve the right to suspend or terminate accounts violating
-              these terms.
-            </p>
-            <h4>7. Updates to Terms</h4>
-            <p>
-              DripLynk may update this agreement periodically. Continued use
-              implies acceptance of the revised terms.
-            </p>
+            <h4>{t("h4Six")}</h4>
+            <p>{t("paragraph3")}</p>
+            <h4>{t("h4Seven")}</h4>
+            <p>{t("paragraph4")}</p>
           </div>
         </div>
       </div>

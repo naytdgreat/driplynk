@@ -13,6 +13,7 @@ import axios from "axios";
 import { useSelector } from "react-redux";
 import { selectTempData } from "@/redux/selectors/uiSelectors";
 import Loader from "../../../components/ui/loader";
+import { useTranslations } from "next-intl";
 
 async function sendOtp(data) {
   try {
@@ -32,6 +33,7 @@ async function sendOtp(data) {
 }
 
 const OtpVerificationPage = () => {
+  const t = useTranslations("otpVerification");
   const router = useRouter();
   const searchParams = useSearchParams();
   const tempData = useSelector(selectTempData);
@@ -109,7 +111,7 @@ const OtpVerificationPage = () => {
         addToast(result.message, { type: "error" });
       }
     } catch (error) {
-      addToast("An error occurred during verification", { type: "error" });
+      addToast(t("anErrorOccuredWhileSending"), { type: "error" });
     } finally {
       setIsLoading(false);
     }
@@ -143,9 +145,9 @@ const OtpVerificationPage = () => {
     try {
       await sendOtp({ email, user_id: userId, type: "password_reset" });
       setSecondsLeft(180);
-      addToast("OTP sent again!", { type: "success" });
+      addToast(t("otpSentAgain"), { type: "success" });
     } catch (error) {
-      addToast("Failed to resend OTP", { type: "error" });
+      addToast(t("failedToResendOtp"), { type: "error" });
     } finally {
       setIsResending(false);
     }
@@ -162,8 +164,8 @@ const OtpVerificationPage = () => {
             height={45}
           />
           <div className="header-text">
-            Changed your mind?
-            <button onClick={() => router.push("/login")}>Go back</button>
+            {t("changedYouMind")}?
+            <button onClick={() => router.push("/login")}>{t("goBack")}</button>
           </div>
         </div>
 
@@ -171,8 +173,8 @@ const OtpVerificationPage = () => {
           <div>
             <FormsHeader
               iconUrl="/images/icons/door-lock.svg"
-              heading="OTP Verification"
-              subheading="We have sent the code to"
+              heading={t("OTPVerification")}
+              subheading={t("weHaveSentAnOTPTo")}
               strong={email}
             />
             <form className="signup-form" onSubmit={handleSubmit(onSubmit)}>
@@ -185,18 +187,19 @@ const OtpVerificationPage = () => {
                     onClick={handleSendOtp}
                     disabled={isResending}
                   >
-                    {isResending ? "Sending..." : "Resend Code"}
+                    {isResending ? t("sendingOTP") : t("resendCode")}
                   </button>
                 ) : (
                   <>
-                    Send code again in <span>{formatTime(secondsLeft)}</span>
+                    {t("sendCodeAgainIn")}{" "}
+                    <span>{formatTime(secondsLeft)}</span>
                   </>
                 )}
               </div>
               <input type="hidden" {...register("otp")} />
               <SubmitButton
                 type="submit"
-                text={isLoading ? <Loader /> : "Verify"}
+                text={isLoading ? <Loader /> : t("verifyOTP")}
                 loading={isLoading}
                 disabled={!isOtpComplete || isLoading}
               />
@@ -206,7 +209,7 @@ const OtpVerificationPage = () => {
 
         <div className="footer">
           <p>© 2025 DripLynk</p>
-          <div>
+          {/* <div>
             <img
               src="/images/icons/globe.svg"
               alt="globe"
@@ -218,7 +221,7 @@ const OtpVerificationPage = () => {
               alt="arrow down"
               className="social-icon"
             />
-          </div>
+          </div> */}
         </div>
       </div>
       <div className="illustration">
@@ -229,7 +232,7 @@ const OtpVerificationPage = () => {
             alt="Signup Illustration"
           />
 
-          <p>Shop from your favourite brands all in one place</p>
+          <p>{t("shopFromFavoriteBrands")}</p>
           <div className="progress">
             <span className="active"></span>
             <span></span>

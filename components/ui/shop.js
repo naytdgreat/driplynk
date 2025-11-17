@@ -77,7 +77,7 @@ async function getProducts(params = {}) {
     );
 
     if (!response.ok) {
-      throw new Error("Failed to fetch products");
+      throw new Error(t("failedToFetchProducts"));
     }
     return await response.json();
   } catch (error) {
@@ -116,7 +116,7 @@ async function getCampaigns(params = {}) {
     );
 
     if (!response.ok) {
-      throw new Error("Failed to fetch campaigns");
+      throw new Error(t("failedToFetchCampaigns"));
     }
     return await response.json();
   } catch (error) {
@@ -470,29 +470,29 @@ export default function Shop({ gender }) {
           <div className="filtering">
             <Filter
               nameKey={t("category")}
-              name="category"
+              name="Category"
               onSelect={handleFilterSelection}
             />
             {gender === "unisex" && (
               <Filter
                 nameKey={t("gender")}
-                name="gender"
+                name="Gender"
                 onSelect={handleFilterSelection}
               />
             )}
             <Filter
               nameKey={t("price")}
-              name="price"
+              name="Price"
               onSelect={handleFilterSelection}
             />
             <Filter
               nameKey={t("dateRange")}
-              name="dateRange"
+              name="Date Range"
               onSelect={handleFilterSelection}
             />
             <Filter
               nameKey={t("availability")}
-              name="availability"
+              name="Availability"
               onSelect={handleFilterSelection}
             />
           </div>

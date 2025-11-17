@@ -9,8 +9,10 @@ import { Toast, useToast } from "@/hooks/toast";
 import api from "@/api/api";
 import Backdrop from "../../common/backdrop";
 import Loader from "../../loader";
+import { useTranslations } from "next-intl";
 
 const ThreeDAvatar = ({ bodyData }) => {
+  const t = useTranslations("threeDAvatar");
   const pathname = usePathname();
   const { toasts, addToast, removeToast } = useToast();
   const router = useRouter();

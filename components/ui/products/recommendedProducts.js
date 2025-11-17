@@ -4,6 +4,7 @@ import { useAuth } from "@/hooks/useAuth";
 import api from "@/api/api";
 import Loader from "../loader";
 import ProductTwo from "./productTwo";
+import { useTranslations } from "next-intl";
 
 async function getRecommendedProducts(product_id, categoryRef, userId = null) {
   try {
@@ -20,6 +21,7 @@ async function getRecommendedProducts(product_id, categoryRef, userId = null) {
 }
 
 const RecommendedProducts = ({ product_id, categoryRef }) => {
+  const t = useTranslations("product");
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -92,7 +94,7 @@ const RecommendedProducts = ({ product_id, categoryRef }) => {
               );
             })
           ) : (
-            <div>No styles returned</div>
+            <div>{t("noStylesReturned")}</div>
           )}
         </div>
       )}

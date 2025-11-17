@@ -13,6 +13,7 @@ import axios from "axios";
 import { useSelector } from "react-redux";
 import { selectTempData } from "@/redux/selectors/uiSelectors";
 import Loader from "../../../components/ui/loader";
+import { useTranslations } from "next-intl";
 
 async function sendOtp(data) {
   try {
@@ -32,6 +33,7 @@ async function sendOtp(data) {
 }
 
 const OtpVerificationPage = () => {
+  const t = useTranslations("verifyEmail");
   const router = useRouter();
   const searchParams = useSearchParams();
   const tempData = useSelector(selectTempData);
@@ -110,7 +112,7 @@ const OtpVerificationPage = () => {
         addToast(result.message, { type: "error" });
       }
     } catch (error) {
-      addToast("An error occurred during verification", { type: "error" });
+      addToast(t("anErrorOccured"), { type: "error" });
     } finally {
       setIsLoading(false); // Set loading to false when submission completes
     }
@@ -147,9 +149,9 @@ const OtpVerificationPage = () => {
     try {
       await sendOtp({ email, user_id: userId, type: "email_verification" });
       setSecondsLeft(180); // Reset timer
-      addToast("OTP sent again!", { type: "success" });
+      addToast(t("otpSentAgain"), { type: "success" });
     } catch (error) {
-      addToast("Failed to resend OTP", { type: "error" });
+      addToast(t("failedToResendOtp"), { type: "error" });
     } finally {
       setIsLoading(false);
     }
@@ -166,8 +168,8 @@ const OtpVerificationPage = () => {
             height={45}
           />
           <div className="header-text">
-            Changed your mind?
-            <button onClick={() => router.push("/login")}>Go back</button>
+            {t("changeYourMind")}
+            <button onClick={() => router.push("/login")}>{t("goBack")}</button>
           </div>
         </div>
 
@@ -175,8 +177,8 @@ const OtpVerificationPage = () => {
           <div>
             <FormsHeader
               iconUrl="/images/icons/mail-check.svg"
-              heading="Email Verification"
-              subheading="We have sent the code to"
+              heading={t("emailVerification")}
+              subheading={t("weHaveSentTheCodeTo")}
               strong={email}
             />
             <form className="signup-form" onSubmit={handleSubmit(onSubmit)}>
@@ -184,18 +186,19 @@ const OtpVerificationPage = () => {
               <div className="resend-code">
                 {countOver ? (
                   <span className="link" onClick={handleSendOtp}>
-                    Resend Code
+                    {t("resendCode")}
                   </span>
                 ) : (
                   <>
-                    Send code again in <span>{formatTime(secondsLeft)}</span>
+                    {t("sendCodeAgainIn")}{" "}
+                    <span>{formatTime(secondsLeft)}</span>
                   </>
                 )}
               </div>
               <input type="hidden" {...register("otp")} />
               <SubmitButton
                 type="submit"
-                text={isLoading ? <Loader /> : "Verify"}
+                text={isLoading ? <Loader /> : t("verify")}
                 loading={isLoading} // Pass loading state to the button
                 disabled={!isOtpComplete || isLoading} // Disable while loading or OTP incomplete
               />
@@ -205,7 +208,7 @@ const OtpVerificationPage = () => {
 
         <div className="footer">
           <p>© 2025 DripLynk</p>
-          <div>
+          {/* <div>
             <img
               src="/images/icons/globe.svg"
               alt="globe"
@@ -217,7 +220,7 @@ const OtpVerificationPage = () => {
               alt="arrow down"
               className="social-icon"
             />
-          </div>
+          </div> */}
         </div>
       </div>
       <div className="illustration">
@@ -228,7 +231,7 @@ const OtpVerificationPage = () => {
             alt="Signup Illustration"
           />
 
-          <p>Shop from your favourite brands all in one place</p>
+          <p>{t("shopFromFavoriteBrands")}</p>
           <div className="progress">
             <span></span>
             <span className="active"></span>
