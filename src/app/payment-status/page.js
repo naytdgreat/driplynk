@@ -8,6 +8,9 @@ import "../../../src/styles/styles.css";
 import { useAuth } from "@/hooks/useAuth";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Loader from "../../../components/ui/loader";
+import { useTranslations } from "next-intl";
+
+const t = useTranslations("paymentStatus");
 
 async function getProducts(params = {}) {
   try {
@@ -22,7 +25,7 @@ async function getProducts(params = {}) {
     );
 
     if (!response.ok) {
-      throw new Error("Failed to fetch products");
+      throw new Error(t("failedToFetchProducts"));
     }
     return await response.json();
   } catch (error) {
@@ -85,8 +88,8 @@ export default function Home() {
         {status === "paid" && (
           <div className="content">
             <img src="/images/illustrations/paid.png" alt="payment-status" />
-            <h4>Payment Successful</h4>
-            <p>Your order is being processed</p>
+            <h4>{t("paymentSuccessful")}</h4>
+            <p>{t("yourOrderIsBeingProcessesed")}</p>
           </div>
         )}
         {status === "cancelled" && (
@@ -95,8 +98,8 @@ export default function Home() {
               src="/images/illustrations/payment-cancel.png"
               alt="payment-status"
             />
-            <h4>Payment Cancelled</h4>
-            <p>You cancelled this payment </p>
+            <h4>{t("paymentCancelled")}</h4>
+            <p>{t("youCancelledThisPayment")}</p>
           </div>
         )}
       </div>
@@ -109,7 +112,7 @@ export default function Home() {
         }}
         className="tab-header"
       >
-        <h4>More Products</h4>
+        <h4>{t("moreProducts")}</h4>
       </div>
       <div className="main">
         <div className="content">
@@ -122,7 +125,7 @@ export default function Home() {
                   <Product key={product.id} product={product} />
                 ))
               ) : (
-                <div>No products to display</div>
+                <div>{t("noProductsToDisplay")}</div>
               )}
             </div>
           )}

@@ -15,8 +15,10 @@ import {
   trimString,
 } from "@/common/commonFunctions";
 import Loader from "../loader";
+import { useTranslations } from "next-intl";
 
 const ProductTwo = ({ onWishlist, product, onWishlistChange }) => {
+  const t = useTranslations("product");
   const {
     register,
     watch,
@@ -86,13 +88,13 @@ const ProductTwo = ({ onWishlist, product, onWishlistChange }) => {
       if (response.data.statusCode === 200) {
         setDisplayCarts(false);
         setAdded(added ? false : true);
-        addToast("Item Added To Cart", { type: "success" });
+        addToast(t("itemAddedToCart"), { type: "success" });
       }
     } catch (error) {
       //show login modal
       addToast(error.response.data.errors.error, {
         type: "error",
-        heading: "Failed",
+        heading: t("failed"),
       });
     }
   };
@@ -108,7 +110,7 @@ const ProductTwo = ({ onWishlist, product, onWishlistChange }) => {
         );
         if (response.data.statusCode === 200) {
           setLiked(false);
-          addToast("Item Removed From Wishlist", { type: "error" });
+          addToast(t("itemRemovedFromWishlist"), { type: "error" });
           if (onWishlistChange) {
             await onWishlistChange(); // Wait for the refresh to complete
           }
@@ -119,7 +121,7 @@ const ProductTwo = ({ onWishlist, product, onWishlistChange }) => {
         });
         if (response.data.statusCode === 201) {
           setLiked(true);
-          addToast("Item Added To Wishlist", { type: "success" });
+          addToast(t("addedToWishlist"), { type: "success" });
           if (onWishlistChange) {
             await onWishlistChange();
           }
@@ -202,13 +204,13 @@ const ProductTwo = ({ onWishlist, product, onWishlistChange }) => {
         setDisplayCreateCart(false);
         fetchCarts();
         setDisplayCarts(true);
-        addToast("Cart Created", { type: "success" });
+        addToast(t("cartCreated"), { type: "success" });
       }
     } catch (error) {
       //show login modal
-      addToast("Unable to add to cart", {
+      addToast(t("unableToAddToCart"), {
         type: "error",
-        heading: "Failed",
+        heading: t("failed"),
       });
     } finally {
       setCreating(false);
@@ -252,7 +254,7 @@ const ProductTwo = ({ onWishlist, product, onWishlistChange }) => {
                     ? "/images/icons/heart-fill.svg"
                     : "/images/icons/heart-line.svg"
                 }
-                alt={liked ? "Remove from wishlist" : "Add to wishlist"}
+                alt={liked ? t("removeFromWishlist") : t("addToWishlist")}
               />
             </span>
           </div>
@@ -300,16 +302,16 @@ const ProductTwo = ({ onWishlist, product, onWishlistChange }) => {
         <div style={{ left: "0px" }} className="action-container">
           <div className="action-modal">
             <header>
-              <h4>Select Cart</h4>
+              <h4>{t("selectCart")}</h4>
               <span onClick={() => setDisplayCarts(!displayCarts)}>
                 <img src="/images/icons/close.svg" />
               </span>
             </header>
             <div className="body">
-              <h4 style={{ textAlign: "left" }}>Select Cart</h4>
+              <h4 style={{ textAlign: "left" }}>{t("selectCart")}</h4>
               <div className="addresses full">
                 <p style={{ textAlign: "left", marginBottom: "20px" }}>
-                  Select which cart to add items to
+                  {t("selectCartToAddTo")}
                 </p>
                 <div className="address-group">
                   {cartsLoading ? (
@@ -336,13 +338,13 @@ const ProductTwo = ({ onWishlist, product, onWishlistChange }) => {
                       </div>
                     ))
                   ) : (
-                    "No Cart added"
+                    t("noCartAdded")
                   )}
                 </div>
                 <hr />
                 <button onClick={toggleCreateCart}>
                   <img src="/images/icons/add.svg" />
-                  Add New Cart
+                  {t("addNewCart")}
                 </button>
               </div>
             </div>
@@ -354,26 +356,24 @@ const ProductTwo = ({ onWishlist, product, onWishlistChange }) => {
         <div style={{ left: "0px" }} className="action-container">
           <div className="action-modal">
             <header>
-              <h4> Not Logged In</h4>
+              <h4>{t("notLoggedIn")}</h4>
               <span onClick={() => setDisplayLoginModal(!displayLoginModal)}>
                 <img src="/images/icons/close.svg" />
               </span>
             </header>
             <div style={{ borderBottom: "none" }} className="body">
-              <p style={{ textAlign: "left" }}>
-                Click to login or create a new account
-              </p>
+              <p style={{ textAlign: "left" }}>{t("clickToLogin")}</p>
             </div>
             <div className="btn-group">
               <button
                 onClick={() => router.push(`/signup?prev_page=${currentPath} `)}
               >
-                Signup
+                {t("signup")}
               </button>
               <button
                 onClick={() => router.push(`/login?prev_page=${currentPath} `)}
               >
-                Login
+                {t("login")}
               </button>
             </div>
           </div>
@@ -384,29 +384,29 @@ const ProductTwo = ({ onWishlist, product, onWishlistChange }) => {
         <div style={{ left: "0px" }} className="action-container">
           <div className="action-modal">
             <header>
-              <h4> Create New Cart</h4>
+              <h4>{t("createNewCart")}</h4>
               <span onClick={() => setDisplayCreateCart(false)}>
                 <img src="/images/icons/close.svg" />
               </span>
             </header>
             <div style={{ borderBottom: "none" }} className="body">
               <form onSubmit={handleSubmit(() => {})}>
-                <p style={{ textAlign: "left" }}>Cart name</p>
+                <p style={{ textAlign: "left" }}>{t("cartName")}</p>
                 <InputTwo
-                  placeholder="enter cart name"
-                  {...register("name", { required: "this field is required" })}
+                  placeholder={t("enterCartName")}
+                  {...register("name", { required: t("cartNameRequired") })}
                 />
               </form>
             </div>
             <div className="btn-group">
               <button onClick={() => setDisplayCreateCart(false)}>
-                Cancel
+                {t("cancel")}
               </button>
               <button
                 onClick={handleCreateCart}
                 disabled={Object.keys(errors).length > 0 || !watch("name")}
               >
-                {creating ? <Loader /> : "Create Cart"}
+                {creating ? <Loader /> : t("createCart")}
               </button>
             </div>
           </div>

@@ -12,6 +12,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { setTempData } from "@/redux/actions/uiActions";
 import axios from "axios"; // Added axios import
 import Loader from "../../../components/ui/loader";
+import { useTranslations } from "next-intl";
 
 async function sendOtp(data) {
   try {
@@ -31,6 +32,7 @@ async function sendOtp(data) {
 }
 
 const ForgetPasswordPage = () => {
+  const t = useTranslations("forgetPassword");
   const dispatch = useDispatch();
   const router = useRouter();
   const { toasts, addToast, removeToast } = useToast();
@@ -73,7 +75,7 @@ const ForgetPasswordPage = () => {
         addToast(result.message, { type: "error" });
       }
     } catch (error) {
-      addToast("An error occurred while sending the code", { type: "error" });
+      addToast(t("anErrorOccuredWhileSending"), { type: "error" });
     } finally {
       setIsLoading(false); // Reset loading when done
     }
@@ -90,8 +92,10 @@ const ForgetPasswordPage = () => {
             height={45}
           />
           <div className="header-text">
-            Changed your mind?
-            <button onClick={() => router.push("/login")}>Go back</button>
+            {t("changeYourMind")}
+            <button onClick={() => router.push("/login")}>
+              {t("backToLogin")}
+            </button>
           </div>
         </div>
 
@@ -99,32 +103,32 @@ const ForgetPasswordPage = () => {
           <div>
             <FormsHeader
               iconUrl="/images/icons/door-lock.svg"
-              heading="Forget Password"
-              subheading="Enter the email address with your account and we'll send an email confirmation to reset your password"
+              heading={t("forgetPassword")}
+              subheading={t("enterEmailToSendResetLink")}
             />
             <form className="signup-form" onSubmit={handleSubmit(onSubmit)}>
               <Input
                 type="email"
                 id="email"
                 name="email"
-                label="Email"
-                placeholder="enter email address"
+                label={t("email")}
+                placeholder={t("emailPlaceholder")}
                 inputThumbnail="/images/icons/mail.svg"
                 hasShow={false}
                 errors={errors.email}
                 width="full"
                 {...register("email", {
-                  required: "Email is required",
+                  required: t("emailRequired"),
                   pattern: {
                     value: /^\S+@\S+$/i,
-                    message: "Invalid email address",
+                    message: t("invalidEmail"),
                   },
                 })}
               />
 
               <SubmitButton
                 type="submit"
-                text={isLoading ? <Loader /> : "Send Code"}
+                text={isLoading ? <Loader /> : t("sendCode")}
                 loading={isLoading} // Pass loading state
                 disabled={
                   isLoading || // Disable while loading
@@ -138,7 +142,7 @@ const ForgetPasswordPage = () => {
 
         <div className="footer">
           <p>© 2025 DripLynk</p>
-          <div>
+          {/* <div>
             <img
               src="/images/icons/globe.svg"
               alt="globe"
@@ -150,7 +154,7 @@ const ForgetPasswordPage = () => {
               alt="arrow down"
               className="social-icon"
             />
-          </div>
+          </div> */}
         </div>
       </div>
       <div className="illustration">
@@ -161,7 +165,7 @@ const ForgetPasswordPage = () => {
             alt="Signup Illustration"
           />
 
-          <p>Shop from your favourite brands all in one place</p>
+          <p>{t("shopFromFavoriteBrands")}</p>
           <div className="progress">
             <span className="active"></span>
             <span></span>

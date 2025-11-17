@@ -80,7 +80,7 @@ export default function Wishlist() {
       }
       setPagination(pagination);
     } catch (error) {
-      setError(error.message || "Failed to load wishlist");
+      setError(error.message || t("failedToLoadWishlist"));
     } finally {
       setLoading(false);
     }
@@ -105,7 +105,7 @@ export default function Wishlist() {
       }
       setPagination(pagination);
     } catch (error) {
-      setError(error.message || "Failed to filter wishlist");
+      setError(error.message || t("failedToFilterWishlist"));
     } finally {
       setLoading(false);
     }

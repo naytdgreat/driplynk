@@ -3,6 +3,7 @@ import Product from "./product";
 import { useAuth } from "@/hooks/useAuth";
 import api from "@/api/api";
 import Loader from "../loader";
+import { useTranslations } from "next-intl";
 
 async function getProducts(product_id) {
   try {
@@ -17,6 +18,7 @@ async function getProducts(product_id) {
 }
 
 const SimilarProducts = ({ product_id }) => {
+  const t = useTranslations("product");
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -85,7 +87,7 @@ const SimilarProducts = ({ product_id }) => {
               );
             })
           ) : (
-            <div>No similar products</div>
+            <div>{t("noSimilarProducts")}</div>
           )}
         </div>
       )}

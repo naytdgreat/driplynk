@@ -10,6 +10,7 @@ import BrandSort from "../../../components/ui/products/brandSort.js";
 import BrandItem from "../../../components/ui/products/brandItem";
 import { useAuth } from "@/hooks/useAuth";
 import Loader from "../../../components/ui/loader";
+import { useTranslations } from "next-intl";
 
 async function getBrands(params = {}) {
   try {
@@ -30,6 +31,7 @@ async function getBrands(params = {}) {
 }
 
 const Brands = () => {
+  const t = useTranslations("brands");
   const [params, setParams] = useState({ page: 1, limit: 12 });
   const {
     register,
@@ -104,7 +106,7 @@ const Brands = () => {
     <div>
       <Navigation />
       <div className="shop-header">
-        <h2>Brands</h2>
+        <h2>{t("brands")}</h2>
         <div>
           <div className="search">
             <form onSubmit={handleSubmit(handleSearch)}>
@@ -138,7 +140,7 @@ const Brands = () => {
               />
             ))
           ) : (
-            <div>No brands found</div>
+            <div>{t("noBrandsFound")}</div>
           ))}
       </div>
     </div>

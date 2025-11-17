@@ -38,6 +38,7 @@ import "swiper/css/free-mode";
 import "swiper/css/navigation";
 import "swiper/css/thumbs";
 import ZoomableSlide from "./zoomableSlide";
+import { useTranslations } from "next-intl";
 
 async function getProductReviews(product_id, params = {}) {
   try {
@@ -78,6 +79,7 @@ async function getVirtualTryOnImage(params = {}) {
 }
 
 const ProductDetailPage = ({ data }) => {
+  const t = useTranslations("product");
   const {
     register,
     watch,
@@ -133,7 +135,7 @@ const ProductDetailPage = ({ data }) => {
           : false
       );
     } catch (error) {
-      setError(error.message || "Failed to load wishlist");
+      setError(error.message || t("failedToLoadWishlist"));
     } finally {
       setWishlistLoading(false);
     }
@@ -195,7 +197,7 @@ const ProductDetailPage = ({ data }) => {
           response.data.statusCode === 201
         ) {
           setLiked(false);
-          addToast("Item Removed From Wishlist", { type: "error" });
+          addToast(t("itemRemovedFromWishlist"), { type: "error" });
         }
       } else {
         const response = await api.put("/user/wishlist", {
@@ -203,7 +205,7 @@ const ProductDetailPage = ({ data }) => {
         });
         if (response.data.statusCode === 201) {
           setLiked(true);
-          addToast("Item Added To Wishlist", { type: "success" });
+          addToast(t("addedToWishlist"), { type: "success" });
         }
       }
     } catch (error) {
@@ -224,12 +226,12 @@ const ProductDetailPage = ({ data }) => {
       const response = await api.put("/user/cart", data);
       if (response.data.statusCode === 200) {
         setDisplayCarts(false);
-        addToast("Item Added To Cart", { type: "success" });
+        addToast(t("itemAddedToCart"), { type: "success" });
       }
     } catch (error) {
       addToast(error.response.data.errors.error, {
         type: "error",
-        heading: "Failed",
+        heading: t("failed"),
       });
     }
   };
@@ -388,15 +390,15 @@ const ProductDetailPage = ({ data }) => {
         setDisplayCreateCart(false);
         fetchCarts();
         setDisplayCarts(true);
-        addToast("Cart Created", { type: "success" });
+        addToast(t("cartCreated"), { type: "success" });
       }
     } catch (error) {
       //show login modal
       console.log(error);
 
-      addToast("Unable to add to cart", {
+      addToast(t("unableToAddToCart"), {
         type: "error",
-        heading: "Failed",
+        heading: t("failed"),
       });
     }
   };
@@ -705,7 +707,7 @@ const ProductDetailPage = ({ data }) => {
       <div className="bread-crumbs">
         <div>
           <Link href="/">
-            <span>Shop</span>
+            <span>{t("shop")}</span>
             <img src="/images/icons/arrow-right.svg" />
           </Link>
           {/* <Link href="#">
@@ -822,7 +824,7 @@ const ProductDetailPage = ({ data }) => {
                             src="/images/illustrations/driplynk-favicon.svg"
                             alt="heart"
                           />
-                          {loading ? <Loader margin="0px 10px" /> : "Try-On"}
+                          {loading ? <Loader margin="0px 10px" /> : t("tryOn")}
                         </div>
                       </SwiperSlide>
                     );
@@ -850,7 +852,7 @@ const ProductDetailPage = ({ data }) => {
             </div>
           </div>
           <div className="variants">
-            <h5>Colors</h5>
+            <h5>{t("colors")}</h5>
             <span>{selectedVariant.color}</span>
             <div>
               {variants &&
@@ -872,10 +874,10 @@ const ProductDetailPage = ({ data }) => {
           <div className="sizes">
             <div className="sec-header">
               <div>
-                <strong>Sizes</strong>
+                <strong>{t("sizes")}</strong>
               </div>
               <div>
-                <span onClick={toggleSizeSample}>View sample</span>
+                <span onClick={toggleSizeSample}>{t("viewSample")}</span>
               </div>
             </div>
             <div className="object-sizes">
@@ -892,14 +894,14 @@ const ProductDetailPage = ({ data }) => {
           </div>
           <div className="buttons">
             <button onClick={handleAddToWishlist}>
-              Add to wishlist {liked ? <IoMdHeart /> : <IoMdHeartEmpty />}
+              {t("addToWishlist")} {liked ? <IoMdHeart /> : <IoMdHeartEmpty />}
             </button>
             <button onClick={handleAddToCart} className="active">
-              Add to Cart
+              {t("addToCart")}
             </button>
           </div>
           <div className="desc" onClick={toggleDescDisplay}>
-            <span>Item Description</span>
+            <span>{t("itemDescription")}</span>
             <img src="/images/icons/information-diamond.svg" />
           </div>
         </div>
@@ -910,19 +912,19 @@ const ProductDetailPage = ({ data }) => {
             onClick={() => switchTab("reviews")}
             className={activeTab === "reviews" ? "active" : ""}
           >
-            Rating and Reviews
+            {t("ratingsAndReviews")}
           </div>
           <div
             onClick={() => switchTab("style")}
             className={activeTab === "style" ? "active" : ""}
           >
-            How to style
+            {t("howToStyle")}
           </div>
           <div
             onClick={() => switchTab("similar")}
             className={activeTab === "similar" ? "active" : ""}
           >
-            Similar Products
+            {t("similarProducts")}
           </div>
         </div>
         <div className="content">
@@ -954,7 +956,7 @@ const ProductDetailPage = ({ data }) => {
         <div className="modal-container">
           <div className="modal">
             <header>
-              <h4>Item Description</h4>
+              <h4>{t("itemDescription")}</h4>
               <img
                 onClick={toggleDescDisplay}
                 className="close"
@@ -964,7 +966,7 @@ const ProductDetailPage = ({ data }) => {
             <div className="content-wrapper">
               <div className="body">
                 <p>{product.description || "No description available."}</p>
-                <h4>Product Details</h4>
+                <h4>{t("productDetails")}</h4>
                 <p>{product.product_details || "No description available."}</p>
               </div>
             </div>
@@ -976,7 +978,7 @@ const ProductDetailPage = ({ data }) => {
         <div className="modal-container">
           <div className="modal">
             <header>
-              <h3>Size Guide</h3>
+              <h3>{t("sizeGuide")}</h3>
               <img
                 onClick={toggleSizeSample}
                 className="close"
@@ -985,9 +987,9 @@ const ProductDetailPage = ({ data }) => {
             </header>
             <div className="content-wrapper">
               <div className="body">
-                <h4>Body Measurements</h4>
+                <h4>{t("bodyMeasurements")}</h4>
                 <div className="size-header">
-                  <span>Men's Clothing</span>
+                  <span>{t("mensClothing")}</span>
                   <div className="button-options">
                     <button
                       onClick={() => handleUnitChange("in")}
@@ -1006,8 +1008,8 @@ const ProductDetailPage = ({ data }) => {
                 <table className="size-table">
                   <thead>
                     <tr>
-                      <th>Size</th>
-                      <th>Chest</th>
+                      <th>{t("size")}</th>
+                      <th>{t("chest")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1019,7 +1021,7 @@ const ProductDetailPage = ({ data }) => {
                     ))}
                   </tbody>
                 </table>
-                <h5>International Size Conversions</h5>
+                <h5>{t("internationalSize")}</h5>
                 <table className="size-table">
                   <thead>
                     <tr>
@@ -1033,35 +1035,34 @@ const ProductDetailPage = ({ data }) => {
                   <tbody>
                     {sampleSizesInternational.map((size, index) => (
                       <tr key={index}>
-                        <td>Chest {size.eu}</td>
-                        <td>Chest {size.uk}</td>
-                        <td>Chest {size.us}</td>
-                        <td>Chest {size.de}</td>
-                        <td>Chest {size.es}</td>
+                        <td>
+                          {t("chest")} {size.eu}
+                        </td>
+                        <td>
+                          {t("chest")} {size.uk}
+                        </td>
+                        <td>
+                          {t("chest")} {size.us}
+                        </td>
+                        <td>
+                          {t("chest")} {size.de}
+                        </td>
+                        <td>
+                          {t("chest")} {size.es}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
 
                 <div className="how-to-measure">
-                  <h5>How to measure</h5>
+                  <h5>{t("howToMeasure")}</h5>
                   <ol>
-                    <li>Neck - Measure around neck base where shirt fits.</li>
-                    <li>
-                      Chest - Measure around fullest part with arms lowered for
-                      the most accurate measurement. Make sure the tape is flat
-                      across the back.
-                    </li>
-                    <li>
-                      Waist - Measure around the narrowest point on the
-                      waistline.
-                    </li>
-                    <li>
-                      Hips - Feet together, measure around the fullest part.
-                    </li>
-                    <li>
-                      Inside Leg - Measure around neck base where shirt fits.
-                    </li>
+                    <li>{t("neckText")}</li>
+                    <li>{t("chestText")}</li>
+                    <li>{t("waistText")}</li>
+                    <li>{t("hipsText")}</li>
+                    <li>{t("insideLegText")}</li>
                   </ol>
                 </div>
               </div>

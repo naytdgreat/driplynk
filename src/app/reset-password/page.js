@@ -9,8 +9,10 @@ import FormsHeader from "../../../components/ui/forms/formsHeader";
 import PasswordStrength from "../../../components/ui/forms/passwordStrength";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 const ResetPasswordPage = () => {
+  const t = useTranslations("resetPassword");
   const router = useRouter();
 
   const {
@@ -64,8 +66,8 @@ const ResetPasswordPage = () => {
             height={45}
           />
           <div className="header-text">
-            Changed your mind?
-            <button onClick={() => router.push("/login")}>Go back</button>
+            {t("changedYourMind")}
+            <button onClick={() => router.push("/login")}>{t("goBack")}</button>
           </div>
         </div>
 
@@ -73,43 +75,43 @@ const ResetPasswordPage = () => {
           <div>
             <FormsHeader
               iconUrl="/images/icons/door-lock.svg"
-              heading="Create New Password"
-              subheading="Your password has been reset, create a new password to log in to your account."
+              heading={t("createNewPassword")}
+              subheading={t("subHeading")}
             />
             <form className="signup-form" onSubmit={handleSubmit(onSubmit)}>
               <Input
                 type="password"
                 id="password"
                 name="password"
-                label="Password"
-                placeholder="enter new password"
+                label={t("password")}
+                placeholder={t("passwordPlaceholder")}
                 inputThumbnail="/images/icons/lock.svg"
                 hasShow={true}
                 errors={errors.password}
                 width="full"
-                {...register("password", { required: "Password is required" })}
+                {...register("password", { required: t("passwordRequired") })}
               />
               <PasswordStrength value={passwordValue} />
               <Input
                 type="password"
                 id="confirmPassword"
                 name="confirmPassword"
-                label="Confirm Password"
-                placeholder="re-enter new password"
+                label={t("confirmPassword")}
+                placeholder={t("confirmPasswordPlaceholder")}
                 inputThumbnail="/images/icons/lock.svg"
                 hasShow={true}
                 errors={errors.confirmPassword}
                 width="full"
                 {...register("confirmPassword", {
-                  required: "Please confirm your password",
+                  required: t("confirmPasswordRequired"),
                   validate: (value) =>
-                    value === passwordValue || "Passwords do not match",
+                    value === passwordValue || t("passwordsDoNotMatch"),
                 })}
               />
 
               <SubmitButton
                 type="submit"
-                text="Reset Password"
+                text={t("resetPassword")}
                 disabled={
                   Object.keys(errors).length > 0 ||
                   !watch("password") ||
@@ -122,7 +124,7 @@ const ResetPasswordPage = () => {
 
         <div className="footer">
           <p>© 2025 DripLynk</p>
-          <div>
+          {/* <div>
             <img
               src="/images/icons/globe.svg"
               alt="globe"
@@ -134,7 +136,7 @@ const ResetPasswordPage = () => {
               alt="arrow down"
               className="social-icon"
             />
-          </div>
+          </div> */}
         </div>
       </div>
       <div className="illustration">
@@ -145,7 +147,7 @@ const ResetPasswordPage = () => {
             alt="Signup Illustration"
           />
 
-          <p>Shop from your favourite brands all in one place</p>
+          <p>{t("shopFromFavoriteBrands")}</p>
           <div className="progress">
             <span className="active"></span>
             <span></span>

@@ -24,8 +24,10 @@ import Link from "next/link";
 import ProfileTabs from "../../../../components/ui/profile/profileTabs";
 import { BiArrowBack } from "react-icons/bi";
 import { GoChevronRight } from "react-icons/go";
+import { useTranslations } from "next-intl";
 
 const EditProfile = () => {
+  const t = useTranslations("customerSupport");
   const router = useRouter();
   const { isAuthenticated, user } = useAuth();
   useEffect(() => {
@@ -49,15 +51,15 @@ const EditProfile = () => {
       <div className="bread-crumbs">
         <div>
           <Link href={`/`}>
-            <span>Shop</span>
+            <span>{t("shop")}</span>
             <GoChevronRight />
           </Link>
           <Link href={`/information`}>
-            <span>Information</span>
+            <span>{t("information")}</span>
             <GoChevronRight />
           </Link>
           <Link href={`/information/customer-support`}>
-            <span>Customer Support</span>
+            <span>{t("customerSupport")}</span>
           </Link>
         </div>
       </div>
@@ -71,36 +73,31 @@ const EditProfile = () => {
             <div className="backlink">
               <BiArrowBack onClick={() => router.push("/information")} />
             </div>
-            <h3>Customer Support</h3>
-            <h4>Need help? We’ve got you.</h4>
-            <p>
-              At DripLynk, we’re committed to providing you with a seamless and
-              enjoyable shopping experience. Whether you're trying on virtually
-              or tracking your order, our support team is here to assist.
-            </p>
-            <h4>Contact Us</h4>
+            <h3>{t("customerSupport")}</h3>
+            <h4>{t("needHelp")}</h4>
+            <p>{t("paragraph1")}</p>
+            <h4>{t("contactUs")}</h4>
             <ul>
               <li>
-                <strong>Message Box</strong> Available 9 AM – 6 PM (Mon–Sat) via
-                the app or website.
+                <strong>{t("messageBox")}</strong> {t("available")}
               </li>
               <li>
-                <strong>Email:</strong> support@driplynk.com
+                <strong>{t("email")}:</strong> {t("supportEmail")}
               </li>
             </ul>
-            <h4>Common Issues We Handle</h4>
+            <h4>{t("commonIssues")}</h4>
             <ul>
-              <li>Order tracking or delivery delays</li>
-              <li>Virtual Try-On troubleshooting</li>
-              <li>Sizing and fit guidance</li>
-              <li>Payments or refund inquiries</li>
-              <li>Account access issues</li>
+              <li>{t("issue1")}</li>
+              <li>{t("issue2")}</li>
+              <li>{t("issue3")}</li>
+              <li>{t("issue4")}</li>
+              <li>{t("issue5")}</li>
             </ul>
-            <h4>Help Center</h4>
+            <h4>{t("helpCenter")}</h4>
             <ul>
-              <li>FAQs</li>
-              <li>Step-by-step guides</li>
-              <li>Product retunrs and size policies</li>
+              <li>{t("helpCenterItem1")}</li>
+              <li>{t("helpCenterItem2")}</li>
+              <li>{t("helpCenterItem3")}</li>
             </ul>
             <div className="message">
               <button
@@ -108,7 +105,7 @@ const EditProfile = () => {
                   router.push("/information/customer-support/message")
                 }
               >
-                Message Box
+                {t("messageBox")}
               </button>
             </div>
           </div>
