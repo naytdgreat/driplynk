@@ -10,9 +10,8 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Loader from "../../../components/ui/loader";
 import { useTranslations } from "next-intl";
 
-const t = useTranslations("paymentStatus");
-
 async function getProducts(params = {}) {
+  const t = useTranslations("paymentStatus");
   try {
     const queryString = Object.keys(params)
       .map(
@@ -34,6 +33,7 @@ async function getProducts(params = {}) {
 }
 
 export default function Home() {
+  const t = useTranslations("paymentStatus");
   const router = useRouter();
   const { isAuthenticated, user } = useAuth();
   const searchParams = useSearchParams(); // URL query params (e.g., "?id=123")
