@@ -25,8 +25,10 @@ import CheckboxWithLabel from "../../../../../components/ui/forms/checkboxWithLa
 import api from "@/api/api";
 import Loader from "../../../../../components/ui/loader";
 import { GoChevronRight } from "react-icons/go";
+import { useTranslations } from "use-intl";
 
 const ChangePasswordPage = () => {
+  const t = useTranslations("settings");
   const router = useRouter();
   const { isAuthenticated, user } = useAuth();
   useEffect(() => {
@@ -67,11 +69,11 @@ const ChangePasswordPage = () => {
     const response = result?.data;
 
     if (response.statusCode === 200) {
-      addToast("Password changed successfully", { type: "success" });
+      addToast(t("passwordChangeSuccess"), { type: "success" });
     } else {
-      addToast(response.errors.error || "Failed to change password", {
+      addToast(response.errors.error || t("failedToChangePassword"), {
         type: "error",
-        heading: "Failed",
+        heading: t("failed"),
       });
     }
   };
@@ -82,19 +84,19 @@ const ChangePasswordPage = () => {
       <div className="bread-crumbs">
         <div>
           <Link href={`/`}>
-            <span>Shop</span>
+            <span>{t("shop")}</span>
             <GoChevronRight />
           </Link>
           <Link href={`/settings`}>
-            <span>Settings</span>
+            <span>{t("settings")}</span>
             <GoChevronRight />
           </Link>
           <Link href={`/settings/security`}>
-            <span>Security</span>
+            <span>{t("security")}</span>
             <GoChevronRight />
           </Link>
           <Link href={`/settings/security/change-password`}>
-            <span>Change Password</span>
+            <span>{t("changePassword")}</span>
           </Link>
         </div>
       </div>
@@ -104,53 +106,53 @@ const ChangePasswordPage = () => {
           <SettingsSidebar />
         </div>
         <div className="content-stage">
-          <h4 className="tab-header">Security</h4>
+          <h4 className="tab-header">{t("security")}</h4>
           <form className="signup-form" onSubmit={handleSubmit(onSubmit)}>
             <Input
               type="password"
               name="old_password"
-              label="Old Password"
-              placeholder="enter old  password"
+              label={t("oldPassword")}
+              placeholder={t("oldPasswordPlaceholder")}
               inputThumbnail="/images/icons/lock.svg"
               hasShow={true}
               errors={errors.old_password}
               width="full"
               {...register("old_password", {
-                required: "Old Password is required",
+                required: t("oldPasswordRequired"),
               })}
             />
             <Input
               type="password"
               name="new_password"
-              label="Password"
-              placeholder="enter password"
+              label={t("password")}
+              placeholder={t("passwordPlaceholder")}
               inputThumbnail="/images/icons/lock.svg"
               hasShow={true}
               errors={errors.password}
               width="full"
               {...register("new_password", {
-                required: "Password is required",
+                required: t("passwordRequired"),
               })}
             />
             <PasswordStrength value={passwordValue} />
             <Input
               type="password"
               name="confirm_password"
-              label="Confirm Password"
-              placeholder="re-enter password"
+              label={t("confirmPassword")}
+              placeholder={t("confirmPasswordPlaceholder")}
               inputThumbnail="/images/icons/lock.svg"
               hasShow={true}
               errors={errors.confirm_password}
               width="full"
               {...register("confirm_password", {
-                required: "Please confirm your password",
+                required: t("pleaseConfirmPassword"),
                 validate: (value) =>
-                  value === passwordValue || "Passwords do not match",
+                  value === passwordValue || t("passwordsDoNotMatch"),
               })}
             />
             <SubmitButton
               type="submit"
-              text={isLoading ? <Loader /> : "Change Password"}
+              text={isLoading ? <Loader /> : t("changePassword")}
               loading={isLoading} // Pass loading state to the button
               disabled={
                 isLoading || // Disable while loading

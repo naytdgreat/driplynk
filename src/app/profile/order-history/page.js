@@ -23,8 +23,10 @@ import OrderHistory from "../../../../components/ui/profile/contents/orderHistor
 import Link from "next/link";
 import ProfileTabs from "../../../../components/ui/profile/profileTabs";
 import { GoChevronRight } from "react-icons/go";
+import { useTranslations } from "next-intl";
 
 const EditProfile = () => {
+  const t = useTranslations("orderHistory");
   const router = useRouter();
   const { isAuthenticated, user } = useAuth();
   useEffect(() => {
@@ -48,15 +50,15 @@ const EditProfile = () => {
       <div className="bread-crumbs">
         <div>
           <Link href={`/`}>
-            <span>Shop</span>
+            <span>{t("shop")}</span>
             <GoChevronRight />
           </Link>
           <Link href={`/profile`}>
-            <span>Profile</span>
+            <span>{t("profile")}</span>
             <GoChevronRight />
           </Link>
           <Link href={`/profile/order-history`}>
-            <span>Order History</span>
+            <span>{t("orderHistory")}</span>
           </Link>
         </div>
       </div>

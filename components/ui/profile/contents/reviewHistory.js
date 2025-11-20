@@ -182,7 +182,10 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import Loader from "../../loader";
+import { useTranslations } from "next-intl";
+
 const OrderHistory = () => {
+  const t = useTranslations("orderHistory");
   const [orders, setOrders] = useState([]);
   const [pagination, setPagination] = useState({});
   const [loading, setLoading] = useState(false);
@@ -286,7 +289,7 @@ const OrderHistory = () => {
 
   return (
     <>
-      <h4 className="tab-header">Ratings and Reviews</h4>
+      <h4 className="tab-header">{t("reviewsAndRatings")}</h4>
       <hr />
       {loading ? (
         <Loader />
@@ -311,15 +314,19 @@ const OrderHistory = () => {
                       </span>
                       <header>
                         <Link href={`/profile/ratings-and-reviews/${order.id}`}>
-                          Order Details
+                          {t("orderDetails")}
                         </Link>
                         <img src="/images/icons/ellipse-gray.svg" alt="arrow" />
-                        <span>Order {order.id}</span>
+                        <span>
+                          {t("order")} {order.id}
+                        </span>
                       </header>
                       <div className="details">
                         <div>
                           <img src="/images/icons/hanger.svg" alt="icon" />
-                          <span>{order.total_items} Pieces</span>
+                          <span>
+                            {order.total_items} {t("pieces")}
+                          </span>
                         </div>
                         <img
                           src="/images/icons/ellipse-gray.svg"

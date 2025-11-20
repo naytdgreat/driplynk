@@ -25,8 +25,10 @@ import OrderItemsReview from "../../../../../components/ui/profile/contents/orde
 import Link from "next/link";
 import ProfileTabs from "../../../../../components/ui/profile/profileTabs";
 import { GoChevronRight } from "react-icons/go";
+import { useTranslations } from "next-intl";
 
 const EditProfile = ({ params }) => {
+  const t = useTranslations("orderHistory");
   const { id } = use(params);
   const orderId = id;
   const router = useRouter();
@@ -52,15 +54,15 @@ const EditProfile = ({ params }) => {
       <div className="bread-crumbs">
         <div>
           <Link href={`/`}>
-            <span>Shop</span>
+            <span>{t("shop")}</span>
             <GoChevronRight />
           </Link>
           <Link href={`/profile`}>
-            <span>Profile</span>
+            <span>{t("profile")}</span>
             <GoChevronRight />
           </Link>
           <Link href={`/profile/ratings-and-reviews`}>
-            <span>Ratings & Reviews</span>
+            <span>{t("reviewsAndRatings")}</span>
             <GoChevronRight />
           </Link>
           <Link href={`/profile/ratings-and-reviews/${orderId}`}>

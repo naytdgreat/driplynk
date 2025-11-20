@@ -76,19 +76,27 @@ const ThreeDAvatar = ({ bodyData }) => {
   const maleBT = [
     {
       id: 1,
-      name: "ectomorph",
+      name: t("ectomorph"),
       image: "/images/illustrations/ectomorph.png",
     },
-    { id: 2, name: "mesomorph", image: "/images/illustrations/mesomorph.png" },
+    {
+      id: 2,
+      name: t("mesomorph"),
+      image: "/images/illustrations/mesomorph.png",
+    },
     {
       id: 3,
-      name: "rectangle",
+      name: t("rectangle"),
       image: "/images/illustrations/rectangle-male.png",
     },
-    { id: 4, name: "endomorph", image: "/images/illustrations/endomorph.png" },
+    {
+      id: 4,
+      name: t("endomorph"),
+      image: "/images/illustrations/endomorph.png",
+    },
     {
       id: 5,
-      name: "inverted triange",
+      name: t("invertedTriangle"),
       image: "/images/illustrations/inverted-triangle.png",
     },
   ];
@@ -96,23 +104,23 @@ const ThreeDAvatar = ({ bodyData }) => {
   const femaleBT = [
     {
       id: 1,
-      name: "hourglass",
+      name: t("hourglass"),
       image: "/images/illustrations/hourglass.png",
     },
-    { id: 2, name: "pear", image: "/images/illustrations/pear.png" },
+    { id: 2, name: t("pear"), image: "/images/illustrations/pear.png" },
     {
       id: 3,
-      name: "apple",
+      name: t("apple"),
       image: "/images/illustrations/apple.png",
     },
     {
       id: 4,
-      name: "rectangle ",
+      name: t("rectangle"),
       image: "/images/illustrations/rectangle-female.png",
     },
     {
       id: 5,
-      name: "inverted triangle",
+      name: t("invertedTriangle"),
       image: "/images/illustrations/inverted-triangle-female.png",
     },
   ];
@@ -159,14 +167,14 @@ const ThreeDAvatar = ({ bodyData }) => {
 
       const response = await updateData(formDataToSend);
 
-      addToast("Profile updated successfully", {
+      addToast(t("profileUpdatedSuccessfully"), {
         type: "success",
-        heading: "Success",
+        heading: t("success"),
       });
     } catch (error) {
-      addToast("Failed to update profile", {
+      addToast(t("failedToUpdateProfile"), {
         type: "error",
-        heading: "Error",
+        heading: t("error"),
       });
     }
   };
@@ -193,18 +201,18 @@ const ThreeDAvatar = ({ bodyData }) => {
 
     const allowedTypes = ["image/jpeg", "image/png", "application/pdf"];
     if (!allowedTypes.includes(file.type)) {
-      addToast("Only JPG, PNG, and PDF files are allowed", {
+      addToast(t("fileFormatAllowed"), {
         type: "error",
-        heading: "File type not allowed",
+        heading: t("fileTypeNotAllowed"),
       });
       return;
     }
 
     const maxSize = 40 * 1024 * 1024;
     if (file.size > maxSize) {
-      addToast("File size exceeds 40MB limit", {
+      addToast(t("fileSizeExceeded"), {
         type: "error",
-        heading: "File Too Big",
+        heading: t("fileTooBig"),
       });
       return;
     }
@@ -215,10 +223,12 @@ const ThreeDAvatar = ({ bodyData }) => {
       img.onload = () => {
         if (img.width > 400 || img.height > 800) {
           addToast(
-            `Image resolution (${img.width}x${img.height}) exceeds maximum allowed (800x400)`,
+            `${t("imageResolution")} (${img.width}x${img.height}) ${t(
+              "exceedsMax"
+            )}`,
             {
               type: "error",
-              heading: "Maximum Resolution Exceeded",
+              heading: t("maximumResolutionExceeded"),
             }
           );
           return;
@@ -230,9 +240,9 @@ const ThreeDAvatar = ({ bodyData }) => {
 
       img.onerror = () => {
         URL.revokeObjectURL(objectUrl);
-        addToast("Error loading image to check dimensions", {
+        addToast(t("errorLoadingImage"), {
           type: "error",
-          heading: "Loading Error",
+          heading: t("loadingError"),
         });
       };
 
@@ -439,22 +449,22 @@ const ThreeDAvatar = ({ bodyData }) => {
             type="button"
             className={gender === "male" ? "active" : ""}
           >
-            Male
+            {t("male")}
           </button>
           <button
             onClick={() => handleGender("female")}
             type="button"
             className={gender === "female" ? "active" : ""}
           >
-            Female
+            {t("female")}
           </button>
         </div>
         <div className="sec-header">
           <div>
-            <strong>Sample Image</strong>
+            <strong>{t("sampleImage")}</strong>
           </div>
           <div>
-            <span onClick={toggleClose}>View sample</span>
+            <span onClick={toggleClose}>{t("viewSample")}</span>
           </div>
         </div>
         {previewUrl ? (
@@ -469,9 +479,9 @@ const ThreeDAvatar = ({ bodyData }) => {
             <label htmlFor="photo">
               <img src="/images/illustrations/img-placeholder.png" />
               <div className="guide">
-                Drop your files here, or <span>browse</span>
+                {t("dropFiles")} <span>{t("browse")}</span>
               </div>
-              <span>JPG, PNG, PDF (Max 800x400px - 40mb)</span>
+              <span>{t("fileFormat")}</span>
             </label>
             <input
               onChange={onFileSelect}
@@ -483,10 +493,12 @@ const ThreeDAvatar = ({ bodyData }) => {
         )}
         <div className="sec-header">
           <div>
-            <strong>Clothe Size</strong>
+            <strong>{t("clotheSize")}</strong>
           </div>
           <div>
-            <span onClick={() => setShowSizeSample(true)}>View sample</span>
+            <span onClick={() => setShowSizeSample(true)}>
+              {t("viewSample")}
+            </span>
           </div>
         </div>
         <div className="object-sizes">
@@ -553,10 +565,12 @@ const ThreeDAvatar = ({ bodyData }) => {
         </div>
         <div className="sec-header">
           <div>
-            <strong>Pants</strong>
+            <strong>{t("pants")}</strong>
           </div>
           <div>
-            <span onClick={() => setShowSizeSample(true)}>View sample</span>
+            <span onClick={() => setShowSizeSample(true)}>
+              {t("viewSample")}
+            </span>
           </div>
         </div>
         <div className="object-sizes">
@@ -653,10 +667,12 @@ const ThreeDAvatar = ({ bodyData }) => {
         </div>
         <div className="sec-header">
           <div>
-            <strong>Dresses</strong>
+            <strong>{t("dresses")}</strong>
           </div>
           <div>
-            <span onClick={() => setShowSizeSample(true)}>View sample</span>
+            <span onClick={() => setShowSizeSample(true)}>
+              {t("viewSample")}
+            </span>
           </div>
         </div>
         <div className="object-sizes">
@@ -741,7 +757,7 @@ const ThreeDAvatar = ({ bodyData }) => {
         </div>
         <div className="sec-header">
           <div>
-            <strong>Body Type</strong>
+            <strong>{t("bodyType")}</strong>
           </div>
         </div>
         <div className="object-type">
@@ -758,11 +774,11 @@ const ThreeDAvatar = ({ bodyData }) => {
 
         <div className="sec-header">
           <div>
-            <strong>Shoe Size </strong>
+            <strong>{t("shoeSize")}</strong>
             <span>(In)</span>
           </div>
           <div>
-            <span>View sample</span>
+            <span>{t("viewSample")}</span>
           </div>
         </div>
         <div className="inc-dec">
@@ -794,8 +810,8 @@ const ThreeDAvatar = ({ bodyData }) => {
           <div className="modal-container">
             <div className="sample-frame">
               <div className="header">
-                <h5>Front View</h5>
-                <span>Use photo with this orientation</span>
+                <h5>{t("frontView")}</h5>
+                <span>{t("usePhoto")}</span>
               </div>
               <div className="photo-section">
                 <img
@@ -822,7 +838,7 @@ const ThreeDAvatar = ({ bodyData }) => {
         <div className="modal-container">
           <div className="modal">
             <header>
-              <h3>Size Guide</h3>
+              <h3>{t("sizeGuide")}</h3>
               <img
                 onClick={() => setShowSizeSample(false)}
                 className="close"
@@ -831,10 +847,10 @@ const ThreeDAvatar = ({ bodyData }) => {
             </header>
             <div className="content-wrapper">
               <div className="body">
-                <h4>Body Measurements</h4>
+                <h4>{t("bodyMeasurements")}</h4>
                 <div className="size-header">
                   {/* <span>Men's Clothing</span> */}
-                  <span>Clothing</span>
+                  <span>{t("clothing")}</span>
                   <div className="button-options">
                     <button
                       onClick={() => handleUnitChange("in")}
@@ -853,8 +869,8 @@ const ThreeDAvatar = ({ bodyData }) => {
                 <table className="size-table">
                   <thead>
                     <tr>
-                      <th>Size</th>
-                      <th>Chest</th>
+                      <th>{t("size")}</th>
+                      <th>{t("chest")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -866,7 +882,7 @@ const ThreeDAvatar = ({ bodyData }) => {
                     ))}
                   </tbody>
                 </table>
-                <h5>International Size Conversions</h5>
+                <h5>{t("internationalSize")}</h5>
                 <table className="size-table">
                   <thead>
                     <tr>
@@ -891,24 +907,13 @@ const ThreeDAvatar = ({ bodyData }) => {
                 </table>
 
                 <div className="how-to-measure">
-                  <h5>How to measure</h5>
+                  <h5>{t("howToMeasure")}</h5>
                   <ol>
-                    <li>Neck - Measure around neck base where shirt fits.</li>
-                    <li>
-                      Chest - Measure around fullest part with arms lowered for
-                      the most accurate measurement. Make sure the tape is flat
-                      across the back.
-                    </li>
-                    <li>
-                      Waist - Measure around the narrowest point on the
-                      waistline.
-                    </li>
-                    <li>
-                      Hips - Feet together, measure around the fullest part.
-                    </li>
-                    <li>
-                      Inside Leg - Measure around neck base where shirt fits.
-                    </li>
+                    <li>{t("neckText")}</li>
+                    <li>{t("chestText")}</li>
+                    <li>{t("waistText")}</li>
+                    <li>{t("hipsText")}</li>
+                    <li>{t("insideLegText")}</li>
                   </ol>
                 </div>
               </div>

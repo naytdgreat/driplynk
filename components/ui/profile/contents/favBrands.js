@@ -4,8 +4,10 @@ import BrandItem from "../brandItem";
 import { Toast, useToast } from "@/hooks/toast";
 import api from "@/api/api";
 import Loader from "../../loader";
+import { useTranslations } from "next-intl";
 
 const FavBrands = () => {
+  const t = useTranslations("favBrandsPage");
   const [loading, setLoading] = useState(false);
   const [brands, setBrands] = useState([]);
 
@@ -44,19 +46,19 @@ const FavBrands = () => {
 
     if (deleteFavBrand(brand.id)) {
       setBrands(brands.filter((brand) => brand.id !== id));
-      addToast(`${brand.name} Brand removed from favourites`, {
+      addToast(`${brand.name} ${t("brandRemovedMessage")}`, {
         type: "success",
-        heading: "Brand Removed",
+        heading: t("brandRemoved"),
       });
     } else {
-      addToast(`Unable to remove brand`, {
+      addToast(t("failedToRemoveBrand"), {
         type: "error",
       });
     }
   };
   return (
     <>
-      <h4 className="tab-header">Favourite Brands</h4>
+      <h4 className="tab-header">{t("favoriteBrands")}</h4>
       <div className="fav-brands">
         {loading ? (
           <Loader />
@@ -69,7 +71,7 @@ const FavBrands = () => {
             />
           ))
         ) : (
-          <p style={{ textAlign: "center" }}>No favourite brands added.</p>
+          <p style={{ textAlign: "center" }}>{t("noFavoriteBrands")}</p>
         )}
       </div>
       <Toast toasts={toasts} removeToast={removeToast} />

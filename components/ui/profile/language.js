@@ -1,9 +1,12 @@
 import { useState } from "react";
+import { useTranslations } from "use-intl";
 
 const Language = () => {
+  const t = useTranslations("settings");
   const [languages, setLanguages] = useState([
     {
-      language: "English",
+      language: t("english"),
+      code: "en",
       origin_country: "United Kingdom",
       major_countries: ["United States", "United Kingdom", "Canada"],
       country_map:
@@ -11,7 +14,8 @@ const Language = () => {
       checked: true,
     },
     {
-      language: "Spanish",
+      language: t("spanish"),
+      code: "es",
       origin_country: "Spain",
       major_countries: ["Spain", "Mexico", "Colombia"],
       country_map:
@@ -19,7 +23,8 @@ const Language = () => {
       checked: false,
     },
     {
-      language: "French",
+      language: t("french"),
+      code: "fr",
       origin_country: "France",
       major_countries: ["France", "Senegal", "Ivory Coast"],
       country_map:
@@ -27,7 +32,8 @@ const Language = () => {
       checked: false,
     },
     {
-      language: "German",
+      language: t("german"),
+      code: "de",
       origin_country: "Germany",
       major_countries: [
         "Germany",
@@ -41,7 +47,17 @@ const Language = () => {
       checked: false,
     },
     {
-      language: "Mandarin Chinese",
+      language: t("dutch"),
+      code: "nl",
+      origin_country: "Netherlands",
+      major_countries: ["Netherlands", "Belgium", "Suriname"],
+      country_map:
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Flag_of_the_Netherlands.svg/640px-Flag_of_the_Netherlands.svg.png",
+      checked: false,
+    },
+    {
+      language: t("mandarin"),
+      code: "zh",
       origin_country: "China",
       major_countries: ["China", "Taiwan", "Singapore"],
       country_map:
@@ -49,7 +65,8 @@ const Language = () => {
       checked: false,
     },
     {
-      language: "Arabic",
+      language: t("arabic"),
+      code: "ar",
       origin_country: "Saudi Arabia",
       major_countries: ["Saudi Arabia", "Egypt", "Iraq"],
       country_map:
@@ -57,7 +74,8 @@ const Language = () => {
       checked: false,
     },
     {
-      language: "Portuguese",
+      language: t("portuguese"),
+      code: "pt",
       origin_country: "Portugal",
       major_countries: ["Portugal", "Brazil"],
       country_map:
@@ -65,7 +83,8 @@ const Language = () => {
       checked: false,
     },
     {
-      language: "Russian",
+      language: t("russian"),
+      code: "ru",
       origin_country: "Russia",
       major_countries: ["Russia", "Belarus", "Kazakhstan"],
       country_map:
@@ -73,7 +92,8 @@ const Language = () => {
       checked: false,
     },
     {
-      language: "Hindi",
+      language: t("hindi"),
+      code: "hi",
       origin_country: "India",
       major_countries: ["India", "Nepal", "Fiji"],
       country_map:
@@ -81,7 +101,8 @@ const Language = () => {
       checked: false,
     },
     {
-      language: "Japanese",
+      language: t("japanese"),
+      code: "ja",
       origin_country: "Japan",
       major_countries: ["Japan"],
       country_map:
@@ -101,7 +122,7 @@ const Language = () => {
 
   return (
     <div className="languages">
-      <h4>Language</h4>
+      <h4>{t("language")}</h4>
       <div className="list">
         {languages.map((language) => {
           if (language.checked) {
@@ -130,7 +151,7 @@ const Language = () => {
         })}
       </div>
 
-      <h4>Select Language</h4>
+      <h4>{t("selectLanguage")}</h4>
       <div className="list">
         {languages.map((language) => {
           if (!language.checked) {

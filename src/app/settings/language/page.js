@@ -17,8 +17,10 @@ import ProfileTabs from "../../../../components/ui/profile/profileTabs";
 import Notifications from "../../../../components/ui/notifications";
 import Language from "../../../../components/ui/profile/language";
 import { GoChevronRight } from "react-icons/go";
+import { useTranslations } from "next-intl";
 
 const NotificationsPage = () => {
+  const t = useTranslations("settings");
   const router = useRouter();
   const { isAuthenticated, user } = useAuth();
   useEffect(() => {
@@ -42,15 +44,15 @@ const NotificationsPage = () => {
       <div className="bread-crumbs">
         <div>
           <Link href={`/`}>
-            <span>Shop</span>
+            <span>{t("shop")}</span>
             <GoChevronRight />
           </Link>
           <Link href={`/settings`}>
-            <span>Settings</span>
+            <span>{t("settings")}</span>
             <GoChevronRight />
           </Link>
           <Link href={`/settings/language`}>
-            <span>Language</span>
+            <span>{t("language")}</span>
           </Link>
         </div>
       </div>

@@ -26,8 +26,10 @@ import Link from "next/link";
 import ProfileTabs from "../../../../../../components/ui/profile/profileTabs";
 import ProductReviews from "../../../../../../components/ui/profile/contents/productReviews";
 import { GoChevronRight } from "react-icons/go";
+import { useTranslations } from "next-intl";
 
 const ProductReviewsOverviewPage = ({ params }) => {
+  const t = useTranslations("orderHistory");
   const { id, productId } = use(params);
   const orderId = id;
   const router = useRouter();
@@ -53,15 +55,15 @@ const ProductReviewsOverviewPage = ({ params }) => {
       <div className="bread-crumbs">
         <div>
           <Link href={`/`}>
-            <span>Shop</span>
+            <span>{t("shop")}</span>
             <GoChevronRight />
           </Link>
           <Link href={`/profile`}>
-            <span>Profile</span>
+            <span>{t("profile")}</span>
             <GoChevronRight />
           </Link>
           <Link href={`/profile/ratings-and-reviews`}>
-            <span>Ratings & Reviews</span>
+            <span>{t("reviewsAndRatings")}</span>
             <GoChevronRight />
           </Link>
           <Link href={`/profile/ratings-and-reviews/${orderId}`}>

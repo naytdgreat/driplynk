@@ -8,8 +8,10 @@ import BulletWithBg from "../../common/bulletWithBg";
 import { cleanAndFormat } from "@/common/commonFunctions";
 import "../../../../src/styles/admin.css";
 import { IoIosCheckmarkCircle } from "react-icons/io";
+import { useTranslations } from "next-intl";
 
 const OrderInfo = ({ orderId }) => {
+  const t = useTranslations("orderHistory");
   const [orderInfo, setOrderInfo] = useState({}); // Initialize as empty object
   const [loading, setLoading] = useState(false);
 
@@ -46,14 +48,14 @@ const OrderInfo = ({ orderId }) => {
         <Link href="/profile/order-history/">
           <img src="/images/icons/arrow-left-two.svg" alt="Back" />
         </Link>
-        Order Information
+        {t("orderInformation")}
       </h4>
       {loading ? (
         <Loader />
       ) : (
         <div>
           <div className="header-status">
-            <h4>Status</h4>
+            <h4>{t("status")}</h4>
             <span>
               <img src="/images/icons/ellipse-gray.svg" alt="Status" />
               {orderInfo?.order_status || "Status not available"}
@@ -61,17 +63,17 @@ const OrderInfo = ({ orderId }) => {
           </div>
           <div className="order-card">
             <header>
-              <h4>Order Information</h4>{" "}
+              <h4>{t("orderInformation")}</h4>{" "}
               {orderInfo?.items?.length !== 0 ? (
                 <Link href={`/profile/order-history/${orderId}/view-cart`}>
-                  View cart
+                  {t("viewCart")}
                 </Link>
               ) : (
                 ""
               )}
             </header>
             <div>
-              <span>SubTotal Product: </span>{" "}
+              <span>{t("subTotal")}: </span>{" "}
               <strong>
                 $
                 {orderInfo?.items?.length
@@ -86,13 +88,13 @@ const OrderInfo = ({ orderId }) => {
               </strong>
             </div>
             <div>
-              <span>Delivery Fee: </span>{" "}
+              <span>{t("deliveryFee")}: </span>{" "}
               <strong>
                 ${orderInfo?.items?.length !== 0 ? "0.00" : "0.00"}
               </strong>
             </div>
             <div>
-              <span>Discount Amount: </span>{" "}
+              <span>{t("discountAmount")}: </span>{" "}
               <strong>
                 $
                 {orderInfo?.items?.length
@@ -113,7 +115,7 @@ const OrderInfo = ({ orderId }) => {
             </div>
             <hr />
             <div>
-              <span>Total Amount: </span>
+              <span>{t("totalAmount")}: </span>
               <strong>
                 $
                 {orderInfo?.items?.length
@@ -131,22 +133,22 @@ const OrderInfo = ({ orderId }) => {
           {orderInfo.delivery_address && (
             <div className="order-card">
               <header>
-                <h4>Delivery Address</h4>
+                <h4>{t("deliveryAddress")}</h4>
               </header>
               <div>
-                <span>Country: </span>
+                <span>{t("country")}: </span>
                 <strong>{orderInfo.delivery_address.country}</strong>
               </div>
               <div>
-                <span>State/Province/Area: </span>
+                <span>{t("state")}: </span>
                 <strong>{orderInfo.delivery_address.state}</strong>
               </div>
               <div>
-                <span>Street: </span>
+                <span>{t("street")}: </span>
                 <strong>{orderInfo.delivery_address.street}</strong>
               </div>
               <div>
-                <span>Zip Code: </span>
+                <span>{t("zipCode")}: </span>
                 <strong>{orderInfo.delivery_address.zip_code}</strong>
               </div>
             </div>
@@ -194,7 +196,7 @@ const OrderInfo = ({ orderId }) => {
                       />
                     )}
 
-                    <button>Track Order</button>
+                    <button>{t("trackOrder")}</button>
                   </header>
                   <div>
                     <div
@@ -217,8 +219,8 @@ const OrderInfo = ({ orderId }) => {
                       </div>
                       <div className="info">
                         <div>
-                          <h5>Order Placed</h5>
-                          <span>Order details have been received</span>
+                          <h5>{t("orderPlaced")}</h5>
+                          <span>{t("orderDetailsReceived")}</span>
                         </div>
                         <div>
                           {/* <span>12:30 PM</span> */}
@@ -255,8 +257,8 @@ const OrderInfo = ({ orderId }) => {
                       </div>
                       <div className="info">
                         <div>
-                          <h5>Pending</h5>
-                          <span>Payment is being confirmed</span>
+                          <h5>{t("pending")}</h5>
+                          <span>{t("paymentBeingConfirmed")}</span>
                         </div>
                         {/* <div>
                         <span>12:30 PM</span>
@@ -293,8 +295,8 @@ const OrderInfo = ({ orderId }) => {
                       </div>
                       <div className="info">
                         <div>
-                          <h5>Shipped</h5>
-                          <span>Order is on the way</span>
+                          <h5>{t("shipped")}</h5>
+                          <span>{t("orderOnTheWay")}</span>
                         </div>
                         {/* <div>
                         <span>12:30 PM</span>
@@ -331,8 +333,8 @@ const OrderInfo = ({ orderId }) => {
                       </div>
                       <div className="info">
                         <div>
-                          <h5>Delivered</h5>
-                          <span>Order has been delivered</span>
+                          <h5>{t("delivered")}</h5>
+                          <span>{t("orderDelivered")}</span>
                         </div>
                         {/* <div>
                         <span>12:30 PM</span>

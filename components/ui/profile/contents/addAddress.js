@@ -8,8 +8,10 @@ import CheckboxWithLabel from "../../forms/checkboxWithLabel";
 import { Toast, useToast } from "@/hooks/toast";
 import Loader from "../../loader";
 import { CgClose } from "react-icons/cg";
+import { useTranslations } from "next-intl";
 
 const AddAddress = ({ onClose }) => {
+  const t = useTranslations("savedAddress");
   const { toasts, addToast, removeToast } = useToast();
   const {
     register,
@@ -66,20 +68,20 @@ const AddAddress = ({ onClose }) => {
       const response = await addAddress(addressData);
 
       if (response.data.statusCode === 200) {
-        addToast("New address added successfully", { type: "success" });
+        addToast(t("newAddressAdded"), { type: "success" });
         setTimeout(() => {
           toggleSideFilter();
         }, 1000);
       } else {
-        addToast("Unable to add address", {
+        addToast(t("unableToAddAddress"), {
           type: "error",
-          heading: "Failed",
+          heading: t("failed"),
         });
       }
     } catch (error) {
-      addToast(error.message || "Failed to add address", {
+      addToast(error.message || t("failedToAddAddress"), {
         type: "error",
-        heading: "Error",
+        heading: t("error"),
       });
     }
   };
@@ -91,7 +93,7 @@ const AddAddress = ({ onClose }) => {
         <div className="filter-container">
           <header>
             <div>
-              <h3>Add New Address</h3>
+              <h3>{t("addNewAddress")}</h3>
             </div>
             <CgClose onClick={toggleSideFilter} />
           </header>
@@ -100,23 +102,23 @@ const AddAddress = ({ onClose }) => {
               <InputTwo
                 type="text"
                 name="address_name"
-                label="Designate Name"
-                placeholder="enter state/province/area"
+                label={t("designatedName")}
+                placeholder={t("designatedNamePlaceholder")}
                 errors={errors.address_name}
                 width="full"
                 {...register("address_name", {
-                  required: "designate name is required",
+                  required: t("designatedNameRequired"),
                 })}
               />
               <div className="form-group full">
-                <label>Country</label>
+                <label>{t("country")}</label>
                 <div>
                   <select
                     className="two"
                     name="country"
-                    {...register("country", { required: "Country required" })}
+                    {...register("country", { required: t("countryRequired") })}
                   >
-                    <option value="">Select Country</option>
+                    <option value="">{t("selectCountry")}</option>
                     {countries.map((country) => (
                       <option key={country.countryCode} value={country.name}>
                         {country.name}
@@ -137,29 +139,29 @@ const AddAddress = ({ onClose }) => {
               <InputTwo
                 type="text"
                 name="state"
-                label="State/province/area"
-                placeholder="enter state/province/area"
+                label={t("stateProvinceArea")}
+                placeholder={t("statePlaceholder")}
                 errors={errors.state}
                 width="full"
                 {...register("state", {
-                  required: "state/province/area is required",
+                  required: t("stateRequired"),
                 })}
               />
               <InputTwo
                 type="text"
                 name="street"
-                label="Street"
-                placeholder="enter street"
+                label={t("street")}
+                placeholder={t("streetPlaceholder")}
                 errors={errors.street}
                 width="full"
-                {...register("street", { required: "Street is required" })}
+                {...register("street", { required: t("streetRequired") })}
               />
 
               <InputTwo
                 type="text"
                 name="zip_code"
-                label="Zip Code"
-                placeholder="enter Zip Code"
+                label={t("zipCode")}
+                placeholder={t("zipCodePlaceholder")}
                 errors={errors.zip_code}
                 width="full"
                 {...register("zip_code")}
@@ -168,7 +170,7 @@ const AddAddress = ({ onClose }) => {
               <div className="loggedin-forget">
                 <CheckboxWithLabel
                   name="default"
-                  label="Make this my default address"
+                  label={t("makeDefaultAddress")}
                   {...register("default", {})}
                   errors={errors.default}
                 />
@@ -187,7 +189,7 @@ const AddAddress = ({ onClose }) => {
                 !watch("zip_code")
               }
             >
-              {loading ? <Loader /> : "Save"}
+              {loading ? <Loader /> : t("save")}
             </button>
           </div>
         </div>
