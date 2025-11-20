@@ -22,8 +22,10 @@ import { useAuth } from "@/hooks/useAuth";
 import Link from "next/link";
 import ProfileTabs from "../../../../components/ui/profile/profileTabs";
 import { GoChevronRight } from "react-icons/go";
+import { useTranslations } from "next-intl";
 
-const EditProfile = () => {
+const ProfileFavoriteBrands = () => {
+  const t = useTranslations("favBrandsPage");
   const router = useRouter();
   const { isAuthenticated, user } = useAuth();
   useEffect(() => {
@@ -47,15 +49,15 @@ const EditProfile = () => {
       <div className="bread-crumbs">
         <div>
           <Link href={`/`}>
-            <span>Shop</span>
+            <span>{t("shop")}</span>
             <GoChevronRight />
           </Link>
           <Link href={`/profile`}>
-            <span>Profile</span>
+            <span>{t("profile")}</span>
             <GoChevronRight />
           </Link>
           <Link href={`/profile/favorite-brands`}>
-            <span>Favorite Brands</span>
+            <span>{t("favoriteBrands")}</span>
           </Link>
         </div>
       </div>
@@ -72,4 +74,4 @@ const EditProfile = () => {
   );
 };
 
-export default EditProfile;
+export default ProfileFavoriteBrands;

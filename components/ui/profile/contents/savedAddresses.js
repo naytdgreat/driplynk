@@ -11,8 +11,10 @@ import { Toast, useToast } from "@/hooks/toast";
 import Loader from "../../loader";
 import { toBoolean } from "@/common/commonFunctions";
 import { GrLocation } from "react-icons/gr";
+import { useTranslations } from "next-intl";
 
 const SavedAddresses = () => {
+  const t = useTranslations("savedAddress");
   const { toasts, addToast, removeToast } = useToast();
   const { countries, loading, error } = useCountries();
   const [addresses, setAddresses] = useState([]);
@@ -51,7 +53,7 @@ const SavedAddresses = () => {
       setSelectedAddress(defaultAddr?.address_name);
       setAddresses(addressesArray);
     } catch (error) {
-      setError(error.message || "Failed to load addresses");
+      setError(error.message || t("failedToLoadAddresses"));
     } finally {
       setIsLoading(false);
     }
@@ -91,12 +93,12 @@ const SavedAddresses = () => {
         response.data.statusCode === 201
       ) {
         fetchAddresses();
-        addToast("Address made default", { type: "success" });
+        addToast(t("addressSetAsDefault"), { type: "success" });
       }
     } catch (error) {
-      addToast("Unable to make address default", {
+      addToast(t("unableToMakeDefault"), {
         type: "error",
-        heading: "Failed",
+        heading: t("failed"),
       });
     }
   };
@@ -111,7 +113,7 @@ const SavedAddresses = () => {
         fetchAddresses();
       }
     } catch (error) {
-      addToast("Unable to remove address", {
+      addToast(t("unableToRemoveAddress"), {
         type: "error",
       });
     }
@@ -120,7 +122,7 @@ const SavedAddresses = () => {
   return (
     <>
       <div className="addresses full">
-        <h4 className="tab-header">Delivery Address</h4>
+        <h4 className="tab-header">{t("deliveryAddress")}</h4>
         {isLoading && <Loader />}
         {!isLoading && (
           <div className="address-group">
@@ -132,7 +134,7 @@ const SavedAddresses = () => {
                       <h4>
                         {address.address_name}
                         {toBoolean(address.default) === true ? (
-                          <span>Default</span>
+                          <span>{t("default")}</span>
                         ) : (
                           ""
                         )}
@@ -142,7 +144,7 @@ const SavedAddresses = () => {
                             <span
                               onClick={() => makeDefault(address.address_name)}
                             >
-                              Make Default
+                              {t("setAsDefault")}
                             </span>
                           )}
                           <span
@@ -157,14 +159,14 @@ const SavedAddresses = () => {
                     </div>
                   </div>
                 ))
-              : "No address added"}
+              : t("noAddressAdded")}
           </div>
         )}
 
         <hr />
         <button onClick={toggleSideFilter}>
           <img src="/images/icons/add.svg" />
-          Add New Address
+          {t("addNewAddress")}
         </button>
       </div>
       {sideFilter && <AddAddress onClose={() => updateAddress()} />}

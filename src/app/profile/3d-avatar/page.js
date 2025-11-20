@@ -25,8 +25,10 @@ import api from "@/api/api";
 import Loader from "../../../../components/ui/loader";
 import { Toast, useToast } from "@/hooks/toast";
 import { GoChevronRight } from "react-icons/go";
+import { useTranslations } from "next-intl";
 
 const ThreeDAvatarPage = () => {
+  const t = useTranslations("threeDAvatar");
   const { toasts, addToast, removeToast } = useToast();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -76,15 +78,15 @@ const ThreeDAvatarPage = () => {
       <div className="bread-crumbs">
         <div>
           <Link href={`/`}>
-            <span>Shop</span>
+            <span>{t("shop")}</span>
             <GoChevronRight />
           </Link>
           <Link href={`/profile`}>
-            <span>Profile</span>
+            <span>{t("profile")}</span>
             <GoChevronRight />
           </Link>
           <Link href={`/profile/3d-avatar`}>
-            <span>3D Avatar</span>
+            <span>{t("3DAvatar")}</span>
           </Link>
         </div>
       </div>

@@ -16,8 +16,10 @@ import Link from "next/link";
 import ProfileTabs from "../../../../components/ui/profile/profileTabs";
 import Notifications from "../../../../components/ui/notifications";
 import { GoChevronRight } from "react-icons/go";
+import { useTranslations } from "use-intl";
 
 const NotificationsPage = () => {
+  const t = useTranslations("settings");
   const router = useRouter();
   const { isAuthenticated, user } = useAuth();
   useEffect(() => {
@@ -41,15 +43,15 @@ const NotificationsPage = () => {
       <div className="bread-crumbs">
         <div>
           <Link href={`/`}>
-            <span>Shop</span>
+            <span>{t("shop")}</span>
             <GoChevronRight />
           </Link>
           <Link href={`/settings`}>
-            <span>Settings</span>
+            <span>{t("settings")}</span>
             <GoChevronRight />
           </Link>
           <Link href={`/settings/notifications`}>
-            <span>Notifications</span>
+            <span>{t("notifications")}</span>
           </Link>
         </div>
       </div>
@@ -59,7 +61,7 @@ const NotificationsPage = () => {
           <SettingsSidebar />
         </div>
         <div className="content-stage">
-          <h4>Notifications</h4>
+          <h4>{t("notifications")}</h4>
           <Notifications full={true} />
         </div>
       </div>

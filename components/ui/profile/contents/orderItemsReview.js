@@ -12,8 +12,10 @@ import Backdrop from "../../common/backdrop";
 import api from "@/api/api";
 import { Toast, useToast } from "@/hooks/toast";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 const OrderItemsReview = ({ orderId }) => {
+  const t = useTranslations("orderHistory");
   const { toasts, addToast, removeToast } = useToast();
   const dispatch = useDispatch();
 
@@ -100,7 +102,7 @@ const OrderItemsReview = ({ orderId }) => {
     const result = await addReview(reviewData);
 
     if (result.data.statusCode === 200 || result.data.statusCode === 201) {
-      addToast("Review added successfully", { type: "success" });
+      addToast(t("reviewAddedSuccessfully"), { type: "success" });
       setTimeout(() => {
         // Reset the form
         setShowModal(false);
@@ -129,7 +131,7 @@ const OrderItemsReview = ({ orderId }) => {
             src="/images/icons/arrow-left-two.svg"
           />
         </Link>
-        OrderID: {orderId}
+        {t("orderId")}: {orderId}
       </h4>
 
       <div
@@ -157,7 +159,9 @@ const OrderItemsReview = ({ orderId }) => {
                         <h4>{product.product_name}</h4>
                         <span>({product.quantity})</span>
                       </div>
-                      <span>SIZE {product.size}</span>
+                      <span>
+                        {t("sizeB")} {product.size}
+                      </span>
                       <div className="ratings">
                         {/* <span>{product.copiesSold} Sold</span>
                         <div>
@@ -175,7 +179,7 @@ const OrderItemsReview = ({ orderId }) => {
                             href={`/profile/ratings-and-reviews/${orderId}/${product.product_id}`}
                             className="link"
                           >
-                            Reviews{" "}
+                            {t("reviews")}{" "}
                             {/* {product.ratings.ratingCount} Ratings */}
                           </Link>
                         </div>
@@ -209,13 +213,13 @@ const OrderItemsReview = ({ orderId }) => {
                         className={myRating > 0 ? "rated" : ""}
                         disabled={myRating > 0 ? true : false}
                       >
-                        Rate
+                        {t("rate")}
                       </button>
                     </div>
                   </div>
                 );
               })
-            : "Cart is empty"}
+            : t("cartIsEmpty")}
         </div>
       </div>
       <div className={`modaly ${showModal ? "show" : ""}`}>
@@ -226,7 +230,7 @@ const OrderItemsReview = ({ orderId }) => {
               <div>
                 <img className="orange" src="/images/icons/full-star.svg" />
               </div>
-              <h4>Rate Drip</h4>
+              <h4>{t("rateDrip")}</h4>
               <div className="rate-stars">
                 <div>
                   {[1, 2, 3, 4, 5].map((star) => (
@@ -251,8 +255,8 @@ const OrderItemsReview = ({ orderId }) => {
               </div>
             </div>
             <div className="btn-group">
-              <button onClick={() => toggleModal(null)}>Cancel</button>
-              <button onClick={() => handleReviewSubmit()}>Done</button>
+              <button onClick={() => toggleModal(null)}>{t("cancel")}</button>
+              <button onClick={() => handleReviewSubmit()}>{t("Done")}</button>
             </div>
           </div>
         </div>

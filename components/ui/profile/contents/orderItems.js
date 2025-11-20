@@ -3,8 +3,10 @@ import { trimString } from "@/common/commonFunctions";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
+import { useTranslations } from "next-intl";
 
 const OrderItems = ({ orderId }) => {
+  const t = useTranslations("orderHistory");
   const dispatch = useDispatch();
   const [cartItems, setCartItems] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -35,7 +37,7 @@ const OrderItems = ({ orderId }) => {
         <Link href={`/profile/order-history/${orderId}`}>
           <img src="/images/icons/arrow-left-two.svg" />
         </Link>
-        Cart
+        {t("cart")}
       </h4>
 
       <div
@@ -61,7 +63,9 @@ const OrderItems = ({ orderId }) => {
                       <h4>{trimString(product.product_name, 80)}</h4>
                       <span>({product.quantity})</span>
                     </div>
-                    <span>SIZE {product.size}</span>
+                    <span>
+                      {t("size")} {product.size}
+                    </span>
                     {/* <div className="ratings">
                       <span>{product.copiesSold} Sold</span>
                       <div>
@@ -88,7 +92,7 @@ const OrderItems = ({ orderId }) => {
                   </div>
                 </div>
               ))
-            : "Cart is empty"}
+            : t("cartIsEmpty")}
         </div>
       </div>
     </>

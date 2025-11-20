@@ -20,8 +20,10 @@ import Input from "../../../../components/ui/forms/input";
 import PasswordStrength from "../../../../components/ui/forms/passwordStrength";
 import SubmitButton from "../../../../components/ui/forms/submitButton";
 import { GoChevronRight } from "react-icons/go";
+import { useTranslations } from "use-intl";
 
 const SecurityPage = () => {
+  const t = useTranslations("settings");
   const router = useRouter();
   const { isAuthenticated, user } = useAuth();
   useEffect(() => {
@@ -46,15 +48,15 @@ const SecurityPage = () => {
       <div className="bread-crumbs">
         <div>
           <Link href={`/`}>
-            <span>Shop</span>
+            <span>{t("shop")}</span>
             <GoChevronRight />
           </Link>
           <Link href={`/settings`}>
-            <span>Settings</span>
+            <span>{t("settings")}</span>
             <GoChevronRight />
           </Link>
           <Link href={`/profile/security`}>
-            <span>Security</span>
+            <span>{t("security")}</span>
           </Link>
         </div>
       </div>
@@ -64,16 +66,16 @@ const SecurityPage = () => {
           <SettingsSidebar />
         </div>
         <div className="content-stage">
-          <h4 className="tab-header">Security</h4>
+          <h4 className="tab-header">{t("security")}</h4>
           <form className="signup-form">
             <Input
               type="password"
               id="password"
               name="password"
-              label="Password"
+              label={t("password")}
               disabled={true}
               value={passwordValue}
-              placeholder="enter password"
+              placeholder={t("passwordPlaceholder")}
               inputThumbnail="/images/icons/lock.svg"
               hasShow={true}
               width="full"
@@ -84,19 +86,19 @@ const SecurityPage = () => {
                 <span className="green"></span>
                 <span className="green"></span>
               </div>
-              <span>Must contain at least;</span>
+              <span>{t("mustContain")};</span>
               <div className="criterias">
                 <div>
                   <img src="/images/icons/checkmark-green.svg" />
-                  <span>At least 1 uppercase</span>
+                  <span>{t("atLeastUppercase")}</span>
                 </div>
                 <div>
                   <img src="/images/icons/checkmark-green.svg" />
-                  <span>At least 1 number</span>
+                  <span>{t("atLeastNumber")}</span>
                 </div>
                 <div>
                   <img src="/images/icons/checkmark-green.svg" />
-                  <span>At least 8 characters</span>
+                  <span>{t("atLeastCharacters")}</span>
                 </div>
               </div>
             </div>
@@ -106,9 +108,9 @@ const SecurityPage = () => {
                   router.push("/settings/security/change-password")
                 }
                 type="submit"
-                text="Change Password"
+                text={t("changePassword")}
               >
-                Change Password
+                {t("changePassword")}
               </span>
             </div>
           </form>
