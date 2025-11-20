@@ -10,30 +10,31 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Loader from "../../../components/ui/loader";
 import { useTranslations } from "next-intl";
 
-async function getProducts(params = {}) {
-  const t = useTranslations("paymentStatus");
-  try {
-    const queryString = Object.keys(params)
-      .map(
-        (key) => `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`
-      )
-      .join("&");
-    const response = await fetch(
-      "https://driplynkapi.coderigi.co/v1" +
-        `/product${queryString ? `?${queryString}` : ""}`
-    );
-
-    if (!response.ok) {
-      throw new Error(t("failedToFetchProducts"));
-    }
-    return await response.json();
-  } catch (error) {
-    throw error;
-  }
-}
-
 export default function Home() {
   const t = useTranslations("paymentStatus");
+
+  async function getProducts(params = {}) {
+    try {
+      const queryString = Object.keys(params)
+        .map(
+          (key) =>
+            `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`
+        )
+        .join("&");
+      const response = await fetch(
+        "https://driplynkapi.coderigi.co/v1" +
+          `/product${queryString ? `?${queryString}` : ""}`
+      );
+
+      if (!response.ok) {
+        throw new Error(t("failedToFetchProducts"));
+      }
+      return await response.json();
+    } catch (error) {
+      throw error;
+    }
+  }
+
   const router = useRouter();
   const { isAuthenticated, user } = useAuth();
   const searchParams = useSearchParams(); // URL query params (e.g., "?id=123")
