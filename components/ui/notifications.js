@@ -10,8 +10,10 @@ import {
   RiShoppingCart2Line,
 } from "react-icons/ri";
 import Loader from "./loader";
+import { useTranslations } from "next-intl";
 
 const Notifications = ({ full = false }) => {
+  const t = useTranslations("notifications");
   const [notifications, setNotifications] = useState([]);
   const [filteredNotifications, setFilteredNotifications] = useState([]);
   const [loading, setLoading] = useState(false);

@@ -1,10 +1,12 @@
 import { getRequestConfig } from "next-intl/server";
+import { cookies } from "next/headers";
 
 export default getRequestConfig(async () => {
-  // Static for now, we'll change this later
-  const locale = "en";
-  //const locale = "fr";
-  //const locale = "de";
+  const cookieStore = cookies();
+  const languageCookie = cookieStore.get("preferred-language");
+
+  // Use cookie preference if available, otherwise default to German
+  const locale = languageCookie?.value || "nl";
 
   return {
     locale,

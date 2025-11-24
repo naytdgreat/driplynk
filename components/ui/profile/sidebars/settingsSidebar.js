@@ -12,8 +12,10 @@ import { GoChevronRight } from "react-icons/go";
 import { CgDarkMode } from "react-icons/cg";
 import { LuBellDot } from "react-icons/lu";
 import { RiLogoutCircleRLine } from "react-icons/ri";
+import { useTranslations } from "next-intl";
 
 const SettingsSidebar = () => {
+  const t = useTranslations("userSidebar");
   const router = useRouter();
   const dispatch = useDispatch();
   const activeTheme = useSelector(selectActiveTheme);
@@ -41,14 +43,14 @@ const SettingsSidebar = () => {
         <div onClick={() => router.push("/settings/notifications")}>
           <div>
             <LuBellDot />
-            <span>Notifications</span>
+            <span>{t("notifications")}</span>
           </div>
           <GoChevronRight />
         </div>
         <div onClick={() => router.push("/settings/security")}>
           <div>
             <GrShieldSecurity />
-            <span>Security</span>
+            <span>{t("security")}</span>
           </div>
           <GoChevronRight />
         </div>
@@ -56,7 +58,7 @@ const SettingsSidebar = () => {
         <div onClick={() => router.push("/settings/language")}>
           <div>
             <IoLanguage />
-            <span>Language</span>
+            <span>{t("language")}</span>
           </div>
           <GoChevronRight />
         </div>
@@ -64,7 +66,9 @@ const SettingsSidebar = () => {
           <div>
             {activeTheme === "dark" ? <IoSunnyOutline /> : <CgDarkMode />}
 
-            <span>{activeTheme === "dark" ? "Light Mode" : "Dark Mode"}</span>
+            <span>
+              {activeTheme === "dark" ? t("lightMode") : t("darkMode")}
+            </span>
           </div>
 
           {activeTheme === "dark" ? (
@@ -82,7 +86,7 @@ const SettingsSidebar = () => {
         <div>
           <div onClick={() => setShowLogoutModal(true)}>
             <RiLogoutCircleRLine className="red" />
-            <span style={{ color: "rgba(179, 38, 30, 1)" }}>Log out</span>
+            <span style={{ color: "rgba(179, 38, 30, 1)" }}>{t("logOut")}</span>
           </div>
         </div>
       </aside>
@@ -97,7 +101,7 @@ const SettingsSidebar = () => {
                     <IoWarning />
                   </span>
                 </div>
-                <h4>Log out</h4>
+                <h4>{t("logOut")}</h4>
 
                 <p
                   style={{
@@ -105,7 +109,7 @@ const SettingsSidebar = () => {
                     marginBottom: "5px",
                   }}
                 >
-                  Are you sure you want to log out of your account??
+                  {t("wantToLogout")}
                 </p>
               </div>
               <div className="btn-group">
@@ -113,14 +117,14 @@ const SettingsSidebar = () => {
                   className="dcommit"
                   onClick={() => setShowLogoutModal(false)}
                 >
-                  Cancel
+                  {t("cancel")}
                 </button>
                 <button
                   style={{ border: "none" }}
                   className="dcancel"
                   onClick={() => handleLogout()}
                 >
-                  Confirm
+                  {t("confirm")}
                 </button>
               </div>
             </div>

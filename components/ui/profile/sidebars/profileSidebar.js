@@ -20,8 +20,10 @@ import { useAuth } from "@/hooks/useAuth";
 import { Toast, useToast } from "@/hooks/toast";
 import { fi } from "date-fns/locale";
 import Loader from "../../loader";
+import { useTranslations } from "next-intl";
 
 const ProfileSidebar = () => {
+  const t = useTranslations("userSidebar");
   const router = useRouter();
   const dispatch = useDispatch();
   const { isAuthenticated, user } = useAuth();
@@ -88,56 +90,56 @@ const ProfileSidebar = () => {
         <div onClick={() => router.push("/profile/edit-profile")}>
           <div>
             <TbUserEdit />
-            <span>Edit Profile</span>
+            <span>{t("editProfile")}</span>
           </div>
           <GoChevronRight />
         </div>
         <div onClick={() => router.push("/profile/saved-address")}>
           <div>
             <GrLocation />
-            <span>Saved Address</span>
+            <span>{t("savedAddress")}</span>
           </div>
           <GoChevronRight />
         </div>
         <div onClick={() => router.push("/profile/3d-avatar")}>
           <div>
             <PiVectorThreeDuotone />
-            <span>3D-Avatar</span>
+            <span>{t("threeDAvatar")}</span>
           </div>
           <GoChevronRight />
         </div>
         <div onClick={() => router.push("/profile/favorite-brands")}>
           <div>
             <TbShoppingBagHeart />
-            <span>Favourite Brands</span>
+            <span>{t("favBrands")}</span>
           </div>
           <GoChevronRight />
         </div>
         <div onClick={() => router.push("/profile/order-history")}>
           <div>
             <CgNotes />
-            <span>Order History</span>
+            <span>{t("orderHistory")}</span>
           </div>
           <GoChevronRight />
         </div>
         <div onClick={() => router.push("/profile/ratings-and-reviews")}>
           <div>
             <IoStarOutline />
-            <span>Ratings and Reviews</span>
+            <span>{t("ratingsAndReviews")}</span>
           </div>
           <GoChevronRight />
         </div>
         <div>
           <div onClick={() => setPasswordModal(true)}>
             <AiOutlineUserSwitch />
-            <span>Switch to Seller Profile</span>
+            <span>{t("switchToSeller")}</span>
           </div>
           <GoChevronRight />
         </div>
         <div>
           <div onClick={() => setShowLogoutModal(true)}>
             <RiLogoutCircleRLine className="red" />
-            <span style={{ color: "rgba(179, 38, 30, 1)" }}>Log out</span>
+            <span style={{ color: "rgba(179, 38, 30, 1)" }}>{t("logOut")}</span>
           </div>
         </div>
       </aside>
@@ -152,7 +154,7 @@ const ProfileSidebar = () => {
                     <IoWarning />
                   </span>
                 </div>
-                <h4>Log out</h4>
+                <h4>{t("logOut")}</h4>
 
                 <p
                   style={{
@@ -160,7 +162,7 @@ const ProfileSidebar = () => {
                     marginBottom: "5px",
                   }}
                 >
-                  Are you sure you want to log out of your account??
+                  {t("wantToLogout")}
                 </p>
               </div>
               <div className="btn-group">
@@ -168,14 +170,14 @@ const ProfileSidebar = () => {
                   className="dcommit"
                   onClick={() => setShowLogoutModal(false)}
                 >
-                  Cancel
+                  {t("cancel")}
                 </button>
                 <button
                   style={{ border: "none" }}
                   className="dcancel"
                   onClick={() => handleLogout()}
                 >
-                  Confirm
+                  {t("confirm")}
                 </button>
               </div>
             </div>
@@ -193,19 +195,19 @@ const ProfileSidebar = () => {
                     <CiLock />
                   </span>
                 </div>
-                <h4>Confirm Password</h4>
+                <h4>{t("confirmPassword")}</h4>
                 <Input
                   type="password"
                   id="password"
                   name="password"
                   label=""
-                  placeholder="enter password"
+                  placeholder={t("passwordPlaceholder")}
                   inputThumbnail="/images/icons/lock.svg"
                   hasShow={true}
                   errors={errors.password}
                   width="full"
                   {...register("password", {
-                    required: "Password is required",
+                    required: t("passwordRequired"),
                   })}
                 />
               </div>
@@ -214,14 +216,14 @@ const ProfileSidebar = () => {
                   className="dcommit"
                   onClick={() => setPasswordModal(false)}
                 >
-                  Cancel
+                  {t("cancel")}
                 </button>
 
                 <button
                   disabled={password ? false : true}
                   onClick={() => handleSwitch()}
                 >
-                  {loading ? <Loader margin="0px" /> : "Confirm"}
+                  {loading ? <Loader margin="0px" /> : t("confirm")}
                 </button>
               </div>
             </div>

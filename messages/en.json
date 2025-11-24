@@ -494,7 +494,28 @@
     "default": "Default",
     "setAsDefault": "Set as default",
     "noAddressAdded": "No Address Added",
-    "addNewAddress": "Add New Address"
+    "addNewAddress": "Add New Address",
+    "newAddressAdded": "New address added successfully",
+    "unableToAddAddress": "Unable to addd new address",
+    "failedToAddAddress": "Failed to add new address",
+    "error": "Error",
+    "designatedName": "Designated name",
+    "designatedNamePlaceholder": "Enter designated name",
+    "designatedNameRequired": "Designated name required",
+    "country": "Country",
+    "selectCountry": "Select Country",
+    "countryRequired": "Country is required",
+    "stateProviceArea": "State/Province/Area",
+    "statePlaceholder": "Enter state/province/area",
+    "stateRequired": "State/Province/Area is required",
+    "street": "Street",
+    "streetPlaceholder": "Enter street",
+    "streetRequired": "Street is required",
+    "zipCode": "Zip Code",
+    "zipCodePlaceholder": "Enter Zip Code",
+    "zipCodeRequired": "Zip is required",
+    "makeDefaultAddress": "Make this my default address",
+    "save": "Save"
   },
   "orderHistory": {
     "shop": "Shop",
@@ -566,7 +587,6 @@
     "confirmPasswordPlaceholder": "Confirm your password",
     "pleaseConfirmPassword": "Please confirm your password",
     "passwordsDoNotMatch": "Passwords do not match",
-
     "mustContain": "Must contain at least",
     "atLeastUppercase": "At least 1 uppercase",
     "atLeastNumber": "At least 1 number",
@@ -575,5 +595,34 @@
     "passwordChangeSuccess": "Password chnaged successfully",
     "failedToChangePassword": "Failed to change password",
     "failed": "Failed"
+  },
+  "userSidebar": {
+    "aboutDriplynk": "About DripLynk",
+    "helpDocs": "Help Documents",
+    "emailUs": "Email Us",
+    "editProfile": "Edit Profile",
+    "savedAddress": "Saved Address",
+    "threeDAvatar": "3D-Avatar",
+    "favBrands": "Favorite Brands",
+    "orderHistory": "Order History",
+    "ratingsAndReviews": "Ratings & Reviews",
+    "switchToSeller": "Switch to seller Profile",
+    "confirmPassword": "Confirm Password",
+    "password": "Password",
+    "passwordPlaceholder": "Enter password",
+    "passwordRequired": "Password is required",
+    "notifications": "Notifications",
+    "security": "Security",
+    "language": "Language",
+    "lightMode": "Light Mode",
+    "darkMode": "Dark Mode",
+    "logOut": "Log out",
+    "wantToLogout": "Are you sure want to log out of your account?",
+    "cancel": "Cancel",
+    "confirm": "Confirm"
+  },
+  "notifications": {
+    "all": "All",
+    "failedToFetchNotifications": "Failed to fetch notifications"
   }
 }
