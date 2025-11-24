@@ -8,6 +8,7 @@ const initialState = {
   activeReviewPage: "reviewHistory", // default review page
   activeCart: null,
   tempData: null,
+  activeLanguage: "de",
 };
 
 export default function uiReducer(state = initialState, action) {

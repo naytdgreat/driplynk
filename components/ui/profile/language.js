@@ -1,8 +1,13 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useTranslations } from "use-intl";
+import { setActiveLanguage } from "@/redux/actions/uiActions";
+import { useDispatch } from "react-redux";
+import { useRouter } from "next/navigation";
 
 const Language = () => {
   const t = useTranslations("settings");
+  const dispatch = useDispatch();
+  const router = useRouter();
   const [languages, setLanguages] = useState([
     {
       language: t("english"),
@@ -11,7 +16,7 @@ const Language = () => {
       major_countries: ["United States", "United Kingdom", "Canada"],
       country_map:
         "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/Flag_of_Great_Britain_%281707%E2%80%931800%29.svg/640px-Flag_of_Great_Britain_%281707%E2%80%931800%29.svg.png",
-      checked: true,
+      checked: false,
     },
     {
       language: t("spanish"),
@@ -44,7 +49,7 @@ const Language = () => {
       ],
       country_map:
         "https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Flag_of_Germany.svg/640px-Flag_of_Germany.svg.png",
-      checked: false,
+      checked: true, // Default to German checked
     },
     {
       language: t("dutch"),
@@ -111,73 +116,99 @@ const Language = () => {
     },
   ]);
 
+  // Set initial language based on cookie or default to German
+  useEffect(() => {
+    const getCookie = (name) => {
+      const value = `; ${document.cookie}`;
+      const parts = value.split(`; ${name}=`);
+      if (parts.length === 2) return parts.pop().split(";").shift();
+    };
+
+    const savedLanguage = getCookie("preferred-language");
+    if (savedLanguage) {
+      setLanguages((prevLanguages) =>
+        prevLanguages.map((lang) => ({
+          ...lang,
+          checked: lang.code === savedLanguage,
+        }))
+      );
+    }
+  }, []);
+
+  const setCookie = (name, value, days = 365) => {
+    const expires = new Date(Date.now() + days * 864e5).toUTCString();
+    document.cookie = `${name}=${value}; expires=${expires}; path=/`;
+  };
+
   const selectLanguage = (selectedLanguage) => {
     setLanguages((prevLanguages) =>
       prevLanguages.map((language) => ({
         ...language,
-        checked: language.language === selectedLanguage,
+        checked: language.code === selectedLanguage.code,
       }))
     );
+
+    // Set cookie for server-side detection
+    setCookie("preferred-language", selectedLanguage.code);
+
+    // Refresh the page to apply new language
+    router.refresh();
   };
+
+  // Separate current and available languages
+  const currentLanguage = languages.find((lang) => lang.checked);
+  const availableLanguages = languages.filter((lang) => !lang.checked);
 
   return (
     <div className="languages">
       <h4>{t("language")}</h4>
       <div className="list">
-        {languages.map((language) => {
-          if (language.checked) {
-            return (
-              <div key={language.language} className="language-item">
-                <div className="language-info">
-                  <img
-                    src={language.country_map}
-                    alt="country"
-                    width="30"
-                    height="20"
-                  />
-                  <span>
-                    {language.language} ({language.major_countries.join(", ")})
-                  </span>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={language.checked}
-                  onChange={() => selectLanguage(language.language)}
-                />
-              </div>
-            );
-          }
-          return null;
-        })}
+        {currentLanguage && (
+          <div key={currentLanguage.code} className="language-item">
+            <div className="language-info">
+              <img
+                src={currentLanguage.country_map}
+                alt="country"
+                width="30"
+                height="20"
+              />
+              <span>
+                {currentLanguage.language}
+                {/* ({currentLanguage.major_countries.join(", ")}) */}
+              </span>
+            </div>
+            <input
+              type="checkbox"
+              checked={currentLanguage.checked}
+              onChange={() => selectLanguage(currentLanguage)}
+            />
+          </div>
+        )}
       </div>
 
       <h4>{t("selectLanguage")}</h4>
       <div className="list">
-        {languages.map((language) => {
-          if (!language.checked) {
-            return (
-              <div key={language.language} className="language-item">
-                <div className="language-info">
-                  <img
-                    src={language.country_map}
-                    alt="country"
-                    width="30"
-                    height="20"
-                  />
-                  <span>
-                    {language.language} ({language.major_countries.join(", ")})
-                  </span>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={language.checked}
-                  onChange={() => selectLanguage(language.language)}
-                />
-              </div>
-            );
-          }
-          return null;
-        })}
+        {availableLanguages.map((language) => (
+          <div key={language.code} className="language-item">
+            <div className="language-info">
+              <img
+                src={language.country_map}
+                alt="country"
+                width="30"
+                height="20"
+              />
+              <span>
+                {language.language}
+                {/* ({language.major_countries.join(", ")}) */}
+              </span>
+            </div>
+            <input
+              type="checkbox"
+              checked={language.checked}
+              onChange={() => selectLanguage(language)}
+            />
+          </div>
+        ))}
       </div>
     </div>
   );
